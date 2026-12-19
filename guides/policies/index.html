@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reaction policies · QualiaKit</title>
+  <meta name="description" content="A policy reads the scene transition and proposes commands. The session applies user preferences and hardware limits before dispatching them to the renderer.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script defer src="../../assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
+      <div class="actions">
+        <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Search docs</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="github" href="https://github.com/QualiaKit/QualiaKit" aria-label="QualiaKit on GitHub">
+          <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.88.31-1.6.82-2.16-.09-.2-.36-1.02.07-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4.01 0c1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.5.56.81 1.28.81 2.16 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.34c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/" aria-current="page">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Reaction policies</h1><p>A policy reads the scene transition and proposes commands. The session applies user preferences and hardware limits before dispatching them to the renderer.</p>
+<h2 id="custom">Play a single accent</h2>
+<p>Pair the <a href="../../guides/analyzers/">annotation analyzer</a> with this policy. An impact of 0.79 produces no command. A value of 0.8 reaches the threshold and schedules a transient on the accent channel.</p>
+<div class="snippet"><div>CustomPolicy.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code><span class="keyword">import</span> <span class="type">QualiaKit</span>
+
+<span class="keyword">public</span> <span class="keyword">struct</span> <span class="type">AuthoredAccentPolicy</span>: <span class="type">QualiaReactionPolicy</span> {
+    <span class="keyword">private</span> <span class="keyword">let</span> pattern: <span class="type">HapticPattern</span>
+    <span class="keyword">public</span> <span class="keyword">init</span>() <span class="keyword">throws</span> {
+        pattern = <span class="keyword">try</span> <span class="type">HapticPattern</span>(duration: .milliseconds(100), events: [
+            .transient(at: .zero, intensity: <span class="type">HapticValue</span>(0.4), sharpness: <span class="type">HapticValue</span>(0.3))
+        ])
+    }
+    <span class="keyword">public</span> <span class="keyword">func</span> validate(analyzerCapabilities: <span class="type">QualiaAnalyzerCapabilities</span>,
+                         hapticCapabilities: <span class="type">HapticCapabilities</span>) <span class="keyword">throws</span> {
+        <span class="keyword">guard</span> analyzerCapabilities.signals.contains(.impact) <span class="keyword">else</span> {
+            <span class="keyword">throw</span> <span class="type">QualiaReactionConfigurationError</span>.missingAnalyzerSignal(.impact)
+        }
+        <span class="keyword">guard</span> hapticCapabilities.supportsHaptics <span class="keyword">else</span> { <span class="keyword">throw</span> <span class="type">QualiaReactionConfigurationError</span>.hapticsUnavailable }
+    }
+    <span class="keyword">public</span> <span class="keyword">func</span> plan(for transition: <span class="type">QualiaSceneTransition</span>, context: <span class="type">QualiaReactionContext</span>) -&gt; <span class="type">QualiaReactionPlan</span> {
+        <span class="keyword">let</span> commands: [<span class="type">HapticCommand</span>] = (transition.events[.impact]?.value ?? 0) &gt;= 0.8
+            ? [.play(pattern: pattern, channel: .accent)] : []
+        <span class="keyword">return</span> .preservingState(hapticCommands: commands,
+            rationale: .<span class="keyword">init</span>(policyIdentifier: <span class="str">"example.authored-accent"</span>, policyVersion: <span class="str">"1"</span>,
+                             ruleIdentifier: commands.isEmpty ? <span class="str">"below-threshold"</span> : <span class="str">"authored-impact"</span>),
+            from: context)
+    }
+}</code></pre></div>
+<p>Pass <code>reaction: .custom(try AuthoredAccentPolicy())</code> to a narrative scene configuration. The policy validates the analyzer’s <code>.impact</code> capability and requires haptic hardware or a recording renderer. Its rationale identifies which branch ran.</p>
+<h2 id="commands">Choose a command</h2>
+<p>Use <code>.play</code> for a one-shot pattern. Start an ongoing effect with <code>.start</code>, adjust it with <code>.replace</code>, and finish with <code>.stop</code>. Scope the <a href="../../api/QualiaKit/HapticEffectID/">effect ID</a> to <code>context.effectScope</code>. A policy cannot stop every owner’s effects.</p>
+<p>Use <code>.preservingState</code> for a one-shot rule that leaves ambient state intact. The session applies the intensity ceiling and remaining duration. A replacement cannot extend playback beyond the original deadline.</p>
+<h2 id="execution">Check playback</h2>
+<p><a href="../../api/QualiaKit/QualiaExecutionSummary/">QualiaExecutionSummary</a> records each attempted command in order. Compare <code>plannedCommandCount</code> with <code>commands.count</code>, look at <code>suppressions</code> and check <code>failure</code>. For an end-to-end assertion, use the <a href="../../guides/testing/">recording renderer</a>.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#custom">Play a single accent</a><a href="#commands">Choose a command</a><a href="#execution">Check playback</a></nav></div></main>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
+      <a href="../../releases/">4.0.0-rc.1</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
+      <button>Close</button>
+    </form>
+    <div class="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

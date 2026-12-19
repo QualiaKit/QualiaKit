@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text-driven haptics in Swift · QualiaKit</title>
+  <meta name="description" content="Build text-driven haptic feedback in Swift. Explore integration guides, working sample apps and the complete QualiaKit API reference.">
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="./assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <nav id="nav" aria-label="Main"><a href="./guides/quick-start/">Guides</a><a href="./api/">API reference</a><a href="./examples/">Examples</a><a href="./releases/">Releases</a></nav>
+      <div class="actions">
+        <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Search docs</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="github" href="https://github.com/QualiaKit/QualiaKit" aria-label="QualiaKit on GitHub">
+          <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.88.31-1.6.82-2.16-.09-.2-.36-1.02.07-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4.01 0c1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.5.56.81 1.28.81 2.16 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.34c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap"><script defer src="./assets/pulse.js"></script>
+<section class="hero">
+  <div class="intro">
+    <a class="release" href="./releases/"><span>4.0.0-rc.1</span> First Light</a>
+    <h1>Give words<br><em>a pulse.</em></h1>
+    <p>QualiaKit turns text into haptic feedback in Swift. Analyze sentiment on device or build your own reactions with Core ML.</p>
+    <div class="ctas">
+      <a class="primary" href="./guides/quick-start/">Get started</a>
+      <button class="copy outline" data-copy="https://github.com/QualiaKit/QualiaKit.git"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy package URL</span></button>
+    </div>
+    <div class="platform">Swift 5.9+ <span>·</span> iOS 16+ <span>·</span> macOS 13+</div>
+  </div>
+  <div class="art">
+    <canvas aria-hidden="true"></canvas>
+    <button id="motion" aria-label="Pause animation" hidden>
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/><path d="M5 3l12 7-12 7z"/></svg>
+    </button>
+  </div>
+</section>
+<section class="showcase">
+  <div class="section-title"><h2>Sample apps</h2><a href="./examples/">View all examples</a></div>
+  <div class="covers">
+  <a class="cover signal" href="./examples/signal/">
+    <div><small>Interactive fiction</small><h3>Signal</h3><p>Tune in to a lighthouse.<br>Feel the tension build.</p></div>
+  </a>
+  <a class="cover postmark" href="./examples/postmark/">
+    <div><small>Travel journal</small><h3>Postmark</h3><p>Write a postcard and feel<br>the tone of your words.</p></div>
+  </a>
+</div>
+</section>
+<section class="explore">
+  <h2>Developer guides</h2>
+  <div class="topics">
+    <a href="./guides/sentiment/"><h3>From text to touch</h3><p>Change the score and see when the default policy plays a pulse.</p></a>
+    <a href="./guides/sessions/"><h3>Stateful sessions</h3><p>Carry the tension of a story from one scene to the next.</p></a>
+    <a href="./guides/core-ml/"><h3>Bring your own model</h3><p>Connect a Core ML classifier to a reaction policy.</p></a>
+    <a href="./api/"><h3>API reference</h3><p>Browse Swift declarations, member signatures and source files.</p></a>
+  </div>
+</section></main>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="./"><img src="./assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
+      <a href="./releases/">4.0.0-rc.1</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
+      <button>Close</button>
+    </form>
+    <div class="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testing and diagnostics · QualiaKit</title>
+  <meta name="description" content="With QualiaTesting you can inspect the exact commands a policy produces, advance a clock and simulate playback failure without a physical phone.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script defer src="../../assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
+      <div class="actions">
+        <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Search docs</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="github" href="https://github.com/QualiaKit/QualiaKit" aria-label="QualiaKit on GitHub">
+          <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.88.31-1.6.82-2.16-.09-.2-.36-1.02.07-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4.01 0c1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.5.56.81 1.28.81 2.16 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.34c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/" aria-current="page">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Testing and diagnostics</h1><p>With QualiaTesting you can inspect the exact commands a policy produces, advance a clock and simulate playback failure without a physical phone.</p>
+<h2 id="fixture">Run a scripted session</h2>
+<p>Add <code>QualiaTesting</code> and <code>QualiaKit</code> to a test target. Copy the <a href="../../guides/sessions/#configure">LivingStory fixture</a> into the same target as this test. The expected descriptors are written independently of the policy.</p>
+<div class="snippet"><div>ConsumerTests.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code><span class="keyword">import</span> <span class="type">XCTest</span>
+<span class="keyword">import</span> <span class="type">QualiaKit</span>
+<span class="keyword">import</span> <span class="type">QualiaTesting</span>
+
+@<span class="type">MainActor</span>
+final <span class="keyword">class</span> <span class="type">LivingStoryIntegrationTests</span>: <span class="type">XCTestCase</span> {
+    <span class="keyword">func</span> testLivingStoryOrderedCommandsAndReset() <span class="keyword">async</span> <span class="keyword">throws</span> {
+        <span class="keyword">let</span> harness = <span class="keyword">try</span> <span class="keyword">await</span> <span class="type">QualiaSessionHarness</span>(
+            analyzer: <span class="type">LivingStory</span>.analyzer(), configuration: <span class="type">LivingStory</span>.configuration()
+        )
+        _ = <span class="keyword">try</span> <span class="keyword">await</span> harness.process(<span class="type">LivingStory</span>.input(<span class="str">"build"</span>))
+        _ = <span class="keyword">try</span> <span class="keyword">await</span> harness.process(<span class="type">LivingStory</span>.input(<span class="str">"impact"</span>), advancingBy: .seconds(1))
+        <span class="keyword">try</span> <span class="keyword">await</span> harness.reset()
+
+        <span class="keyword">let</span> id = <span class="keyword">try</span> <span class="type">HapticEffectID</span>(rawValue: <span class="str">"qualia.horror-narrative.heartbeat"</span>, scope: .owned(harness.session.owner))
+        <span class="keyword">let</span> initial = <span class="keyword">try</span> <span class="type">HapticPattern</span>(duration: .seconds(2.0 / 3), events: [
+            .transient(at: .zero, intensity: <span class="type">HapticValue</span>(0.4), sharpness: <span class="type">HapticValue</span>(0.2)),
+            .transient(at: .seconds(1.0 / 6), intensity: <span class="type">HapticValue</span>(0.2800000011920929), sharpness: <span class="type">HapticValue</span>(0.2)),
+        ], looping: .loop(period: .seconds(2.0 / 3)), playbackDuration: .seconds(12))
+        <span class="keyword">let</span> updated = <span class="keyword">try</span> <span class="type">HapticPattern</span>(duration: .seconds(0.5423728813559322), events: [
+            .transient(at: .zero, intensity: <span class="type">HapticValue</span>(0.5718749761581421), sharpness: <span class="type">HapticValue</span>(0.2)),
+            .transient(at: .seconds(0.13559322033898305), intensity: <span class="type">HapticValue</span>(0.40031248331069946), sharpness: <span class="type">HapticValue</span>(0.2)),
+        ], looping: .loop(period: .seconds(0.5423728813559322)), playbackDuration: .seconds(11))
+        <span class="keyword">let</span> accent = <span class="keyword">try</span> <span class="type">HapticPattern</span>(duration: .milliseconds(120), events: [
+            .transient(at: .zero, intensity: <span class="type">HapticValue</span>(1), sharpness: <span class="type">HapticValue</span>(0.85))
+        ])
+        <span class="type">XCTAssertEqual</span>(harness.renderer.commands, [
+            .start(id: id, pattern: initial, channel: .ambient),
+            .replace(id: id, pattern: updated, channel: .ambient),
+            .play(pattern: accent, channel: .accent), .stop(id: id),
+        ])
+        <span class="type">XCTAssertTrue</span>(harness.renderer.activeEffects.isEmpty)
+    }
+}</code></pre></div>
+<p>The fixture’s first beat starts a heartbeat. The second arrives one second later, replaces its pattern with 11 seconds of playback remaining and plays an accent. Reset stops the owned effect. The test checks the complete command order.</p>
+<h2 id="reports">Explain a decision</h2>
+<p>Attach a bounded recording sink when creating the session. Use the same LivingStory fixture for this example. The report summarizes the state change, decision and attempted playback.</p>
+<div class="snippet"><div>DecisionReport.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code><span class="keyword">import</span> <span class="type">QualiaKit</span>
+<span class="keyword">import</span> <span class="type">QualiaTesting</span>
+
+@<span class="type">MainActor</span>
+<span class="keyword">public</span> <span class="keyword">func</span> explainScriptedDecision() <span class="keyword">async</span> <span class="keyword">throws</span> -&gt; <span class="type">String</span> {
+    <span class="keyword">let</span> diagnostics = <span class="keyword">try</span> <span class="type">RecordingQualiaDiagnosticsSink</span>(capacity: 256)
+    <span class="keyword">let</span> renderer = <span class="type">RecordingHapticRenderer</span>()
+    <span class="keyword">let</span> session = <span class="keyword">try</span> <span class="keyword">await</span> <span class="type">QualiaSession</span>.horrorNarrative(
+        analyzer: <span class="type">LivingStory</span>.analyzer(), renderer: renderer,
+        language: .<span class="keyword">init</span>(policy: .requireExplicit, minimumConfidence: 0.75),
+        context: .<span class="keyword">init</span>(maximumFragments: 4, maximumCharacters: 1_000),
+        diagnostics: .<span class="keyword">init</span>(sink: diagnostics)
+    )
+    <span class="keyword">let</span> response: <span class="type">QualiaResponse</span>
+    <span class="keyword">do</span> { response = <span class="keyword">try</span> <span class="keyword">await</span> session.process(<span class="type">LivingStory</span>.input(<span class="str">"impact"</span>)) }
+    <span class="keyword">catch</span> { <span class="keyword">try</span> <span class="keyword">await</span> session.reset(); <span class="keyword">throw</span> error }
+    <span class="keyword">try</span> <span class="keyword">await</span> session.reset()
+    <span class="keyword">if</span> <span class="keyword">let</span> failure = response.execution.failure { <span class="keyword">throw</span> failure }
+    <span class="keyword">let</span> report = <span class="keyword">try</span> <span class="type">QualiaDecisionReport</span>(events: diagnostics.entries.map(\.event))
+    <span class="keyword">return</span> report.text + <span class="str">"\nDropped by sink: \(diagnostics.droppedEventCount); omitted by report: \(report.omittedEventCount)"</span>
+}</code></pre></div>
+<p>Check dropped and omitted counts before drawing conclusions. A recording renderer verifies commands. Comfort, physical timing and interruptions still need a device check.</p>
+<h2 id="failure">Exercise failure paths</h2>
+<p>Use <a href="../../api/QualiaTesting/ControlledAnalyzer/">ControlledAnalyzer</a> to delay a response while a newer input arrives. Use <code>renderer.failNext()</code> to inject an error. Verify that the UI reports the failure and that suspend or reset releases all active effects.</p>
+<p>From the repository root, run <code>swift test</code> and <code>swift test --package-path Tests/Consumer</code>. See the <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Tests/README.md">fixture guide</a> for optional model tests.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#fixture">Run a scripted session</a><a href="#reports">Explain a decision</a><a href="#failure">Exercise failure paths</a></nav></div></main>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
+      <a href="../../releases/">4.0.0-rc.1</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
+      <button>Close</button>
+    </form>
+    <div class="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

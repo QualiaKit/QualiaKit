@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installation · QualiaKit</title>
+  <meta name="description" content="All five library products come from the same package. For most new apps, select only QualiaKit . It has no third-party package dependencies.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script defer src="../../assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
+      <div class="actions">
+        <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Search docs</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="github" href="https://github.com/QualiaKit/QualiaKit" aria-label="QualiaKit on GitHub">
+          <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.96 0-.88.31-1.6.82-2.16-.09-.2-.36-1.02.07-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4.01 0c1.53-1.04 2.2-.82 2.2-.82.43 1.11.16 1.93.08 2.13.5.56.81 1.28.81 2.16 0 3.08-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49l-.01 2.34c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/" aria-current="page">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>Installation</h1><p>All five library products come from the same package. For most new apps, select only <code>QualiaKit</code>. It has no third-party package dependencies.</p>
+<h2 id="xcode">Install in Xcode</h2>
+<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste this URL, choose <strong>Commit</strong>, enter <code>2f49d5c49d19bbf7199265743886d5a0b47261b3</code> and select your app target.</p>
+<div class="snippet"><div>Package URL<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code>https://github.com/<span class="type">QualiaKit</span>/<span class="type">QualiaKit</span>.git</code></pre></div>
+<p>For a local checkout, choose <strong>Add Local</strong> and select the folder containing the root <code>Package.swift</code>. Keep the checkout in place while the project references it. The sample apps already point to that folder.</p>
+<h2 id="swiftpm">Use Package.swift</h2>
+<p>Set the Swift tools version to at least 5.9 and declare iOS 16 or macOS 13 as your minimum platform. Put this entry in the manifest’s top-level <code>dependencies</code> array.</p>
+<div class="snippet"><div>Package.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code>.package(url: <span class="str">"https://github.com/QualiaKit/QualiaKit.git"</span>, revision: <span class="str">"2f49d5c49d19bbf7199265743886d5a0b47261b3"</span>)</code></pre></div>
+<p>Add <code>.product(name: "QualiaKit", package: "QualiaKit")</code> to the consuming target’s dependencies. Run <code>swift build</code> on macOS, then <code>import QualiaKit</code> in your Swift file.</p>
+<h2 id="products">Choose products</h2>
+<ul>
+<li><a href="../../api/#QualiaKit">QualiaKit</a> provides sentiment feedback, SwiftUI modifiers, sessions, haptic rendering and policy types.</li>
+<li><a href="../../api/#QualiaCoreML">QualiaCoreML</a> loads your model. Add it alongside QualiaKit from the same root package. Adding the nested package to Xcode as well can duplicate products.</li>
+<li><a href="../../api/#QualiaTesting">QualiaTesting</a> belongs in test targets. It includes a controlled clock, fixtures and a recording renderer.</li>
+<li><a href="../../guides/migration/">Qualia and QualiaBert</a> keep legacy integrations building. They use different types.</li>
+</ul>
+<p>If Xcode can’t find <code>SentimentFeedback</code>, check the resolved version in Package Dependencies and confirm the product is linked to the target compiling the view. Tags 1.0.0 through 3.0.0 predate this API.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#xcode">Install in Xcode</a><a href="#swiftpm">Use Package.swift</a><a href="#products">Choose products</a></nav></div></main>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
+      <a href="../../releases/">4.0.0-rc.1</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
+      <button>Close</button>
+    </form>
+    <div class="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>
