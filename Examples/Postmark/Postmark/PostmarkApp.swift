@@ -27,8 +27,8 @@ struct PostmarkApp: App {
                         }
                 }
             }
-            .foregroundStyle(Color.ink)
-            .tint(.vermilion)
+            .foregroundStyle(Color.pine)
+            .tint(.pine)
             .preferredColorScheme(.light)
         }
     }
@@ -45,30 +45,30 @@ struct PostcardAlbum: View {
     @State private var isDeleting = false
     @State private var deleteFailed = false
 
+    private var current: Postcard? { cards.indices.contains(index) ? cards[index] : nil }
+    private var artwork: Postcard.Print { current?.artwork ?? .coast }
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                header
-                if cards.indices.contains(index) {
-                    pageControls
-                    PostcardView(postcard: cards[index])
-                    ToneReader(postcard: cards[index])
-                } else {
-                    emptyAlbum
-                }
+        GeometryReader { geometry in
+            ScrollView {
+                page
+                    .frame(maxWidth: 620, minHeight: geometry.size.height)
+                    .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: 520)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 16)
+            .id(current?.id)
+            .background(alignment: .top) {
+                artwork.sky.frame(height: geometry.safeAreaInsets.top)
+                    .offset(y: -geometry.safeAreaInsets.top)
+            }
         }
-        .background(Color.linen.overlay(PaperGrain()).ignoresSafeArea())
+        .background(Color.stationery.ignoresSafeArea())
         .disabled(isDeleting)
         .sheet(item: $draft) { card in
             let isNew = !cards.contains { $0.id == card.id }
             PostcardEditor(title: isNew ? "Write a postcard" : "Edit postcard", postcard: card, save: save)
         }
         .sheet(isPresented: $showingAlbum) {
-            collection
+            AlbumGallery(cards: cards, selected: index) { index = $0 }
         }
         .alert("Delete this postcard?", isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) { Task { await delete() } }
@@ -81,113 +81,66 @@ struct PostcardAlbum: View {
         }
     }
 
+    private var page: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                header
+                    .padding(.bottom, 12)
+                    .background(artwork.sky)
+                TravelPrint(artwork: artwork)
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { gesture in
+                let distance = gesture.translation
+                guard abs(distance.width) > max(45, abs(distance.height)) else { return }
+                move(distance.width < 0 ? 1 : -1)
+            })
+
+            VStack(alignment: .leading, spacing: 12) {
+                if let card = current {
+                    PostcardView(postcard: card, position: index, count: cards.count, move: move)
+                    Spacer(minLength: 0)
+                    ToneReader(postcard: card, edit: { draft = card }, delete: { confirmingDelete = true })
+                } else {
+                    Text("WHERE WOULD YOU GO BACK TO?")
+                        .font(.custom("ArchivoRoman-Black", size: 42, relativeTo: .largeTitle))
+                        .tracking(-2)
+                        .lineSpacing(-6)
+                        .padding(.top, 16)
+                    Spacer(minLength: 0)
+                    Button("Write your first postcard") { draft = Postcard() }
+                        .buttonStyle(PostmarkButton())
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
+        }
+    }
+
     private var header: some View {
-        HStack {
-            Text("Postmark")
-                .font(.system(.largeTitle, design: .serif, weight: .black).italic())
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
+        HStack(spacing: 6) {
+            Text("POSTMARK")
+                .font(.custom("ArchivoRoman-Black", fixedSize: 42))
+                .tracking(-2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel("Postmark")
             if !cards.isEmpty {
-                Menu {
-                    Button("Edit postcard") { draft = cards[index] }
-                    Button("Delete postcard", role: .destructive) { confirmingDelete = true }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Postcard actions")
+                Button { showingAlbum = true } label: { AlbumIcon(symbol: "square.grid.2x2.fill") }
+                    .accessibilityLabel("Open album")
             }
-            Button {
-                draft = Postcard()
-            } label: {
-                Image(systemName: "square.and.pencil")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Color.stationery)
-                    .frame(width: 44, height: 44)
-                    .background(Color.vermilion, in: Circle())
-            }
-            .accessibilityLabel("Write a postcard")
+            Button { draft = Postcard() } label: { AlbumIcon(symbol: "square.and.pencil") }
+                .accessibilityLabel("Write a postcard")
         }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 22)
+        .padding(.top, 12)
     }
 
-    private var pageControls: some View {
-        HStack {
-            Button { index -= 1 } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Previous postcard")
-            .disabled(index == 0)
-            Spacer()
-            Button {
-                showingAlbum = true
-            } label: {
-                Label("ALBUM  \(index + 1) / \(cards.count)", systemImage: "square.stack")
-                    .font(.system(.footnote, design: .monospaced, weight: .semibold))
-                    .tracking(1)
-                    .frame(minHeight: 44)
-            }
-            .accessibilityLabel("Open album. Postcard \(index + 1) of \(cards.count)")
-            Spacer()
-            Button { index += 1 } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Next postcard")
-            .disabled(index + 1 >= cards.count)
-        }
-        .font(.headline)
-        .overlay(alignment: .top) { Divider() }
-        .overlay(alignment: .bottom) { Divider() }
-    }
-
-    private var collection: some View {
-        NavigationStack {
-            List(cards.indices, id: \.self) { position in
-                let card = cards[position]
-                Button {
-                    index = position
-                    showingAlbum = false
-                } label: {
-                    HStack(spacing: 12) {
-                        TravelPrint(artwork: card.artwork)
-                            .frame(width: 80)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(card.place).font(.headline)
-                            Text(card.date, style: .date).font(.caption)
-                        }
-                        Spacer()
-                        if position == index {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                    .padding(.vertical, 6)
-                }
-                .accessibilityAddTraits(position == index ? .isSelected : [])
-            }
-            .scrollContentBackground(.hidden)
-            .background(Color.linen)
-            .navigationTitle("Album")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showingAlbum = false }
-                }
-            }
-        }
-    }
-
-    private var emptyAlbum: some View {
-        VStack(spacing: 20) {
-            TravelPrint(artwork: .coast)
-                .padding(10)
-                .background(Color.stationery)
-                .rotationEffect(.degrees(-3))
-            Text("Where would you go back to?")
-                .font(.system(.title2, design: .serif, weight: .bold))
-                .multilineTextAlignment(.center)
-            Button("Write your first postcard") { draft = Postcard() }
-                .buttonStyle(.borderedProminent)
-        }
-        .padding(.top, 40)
+    private func move(_ step: Int) {
+        guard cards.count > 1 else { return }
+        index = (index + step + cards.count) % cards.count
     }
 
     private func save(_ card: Postcard) async throws {

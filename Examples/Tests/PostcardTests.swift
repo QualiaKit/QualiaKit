@@ -2,6 +2,19 @@ import Foundation
 import XCTest
 
 final class PostcardTests: XCTestCase {
+    func testSimulatorEstimateCountsWholeWordsAndIgnoresCase() {
+        let words = WordBalance("LOVED, loved! A sad ending on a lovely island. Sadness.")
+        XCTAssertEqual(words.positiveCount, 3)
+        XCTAssertEqual(words.negativeCount, 1)
+        XCTAssertEqual(words.score, 4.0 / 6.0, accuracy: 0.001)
+        XCTAssertEqual(WordBalance("The map is here.").score, 0.5)
+    }
+
+    func testSimulatorEstimatesKeepTheThreeSampleTonesDistinct() {
+        let scores = Postcard.firstDelivery.map { WordBalance($0.message).score }
+        XCTAssertEqual(scores, [0.75, 0.25, 0.5])
+    }
+
     func testSavingRequiresAPlaceAndOneNonemptyParagraph() {
         XCTAssertFalse(Postcard(place: "  ", message: "We made it.").canSave)
         XCTAssertFalse(Postcard(place: "Tokyo", message: "\t ").canSave)

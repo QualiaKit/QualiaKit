@@ -17,6 +17,8 @@ let package = Package(
                 "README.md",
                 "Previews",
                 "QualiaExample",
+                "Postmark/Info.plist",
+                "Postmark/Postmark/Fonts",
                 "Postmark/Postmark/Assets.xcassets",
                 "Postmark/Postmark/PostcardEditor.swift",
                 "Postmark/Postmark/PostcardView.swift",
@@ -24,6 +26,8 @@ let package = Package(
                 "Postmark/Postmark/PrivacyInfo.xcprivacy",
                 "Postmark/Postmark/ToneReader.swift",
                 "Postmark/Postmark/TravelPrint.swift",
+                "Signal/Info.plist",
+                "Signal/Signal/Fonts",
                 "Signal/Signal/Assets.xcassets",
                 "Signal/Signal/PrivacyInfo.xcprivacy",
                 "Signal/Signal/Radio.swift",
@@ -33,6 +37,7 @@ let package = Package(
             ],
             sources: [
                 "Postmark/Postmark/Postcard.swift",
+                "Postmark/Postmark/WordBalance.swift",
                 "Signal/Signal/Transmission.swift",
                 "Signal/Signal/TransmissionAnalyzer.swift",
                 "Tests"

@@ -21,44 +21,18 @@ struct PostcardEditor: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(spacing: 0) {
                     TravelPrint(artwork: draft.artwork)
-                        .padding(8)
-                        .background(Color.stationery)
-                        .shadow(color: .ink.opacity(0.12), radius: 4, y: 3)
-                    Picker("Illustration", selection: $draft.artwork) {
-                        ForEach(Postcard.Print.allCases, id: \.self) { artwork in
-                            Text(artwork.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    TextField("Place", text: $draft.place)
-                        .font(.system(.title2, design: .serif, weight: .bold))
-                        .accessibilityLabel("Place")
-                    DatePicker("Date", selection: $draft.date, displayedComponents: .date)
-                    Divider()
-                    TextField("Something to remember…", text: $draft.message, axis: .vertical)
-                        .font(.system(.title3, design: .serif).italic())
-                        .lineLimit(5...12)
-                        .accessibilityLabel("Postcard message")
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Write one English paragraph.")
-                            .foregroundStyle(draft.hasParagraphBreak ? Color.vermilion : Color.ink)
-                        if draft.hasParagraphBreak {
-                            Text("Remove the line breaks to save.").foregroundStyle(Color.vermilion)
-                        }
-                        Text("\(draft.message.count) / 4,000 characters")
-                            .foregroundStyle(draft.message.count > 4_000 ? Color.vermilion : Color.ink)
-                        Text("Postcards stay in your album on this device.")
-                    }
-                    .font(.footnote)
+                    fields
+                        .padding(22)
                 }
                 .disabled(isSaving)
-                .padding(22)
-                .frame(maxWidth: 560)
+                .frame(maxWidth: 620)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.linen.ignoresSafeArea())
+            .background(Color.stationery.ignoresSafeArea())
+            .toolbarBackground(draft.artwork.tint, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -84,6 +58,40 @@ struct PostcardEditor: View {
         } message: {
             Text("Your draft is still here. Check your available storage and try again.")
         }
+    }
+
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Picker("Illustration", selection: $draft.artwork) {
+                ForEach(Postcard.Print.allCases, id: \.self) { artwork in
+                    Text(artwork.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            TextField("Place", text: $draft.place)
+                .font(.custom("ArchivoRoman-Black", size: 32, relativeTo: .title))
+                .tracking(-1)
+                .accessibilityLabel("Place")
+            DatePicker("Date", selection: $draft.date, displayedComponents: .date)
+            Divider()
+            TextField("Something to remember…", text: $draft.message, axis: .vertical)
+                .font(.custom("Manrope-SemiBold", size: 20, relativeTo: .title3))
+                .lineLimit(4...12)
+                .accessibilityLabel("Postcard message")
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                if draft.hasParagraphBreak {
+                    Text("Remove the line breaks to save.").foregroundStyle(.red)
+                } else {
+                    Text("Write one English paragraph.")
+                }
+                Text("\(draft.message.count) / 4,000 characters")
+                    .foregroundStyle(draft.message.count > 4_000 ? Color.red : Color.pine)
+                Text("Postcards stay in your album on this device.")
+            }
+            .font(.custom("Manrope-SemiBold", size: 14, relativeTo: .footnote))
+        }
+        .foregroundStyle(Color.pine)
     }
 
     private func saveDraft() async {

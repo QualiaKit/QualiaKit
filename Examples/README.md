@@ -10,7 +10,8 @@ and a compatible iPhone to feel the haptics.
 | <img src="Previews/signal.webp" width="300" alt="Gull Rock lighthouse and a choice of two radio replies"> | <img src="Previews/postmark.webp" width="300" alt="An illustrated postcard from Cefalù and its sentiment score"> |
 | Follow a midnight radio call through eight paths to four endings. | Write and save illustrated postcards. Compare the tone of a joyful swim and a sad departure. |
 
-The images are SwiftUI previews. Both apps support iOS 16 and later.
+The screenshots come from an iPhone 17 Pro simulator running iOS 26.5.
+Both apps support iOS 16 and later.
 
 ## Signal
 
@@ -22,10 +23,25 @@ keeps one session for the story and limits the heartbeat to four seconds.
 
 ## Postmark
 
-Choose a print, write an English paragraph and save it to the local album.
+Swipe the illustration or use the arrows to change cards. Tap the grid to
+open your album or the pencil to choose a print and write an English paragraph.
+The menu beside the waveform contains edit, delete and supported haptic controls.
 [ToneReader](Postmark/Postmark/ToneReader.swift) runs on-device sentiment
 analysis with optional haptics. [PostcardArchive](Postmark/Postmark/Postcard.swift)
 stores the cards and restores them on launch.
+
+Some simulators return no numeric sentiment. On those simulators the app labels
+its estimate “Simulator word list” and shows how many words matched.
+[WordBalance](Postmark/Postmark/WordBalance.swift) adds one to each count and
+divides the positive count by the total. The first note has two positive matches
+and zero negative matches, giving 3/4. The estimate ignores context and negation.
+On iPhone, the app always uses Apple Natural Language.
+
+## Artwork and type
+
+The six illustrations were generated for these apps and ship in the asset catalogs.
+The [Signal fonts](Signal/Signal/Fonts) and [Postmark fonts](Postmark/Postmark/Fonts)
+include the SIL Open Font Licenses for Archivo, Caveat and Manrope.
 
 ## QualiaExample
 
