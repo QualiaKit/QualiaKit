@@ -30,12 +30,12 @@
   </header>
   <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/" aria-current="page">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>Installation</h1><p>All five library products come from the same package. For most new apps, select only <code>QualiaKit</code>. It has no third-party package dependencies.</p>
 <h2 id="xcode">Install in Xcode</h2>
-<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste this URL, choose <strong>Commit</strong>, enter <code>2f49d5c49d19bbf7199265743886d5a0b47261b3</code> and select your app target.</p>
+<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste this URL, choose <strong>Commit</strong>, enter <code>d2cfebf30a4705cd91782aed706a3d4e6f0eb494</code> and select your app target.</p>
 <div class="snippet"><div>Package URL<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code>https://github.com/<span class="type">QualiaKit</span>/<span class="type">QualiaKit</span>.git</code></pre></div>
 <p>For a local checkout, choose <strong>Add Local</strong> and select the folder containing the root <code>Package.swift</code>. Keep the checkout in place while the project references it. The sample apps already point to that folder.</p>
 <h2 id="swiftpm">Use Package.swift</h2>
 <p>Set the Swift tools version to at least 5.9 and declare iOS 16 or macOS 13 as your minimum platform. Put this entry in the manifest’s top-level <code>dependencies</code> array.</p>
-<div class="snippet"><div>Package.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code>.package(url: <span class="str">"https://github.com/QualiaKit/QualiaKit.git"</span>, revision: <span class="str">"2f49d5c49d19bbf7199265743886d5a0b47261b3"</span>)</code></pre></div>
+<div class="snippet"><div>Package.swift<button class="copy"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy</span></button></div><pre tabindex="0"><code>.package(url: <span class="str">"https://github.com/QualiaKit/QualiaKit.git"</span>, revision: <span class="str">"d2cfebf30a4705cd91782aed706a3d4e6f0eb494"</span>)</code></pre></div>
 <p>Add <code>.product(name: "QualiaKit", package: "QualiaKit")</code> to the consuming target’s dependencies. Run <code>swift build</code> on macOS, then <code>import QualiaKit</code> in your Swift file.</p>
 <h2 id="products">Choose products</h2>
 <ul>
@@ -49,9 +49,9 @@
     <div class="wrap footer">
       <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
       <a href="../../releases/">4.0.0-rc.1</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/SUPPORT.md">Support</a>
       <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
     </div>
   </footer>

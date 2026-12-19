@@ -29,25 +29,30 @@
     </div>
   </header>
   <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse examples</summary><nav aria-label="examples"><h3>Sample apps</h3><a href="../../examples/signal/" aria-current="page">Signal</a><a href="../../examples/postmark/">Postmark</a><a href="../../examples/qualia-example/">Qualia<wbr>Example</a></nav></details></aside><article><div class="trail">Examples / Sample apps</div><h1>Signal</h1><p>It’s 23:56 on Gull Rock. Someone on the radio wants you to turn off the lighthouse at midnight. You recognize the voice.</p>
-<img class="preview" src="../../assets/signal.webp" alt="SwiftUI preview of Gull Rock at night, a radio waveform and two replies">
+<div class="screens signal">
+  <a class="phone" href="../../assets/signal.webp"><img src="../../assets/signal.webp" alt="The night watch. A lighthouse keeper listens to the radio at 23:56."></a>
+  <a class="phone" href="../../assets/tern.webp"><img src="../../assets/tern.webp" alt="Little Tern. An open logbook and two possible replies."></a>
+  <a class="phone" href="../../assets/trawler.webp"><img src="../../assets/trawler.webp" alt="A second light. A trawler appears over a submerged lighthouse."></a>
+</div>
 <h2 id="run">Take the night watch</h2>
-<p><a href="https://github.com/QualiaKit/QualiaKit/archive/2f49d5c49d19bbf7199265743886d5a0b47261b3.zip">Download the package</a> and unzip it. Open <code>Examples/Signal/Signal.xcodeproj</code> and run the <strong>Signal</strong> scheme in Xcode. Choose <strong>Ask for her call sign</strong>, then follow the logbook. Replay and sweep the bay instead. Eight paths lead to four endings. The log tracks discoveries during this session.</p>
+<p><a href="https://github.com/QualiaKit/QualiaKit/archive/d2cfebf30a4705cd91782aed706a3d4e6f0eb494.zip">Download the package</a> and unzip it. Open <code>Examples/Signal/Signal.xcodeproj</code> and run the <strong>Signal</strong> scheme in Xcode. Choose <strong>Ask for her call sign</strong>, then follow the logbook. Replay and sweep the bay instead. Eight paths lead to four endings. The log tracks discoveries during this session.</p>
 <h2 id="beats">How one choice becomes a pulse</h2>
 <p>The opening transmission has an authored suspense score of 0.35. Asking for the call sign selects <code>callSign</code>, with suspense 0.74 and impact 0.80. The analyzer verifies the passage ID and text against the script and returns the author’s scores. It cannot classify arbitrary writing.</p>
 <p>The narrative reducer updates the scene. The receiver draws the resulting suspense as a waveform. On a compatible iPhone, the policy can start a heartbeat at 0.60 and play a tap for the impact. It caps the heartbeat at four seconds. Reduce Motion suppresses ongoing effects and the station log includes a haptics switch on supported devices.</p>
 <h2 id="code">Read the Swift</h2>
 <ul>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Signal/Signal/Transmission.swift">Transmission.swift</a> defines every passage, score and reply.</li>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Signal/Signal/TransmissionAnalyzer.swift">TransmissionAnalyzer.swift</a> constructs observations and selects the reaction policy.</li>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Signal/Signal/Radio.swift">Radio.swift</a> orders inputs, pauses playback and resets the story for replay.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Signal/Signal/Transmission.swift">Transmission.swift</a> defines every passage, score and reply.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Signal/Signal/TransmissionAnalyzer.swift">TransmissionAnalyzer.swift</a> constructs observations and selects the reaction policy.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Signal/Signal/Radio.swift">Radio.swift</a> orders inputs, pauses playback and resets the story for replay.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Signal/Signal/Receiver.swift">Receiver.swift</a> switches the cover art and draws the waveform from the current suspense value.</li>
 </ul></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#run">Take the night watch</a><a href="#beats">How one choice becomes a pulse</a><a href="#code">Read the Swift</a></nav></div></main>
   <footer>
     <div class="wrap footer">
       <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
       <a href="../../releases/">4.0.0-rc.1</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/SUPPORT.md">Support</a>
       <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
     </div>
   </footer>

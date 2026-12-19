@@ -296,59 +296,107 @@ canvas {
 }
 .covers {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-top: 1.6rem;
-}
-.cover {
-  background-size: cover;
-  background-position: center;
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
-  padding: 6.4%;
-  aspect-ratio: 2;
-}
-.cover:hover {
-  color: inherit;
-}
-.cover:hover h3 {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
-}
-.cover small {
-  font-size: 0.8rem;
-  letter-spacing: 0.065em;
-  font-weight: 700;
-  text-transform: uppercase;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 1.8rem;
 }
 .cover h3 {
-  font-size: clamp(2rem, 3.4vw, 3.25rem);
-  margin: 0.55rem 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.2rem 0 0.4rem;
+  font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+}
+.cover h3 span {
+  font: normal 1.5rem/1 system-ui, sans-serif;
 }
 .cover p {
-  color: inherit;
-  font-size: clamp(0.94rem, 1.2vw, 1.1rem);
-  letter-spacing: -0.015em;
-  line-height: 1.5;
+  max-width: 46ch;
+  line-height: 1.55;
 }
-.signal,
-.signal:hover {
-  background-image: url(signal.svg);
-  background-color: #0c2434;
-  color: #fff4d8;
+.screens {
+  --offset: 5%;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  aspect-ratio: 1.08;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
 }
-.signal small {
-  color: #ffd295;
+.signal {
+  background: linear-gradient(130deg, #79735c, #99947d 42%, #665e49);
 }
 .postmark {
-  background-image: url(postmark.svg);
-  background-color: #ffd7a3;
-  color: #372416;
+  --offset: -5%;
+  background: linear-gradient(125deg, #95c7df, #dceef2 44%, #8ab3d2);
 }
-.postmark small {
-  color: #803921;
+.screens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(grain.svg);
+  mix-blend-mode: soft-light;
+  opacity: 0.36;
+  pointer-events: none;
+}
+.phone {
+  display: block;
+  position: relative;
+  width: 35%;
+  padding: 0.8%;
+  border-radius: 16% / 7.6%;
+  background: #101013;
+  box-shadow:
+    0 0 0 0.16cqw #ddd9d2,
+    0 0 0 0.35cqw #393535,
+    0.12cqw 0.22cqw 0 0.4cqw #c0beba,
+    0 0.55cqw 0.75cqw 0.4cqw #11131755,
+    1.4cqw 2.6cqw 3.6cqw -0.5cqw #10141855;
+}
+.phone::after {
+  content: "";
+  position: absolute;
+  width: 29%;
+  height: 4.1%;
+  top: 2.5%;
+  left: 35.5%;
+  border-radius: 100px;
+  background: radial-gradient(circle at 88% 50%, #18213b, #030306 6%);
+}
+.phone img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 402 / 874;
+  border-radius: 14.5% / 6.7%;
+}
+.cover .phone:first-child {
+  transform: translateY(calc(-1 * var(--offset)));
+}
+.cover .phone:last-child {
+  transform: translateY(var(--offset));
+}
+article .screens {
+  aspect-ratio: 1.48;
+  gap: 3%;
+  margin: 2rem 0;
+}
+article .phone {
+  width: 27%;
+  padding: 0.62%;
+  cursor: zoom-in;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone {
+    transition: transform 280ms ease;
+  }
+  .cover:is(:hover, :focus-visible) .phone,
+  article .phone:is(:hover, :focus-visible) {
+    transform: translateY(0) scale(1.03);
+  }
 }
 .explore {
   margin-top: 4.5rem;
@@ -559,14 +607,6 @@ pre code {
 .listing article {
   max-width: 45rem;
 }
-.preview {
-  display: block;
-  max-width: min(100%, 360px);
-  height: auto;
-  margin: 2.25rem auto;
-  border-radius: 38px;
-  box-shadow: 0 10px 60px #102f5d21;
-}
 .lab {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -690,15 +730,6 @@ dialog form button {
   .hero {
     grid-template-columns: 51% 49%;
   }
-  .covers {
-    grid-template-columns: 1fr;
-  }
-  .cover h3 {
-    font-size: clamp(2.1rem, 7vw, 3.5rem);
-  }
-  .cover p {
-    font-size: 1.15rem;
-  }
   .symbols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -771,20 +802,15 @@ dialog form button {
   .section-title a {
     font-size: 0.87rem;
   }
-  .cover {
-    border-radius: 12px;
-    min-height: 175px;
+  .covers {
+    grid-template-columns: 1fr;
+    margin-top: 1.2rem;
   }
   .cover h3 {
-    margin: 0.25rem 0 0.6rem;
-    font-size: clamp(1.75rem, 7.5vw, 3.25rem);
+    margin-top: 0.85rem;
   }
-  .cover small {
-    font-size: 0.75rem;
-    letter-spacing: 0.025em;
-  }
-  .cover p {
-    font-size: clamp(0.83rem, 3vw, 1rem);
+  .screens {
+    border-radius: 12px;
   }
   .explore {
     margin-top: 2.5rem;
@@ -829,9 +855,6 @@ dialog form button {
   }
 }
 @media (max-width: 380px) {
-  .cover p {
-    display: none;
-  }
   .primary,
   .outline {
     padding: 0.6rem 0.7rem;

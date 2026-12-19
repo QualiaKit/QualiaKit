@@ -29,25 +29,31 @@
     </div>
   </header>
   <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse examples</summary><nav aria-label="examples"><h3>Sample apps</h3><a href="../../examples/signal/">Signal</a><a href="../../examples/postmark/" aria-current="page">Postmark</a><a href="../../examples/qualia-example/">Qualia<wbr>Example</a></nav></details></aside><article><div class="trail">Examples / Sample apps</div><h1>Postmark</h1><p>An illustrated travel journal with a local album. Choose a print, write a note and compare how different words feel on a phone.</p>
-<img class="preview" src="../../assets/postmark.webp" alt="SwiftUI preview of an illustrated postcard from Cefalù and its sentiment score">
+<div class="screens postmark">
+  <a class="phone" href="../../assets/postmark.webp"><img src="../../assets/postmark.webp" alt="Cefalù, Italy. A summer swim and the simulator’s word count estimate."></a>
+  <a class="phone" href="../../assets/train.webp"><img src="../../assets/train.webp" alt="Zermatt, Switzerland. A farewell on the last train."></a>
+  <a class="phone" href="../../assets/hills.webp"><img src="../../assets/hills.webp" alt="Arles, France. A bicycle ride through sunflower fields."></a>
+</div>
 <h2 id="run">Open the album</h2>
-<p><a href="https://github.com/QualiaKit/QualiaKit/archive/2f49d5c49d19bbf7199265743886d5a0b47261b3.zip">Download the package</a> and unzip it. Open <code>Examples/Postmark/Postmark.xcodeproj</code> and select the <strong>Postmark</strong> scheme. Read the first note from Cefalù, then switch to Zermatt and Arles. Write a new English paragraph and choose the coast, mountains or hills. Edit or delete it from the postcard menu.</p>
+<p><a href="https://github.com/QualiaKit/QualiaKit/archive/d2cfebf30a4705cd91782aed706a3d4e6f0eb494.zip">Download the package</a> and unzip it. Open <code>Examples/Postmark/Postmark.xcodeproj</code> and select the <strong>Postmark</strong> scheme. Read the first note from Cefalù, then swipe the illustration or use the arrows to visit Zermatt and Arles. The grid opens the album. Tap the pencil to write a new English paragraph and choose a print. Use the menu beside the waveform to edit or delete a card and control haptics on supported devices.</p>
 <h2 id="tone">Compare three messages</h2>
 <p>On the development Mac, the note about swimming in Cefalù scored 80/100. Leaving Zermatt scored 0/100. The directions in Arles scored 50/100. These are sample observations from Apple Natural Language. Results may differ on your OS.</p>
+<p>Some simulators return no numeric sentiment. When that happens, Postmark labels its estimate <strong>Simulator word list</strong> and shows the matching word counts. The first note contains two positive words, “loved” and “laugh”, and no negative words. The estimate adds one to each count and divides the positive count by the total, giving 3/4 or 75/100. Zermatt scores 25/100 and Arles scores 50/100. This simple count misses context such as negation. On iPhone, Postmark uses Apple Natural Language exclusively.</p>
 <p><code>ToneReader</code> passes only the message to <code>SentimentFeedback</code>. Each card starts fresh. The title, illustration and earlier cards cannot influence the next score. The view resets its result whenever you move to another card. The score remains available when the device cannot play a pulse.</p>
 <h2 id="code">Read the Swift</h2>
 <ul>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Postmark/Postmark/ToneReader.swift">ToneReader.swift</a> binds the score, preference and retry action to SwiftUI.</li>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Postmark/Postmark/Postcard.swift">Postcard.swift</a> validates input and stores the collection in a local JSON file.</li>
-<li><a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/Examples/Postmark/Postmark/TravelPrint.swift">TravelPrint.swift</a> draws the three original landscapes.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Postmark/Postmark/ToneReader.swift">ToneReader.swift</a> binds the score, preference and retry action to SwiftUI.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Postmark/Postmark/Postcard.swift">Postcard.swift</a> validates input and stores the collection in a local JSON file.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Postmark/Postmark/TravelPrint.swift">TravelPrint.swift</a> extends the sky of each illustration behind the controls.</li>
+<li><a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/Examples/Postmark/Postmark/WordBalance.swift">WordBalance.swift</a> calculates the simulator estimate.</li>
 </ul></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#run">Open the album</a><a href="#tone">Compare three messages</a><a href="#code">Read the Swift</a></nav></div></main>
   <footer>
     <div class="wrap footer">
       <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
       <a href="../../releases/">4.0.0-rc.1</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/LICENSE">MIT license</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/CONTRIBUTING.md">Contribute</a>
-      <a href="https://github.com/QualiaKit/QualiaKit/blob/2f49d5c49d19bbf7199265743886d5a0b47261b3/SUPPORT.md">Support</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/LICENSE">MIT license</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/QualiaKit/QualiaKit/blob/d2cfebf30a4705cd91782aed706a3d4e6f0eb494/SUPPORT.md">Support</a>
       <a href="https://github.com/QualiaKit/QualiaKit">GitHub</a>
     </div>
   </footer>
