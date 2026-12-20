@@ -328,20 +328,11 @@ canvas {
   position: relative;
 }
 .signal {
-  background: linear-gradient(130deg, #79735c, #99947d 42%, #665e49);
+  background: linear-gradient(150deg, #d6dee1, #9fafb8);
 }
 .postmark {
   --offset: -5%;
-  background: linear-gradient(125deg, #95c7df, #dceef2 44%, #8ab3d2);
-}
-.screens::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(grain.svg);
-  mix-blend-mode: soft-light;
-  opacity: 0.36;
-  pointer-events: none;
+  background: linear-gradient(150deg, #e1e4fe, #bdc5ea);
 }
 .phone {
   display: block;
