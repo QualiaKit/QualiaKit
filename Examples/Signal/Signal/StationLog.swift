@@ -7,84 +7,60 @@ struct StationLog: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("STATION LOG")
-                    .font(.custom("ArchivoRoman-Black", fixedSize: 41))
-                    .tracking(-2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.headline)
-                        .frame(width: 44, height: 44)
-                        .overlay(Circle().strokeBorder(lineWidth: 1.8))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close log")
-            }
-            .padding(22)
-            .background(Color.broadcast)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if radio.supportsHaptics {
-                            Toggle("Haptics", isOn: $radio.hapticsEnabled)
-                                .tint(.ink)
-                        } else {
-                            Label("Visual feedback only", systemImage: "waveform")
-                        }
-                        Text(feedbackDescription)
-                            .font(.subheadline)
+        NavigationStack {
+            List {
+                Section {
+                    if radio.supportsHaptics {
+                        Toggle("Haptics", isOn: $radio.hapticsEnabled)
+                            .tint(.frequency)
+                    } else {
+                        Label("Visual feedback only", systemImage: "waveform")
                     }
+                } footer: {
+                    Text(feedbackDescription)
+                }
 
-                    VStack(alignment: .leading, spacing: 14) {
-                        sectionTitle("Tonight’s transmissions")
-                        ForEach(radio.history, id: \.self) { transmission in
-                            let passage = transmission.passage
+                Section("Tonight’s transmissions") {
+                    ForEach(radio.history, id: \.self) { transmission in
+                        let passage = transmission.passage
+                        VStack(alignment: .leading, spacing: 10) {
                             HStack {
-                                Text(passage.title)
-                                    .font(.title2.bold())
+                                Text(passage.title).font(.headline)
                                 Spacer()
                                 Text(passage.time)
-                                    .font(.body.monospaced())
+                                    .font(.subheadline.monospaced())
+                                    .foregroundStyle(Color.frequency)
                             }
                             Text(passage.text)
-                                .font(.body)
+                                .foregroundStyle(.secondary)
                                 .lineSpacing(3)
                         }
+                        .padding(.vertical, 8)
                     }
+                }
 
-                    VStack(alignment: .leading, spacing: 14) {
-                        sectionTitle("Endings this session")
-                        ForEach(Transmission.endings, id: \.self) { ending in
-                            if radio.endings.contains(ending) {
-                                Label(ending.passage.title, systemImage: "checkmark.seal.fill")
-                            } else {
-                                Label("Undiscovered", systemImage: "lock")
-                            }
+                Section("Endings this session") {
+                    ForEach(Transmission.endings, id: \.self) { ending in
+                        if radio.endings.contains(ending) {
+                            Label(ending.passage.title, systemImage: "checkmark.circle.fill")
+                        } else {
+                            Label("Undiscovered", systemImage: "lock")
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
-                .font(.headline)
-                .padding(22)
+            }
+            .navigationTitle("Station log")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("Close log")
+                }
             }
         }
-        .foregroundStyle(Color.ink)
-        .background(Color.paper.ignoresSafeArea())
-        .preferredColorScheme(.light)
-    }
-
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.system(.subheadline, design: .monospaced, weight: .bold))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10)
-            .overlay(alignment: .top) { Color.ink.frame(height: 2) }
-            .accessibilityAddTraits(.isHeader)
+        .preferredColorScheme(.dark)
     }
 
     private var feedbackDescription: String {

@@ -22,7 +22,10 @@ struct PostcardEditor: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    TravelPrint(artwork: draft.artwork)
+                    TravelPhoto(artwork: draft.artwork)
+                        .aspectRatio(1.7, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 22))
+                        .padding([.top, .horizontal], 20)
                     fields
                         .padding(22)
                 }
@@ -30,9 +33,7 @@ struct PostcardEditor: View {
                 .frame(maxWidth: 620)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.stationery.ignoresSafeArea())
-            .toolbarBackground(draft.artwork.tint, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .background(Color.white.ignoresSafeArea())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -62,20 +63,20 @@ struct PostcardEditor: View {
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Picker("Illustration", selection: $draft.artwork) {
-                ForEach(Postcard.Print.allCases, id: \.self) { artwork in
-                    Text(artwork.rawValue)
+            Picker("Photo", selection: $draft.artwork) {
+                ForEach(Postcard.Photo.allCases, id: \.self) { artwork in
+                    Text(artwork.title)
                 }
             }
             .pickerStyle(.segmented)
             TextField("Place", text: $draft.place)
-                .font(.custom("ArchivoRoman-Black", size: 32, relativeTo: .title))
+                .font(.system(.title, design: .serif, weight: .semibold))
                 .tracking(-1)
                 .accessibilityLabel("Place")
             DatePicker("Date", selection: $draft.date, displayedComponents: .date)
             Divider()
             TextField("Something to remember…", text: $draft.message, axis: .vertical)
-                .font(.custom("Manrope-SemiBold", size: 20, relativeTo: .title3))
+                .font(.title3)
                 .lineLimit(4...12)
                 .accessibilityLabel("Postcard message")
             Divider()
@@ -86,12 +87,12 @@ struct PostcardEditor: View {
                     Text("Write one English paragraph.")
                 }
                 Text("\(draft.message.count) / 4,000 characters")
-                    .foregroundStyle(draft.message.count > 4_000 ? Color.red : Color.pine)
+                    .foregroundStyle(draft.message.count > 4_000 ? Color.red : Color.ink)
                 Text("Postcards stay in your album on this device.")
             }
-            .font(.custom("Manrope-SemiBold", size: 14, relativeTo: .footnote))
+            .font(.footnote)
         }
-        .foregroundStyle(Color.pine)
+        .foregroundStyle(Color.ink)
     }
 
     private func saveDraft() async {

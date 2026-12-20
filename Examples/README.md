@@ -7,8 +7,8 @@ and a compatible iPhone to feel the haptics.
 
 | [Signal](Signal/Signal.xcodeproj) | [Postmark](Postmark/Postmark.xcodeproj) |
 | --- | --- |
-| <img src="Previews/signal.webp" width="300" alt="Gull Rock lighthouse and a choice of two radio replies"> | <img src="Previews/postmark.webp" width="300" alt="An illustrated postcard from Cefalù and its sentiment score"> |
-| Follow a midnight radio call through eight paths to four endings. | Write and save illustrated postcards. Compare the tone of a joyful swim and a sad departure. |
+| <img src="Previews/signal.webp" width="300" alt="Gull Rock lighthouse and a choice of two radio replies"> | <img src="Previews/postmark.webp" width="300" alt="A photo postcard from Cefalù and its sentiment score"> |
+| Follow a midnight radio call through eight paths to four endings. | Write and save photo postcards. Compare the tone of a joyful swim and a sad departure. |
 
 The screenshots come from an iPhone 17 Pro simulator running iOS 26.5.
 Both apps support iOS 16 and later.
@@ -23,8 +23,8 @@ keeps one session for the story and limits the heartbeat to four seconds.
 
 ## Postmark
 
-Swipe the illustration or use the arrows to change cards. Tap the grid to
-open your album or the pencil to choose a print and write an English paragraph.
+Swipe the photo or use the arrows to change cards. Tap the grid to
+open your album or the plus button to choose a photo and write an English paragraph.
 The menu beside the waveform contains edit, delete and supported haptic controls.
 [ToneReader](Postmark/Postmark/ToneReader.swift) runs on-device sentiment
 analysis with optional haptics. [PostcardArchive](Postmark/Postmark/Postcard.swift)
@@ -37,11 +37,19 @@ divides the positive count by the total. The first note has two positive matches
 and zero negative matches, giving 3/4. The estimate ignores context and negation.
 On iPhone, the app always uses Apple Natural Language.
 
-## Artwork and type
+## Photography
 
-The six illustrations were generated for these apps and ship in the asset catalogs.
-The [Signal fonts](Signal/Signal/Fonts) and [Postmark fonts](Postmark/Postmark/Fonts)
-include the SIL Open Font Licenses for Archivo, Caveat and Manrope.
+Both apps bundle the photos for offline use. The photographs are available
+under the [Unsplash License](https://unsplash.com/license).
+
+| App | Photo | Photographer |
+| --- | --- | --- |
+| Signal | Lighthouse | [Thanh Nguyen](https://unsplash.com/photos/lighthouse-standing-in-stormy-ocean-waves-under-cloudy-sky--TsFTXQ4OGY) |
+| Signal | Undertow | [Iain](https://unsplash.com/photos/ocean-waves-crashing-against-dark-rocks-naVr1Z6xM3E) |
+| Signal | Breakwater | [Marcus Woodbridge](https://unsplash.com/photos/big-waves-crashing-on-lighthouse-during-daytime-cWQDPiVe5yo) |
+| Postmark | Cefalù | [Jordan Durzi](https://unsplash.com/photos/beach-with-umbrellas-and-buildings-along-the-coast-GKE6keADNJA) |
+| Postmark | Zermatt | [Cedric Letsch](https://unsplash.com/photos/red-train-with-matterhorn-mountain-in-background-uNxBuqboM20) |
+| Postmark | Arles | [Artem R](https://unsplash.com/photos/an-empty-street-in-an-old-town-with-a-gate-tJiIP0fWxeQ) |
 
 ## QualiaExample
 

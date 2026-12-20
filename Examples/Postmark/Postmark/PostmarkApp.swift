@@ -27,8 +27,8 @@ struct PostmarkApp: App {
                         }
                 }
             }
-            .foregroundStyle(Color.pine)
-            .tint(.pine)
+            .foregroundStyle(Color.ink)
+            .tint(.ink)
             .preferredColorScheme(.light)
         }
     }
@@ -46,22 +46,20 @@ struct PostcardAlbum: View {
     @State private var deleteFailed = false
 
     private var current: Postcard? { cards.indices.contains(index) ? cards[index] : nil }
-    private var artwork: Postcard.Print { current?.artwork ?? .coast }
 
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
-                page
+                page(photoHeight: min(460, max(240, geometry.size.height * 0.46)))
                     .frame(maxWidth: 620, minHeight: geometry.size.height)
                     .frame(maxWidth: .infinity)
             }
-            .id(current?.id)
-            .background(alignment: .top) {
-                artwork.sky.frame(height: geometry.safeAreaInsets.top)
-                    .offset(y: -geometry.safeAreaInsets.top)
-            }
+            .scrollIndicators(.hidden)
         }
-        .background(Color.stationery.ignoresSafeArea())
+        .background {
+            LinearGradient(colors: [.mist, .white, .white], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
         .disabled(isDeleting)
         .sheet(item: $draft) { card in
             let isNew = !cards.contains { $0.id == card.id }
@@ -81,61 +79,52 @@ struct PostcardAlbum: View {
         }
     }
 
-    private var page: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                header
-                    .padding(.bottom, 12)
-                    .background(artwork.sky)
-                TravelPrint(artwork: artwork)
+    private func page(photoHeight: CGFloat) -> some View {
+        VStack(spacing: 16) {
+            header
+            if let card = current {
+                PhotoCarousel(cards: cards, index: $index)
+                    .frame(height: photoHeight)
+                PostcardView(postcard: card, position: index, count: cards.count, move: move)
+                    .padding(.horizontal, 26)
+                Spacer(minLength: 0)
+                ToneReader(postcard: card, edit: { draft = card }, delete: { confirmingDelete = true })
+                    .padding(.horizontal, 22)
+            } else {
+                TravelPhoto(artwork: .coast)
+                    .frame(height: photoHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: 30))
+                    .padding(.horizontal, 18)
+                Text("Where would you go back to?")
+                    .font(.system(.largeTitle, design: .serif, weight: .semibold))
+                    .padding(.horizontal, 24)
+                Spacer(minLength: 0)
+                Button("Write your first postcard") { draft = Postcard() }
+                    .buttonStyle(PostmarkButton())
+                    .padding(.horizontal, 22)
             }
-            .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { gesture in
-                let distance = gesture.translation
-                guard abs(distance.width) > max(45, abs(distance.height)) else { return }
-                move(distance.width < 0 ? 1 : -1)
-            })
-
-            VStack(alignment: .leading, spacing: 12) {
-                if let card = current {
-                    PostcardView(postcard: card, position: index, count: cards.count, move: move)
-                    Spacer(minLength: 0)
-                    ToneReader(postcard: card, edit: { draft = card }, delete: { confirmingDelete = true })
-                } else {
-                    Text("WHERE WOULD YOU GO BACK TO?")
-                        .font(.custom("ArchivoRoman-Black", size: 42, relativeTo: .largeTitle))
-                        .tracking(-2)
-                        .lineSpacing(-6)
-                        .padding(.top, 16)
-                    Spacer(minLength: 0)
-                    Button("Write your first postcard") { draft = Postcard() }
-                        .buttonStyle(PostmarkButton())
-                }
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            .padding(.bottom, 16)
         }
+        .padding(.bottom, 14)
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Text("POSTMARK")
-                .font(.custom("ArchivoRoman-Black", fixedSize: 42))
-                .tracking(-2)
+        HStack(spacing: 10) {
+            Text("Postmark")
+                .font(.largeTitle.weight(.semibold))
+                .tracking(-1.6)
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(0.55)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel("Postmark")
             if !cards.isEmpty {
-                Button { showingAlbum = true } label: { AlbumIcon(symbol: "square.grid.2x2.fill") }
+                Button { showingAlbum = true } label: { AlbumIcon(symbol: "square.grid.2x2") }
                     .accessibilityLabel("Open album")
             }
-            Button { draft = Postcard() } label: { AlbumIcon(symbol: "square.and.pencil") }
+            Button { draft = Postcard() } label: { AlbumIcon(symbol: "plus") }
                 .accessibilityLabel("Write a postcard")
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 22)
-        .padding(.top, 12)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
     }
 
     private func move(_ step: Int) {

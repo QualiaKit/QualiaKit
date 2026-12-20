@@ -42,8 +42,8 @@ struct ToneReader: View {
                 Text("Simulator word list · \(estimate.positiveCount) positive, \(estimate.negativeCount) negative")
             } else if needsReset {
                 Text("Couldn’t read this note or play its pulse. Reset feedback to try again.")
-            } else {
-                Text(feedback.score == nil ? "QualiaKit reads the words on this device." : pulseStatus)
+            } else if feedback.score != nil {
+                Text(pulseStatus)
             }
             HStack(spacing: 10) {
                 if needsReset {
@@ -62,7 +62,7 @@ struct ToneReader: View {
             }
         }
         .multilineTextAlignment(.center)
-        .font(.custom("Manrope-SemiBold", size: 13, relativeTo: .footnote))
+        .font(.footnote)
         .onAppear { feedback.hapticsEnabled = hapticsEnabled }
         .onChange(of: feedback.hapticsEnabled) { hapticsEnabled = $0 }
         .onChange(of: postcard) { _ in feedback.reset() }
@@ -80,7 +80,7 @@ struct ToneReader: View {
             Image(systemName: "ellipsis")
                 .font(.title2.bold())
                 .frame(width: 58, height: 58)
-                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(lineWidth: 2))
+                .background(Color.ink.opacity(0.055), in: Circle())
         }
         .accessibilityLabel("Postcard actions")
     }
@@ -89,12 +89,12 @@ struct ToneReader: View {
 struct PostmarkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.custom("Manrope-Bold", size: 18, relativeTo: .headline))
+            .font(.headline)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 58)
-            .foregroundStyle(Color.stationery)
-            .background(Color.pine.opacity(configuration.isPressed ? 0.8 : 1), in: RoundedRectangle(cornerRadius: 9))
-            .contentShape(Rectangle())
+            .foregroundStyle(.white)
+            .background(Color.ink.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
+            .contentShape(Capsule())
     }
 }
 
@@ -105,19 +105,19 @@ private struct ToneScale: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack {
-                Text("Negative")
+                Text("Negative").foregroundStyle(Color.ink.opacity(0.65))
                 Spacer()
-                Text("\(points)/100").font(.custom("ArchivoRoman-Black", size: 20, relativeTo: .headline))
+                Text("\(points)/100").font(.headline.monospacedDigit())
                 Spacer()
-                Text("Positive")
+                Text("Positive").foregroundStyle(Color.ink.opacity(0.65))
             }
             GeometryReader { proxy in
                 Capsule()
-                    .fill(LinearGradient(colors: [.pink, .yellow, .green], startPoint: .leading, endPoint: .trailing))
-                    .frame(height: 7)
+                    .fill(Color.mist)
+                    .frame(height: 5)
                     .overlay(alignment: .leading) {
                         Circle()
-                            .fill(Color.pine)
+                            .fill(Color.ink)
                             .frame(width: 16, height: 16)
                             .offset(x: (proxy.size.width - 16) * CGFloat(score))
                     }

@@ -1,19 +1,19 @@
 import Foundation
 
 struct Postcard: Identifiable, Codable, Equatable, Sendable {
-    enum Print: String, CaseIterable, Codable, Sendable {
+    enum Photo: String, CaseIterable, Codable, Sendable {
         case coast = "Coast"
         case mountains = "Mountains"
-        case hills = "Hills"
+        case oldTown = "Hills"
     }
 
     let id: UUID
     var place: String
     var date: Date
     var message: String
-    var artwork: Print
+    var artwork: Photo
 
-    init(place: String = "", date: Date = .now, message: String = "", artwork: Print = .coast) {
+    init(place: String = "", date: Date = .now, message: String = "", artwork: Photo = .coast) {
         id = UUID()
         self.place = place
         self.date = date
@@ -48,7 +48,7 @@ struct Postcard: Identifiable, Codable, Equatable, Sendable {
                 place: "Arles, France",
                 date: Date.now.addingTimeInterval(-16 * 86_400),
                 message: "Meet me at the farmhouse when the sun sets. Bring the map and the red bicycle.",
-                artwork: .hills
+                artwork: .oldTown
             )
         ]
     }

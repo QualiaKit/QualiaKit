@@ -2,6 +2,13 @@ import Foundation
 import XCTest
 
 final class PostcardTests: XCTestCase {
+    func testExistingHillsPostcardsKeepTheirPhotoSelection() throws {
+        let savedPhoto = Data(#""Hills""#.utf8)
+        let photo = try JSONDecoder().decode(Postcard.Photo.self, from: savedPhoto)
+        XCTAssertEqual(photo, .oldTown)
+        XCTAssertEqual(try JSONEncoder().encode(photo), savedPhoto)
+    }
+
     func testSimulatorEstimateCountsWholeWordsAndIgnoresCase() {
         let words = WordBalance("LOVED, loved! A sad ending on a lovely island. Sadness.")
         XCTAssertEqual(words.positiveCount, 3)
