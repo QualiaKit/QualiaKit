@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Narrative haptics · QualiaKit</title>
   <meta name="description" content="Use sustained suspense for a heartbeat and a single impact for a tap. The story’s author or your trained model must supply these signals.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/" aria-current="page">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Narrative haptics</h1><p>Use sustained suspense for a heartbeat and a single impact for a tap. The story’s author or your trained model must supply these signals.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/" aria-current="page">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Narrative haptics</h1><p>Use sustained suspense for a heartbeat and a single impact for a tap. The story’s author or your trained model must supply these signals.</p>
 <h2 id="signals">Choose compatible signals</h2>
 <p>In strict mode <a href="../../api/QualiaKit/HorrorNarrativePolicy/">HorrorNarrativePolicy</a> needs an analyzer that advertises suspense and a renderer with continuous haptics. Threat and urgency can contribute to the scene. Shock and impact are local events. The built-in English analyzer supplies valence alone.</p>
 <p>Use <code>.transientAccentsOnly</code> for an impact or shock analyzer on a renderer supporting brief taps. Choose <code>.noReaction</code> with a no-op renderer for a visual fallback.</p>
@@ -36,11 +35,11 @@
 <p>The default start threshold is 0.85 and the stop threshold is 0.50. Separate thresholds keep small changes near the start level from repeatedly switching playback on and off. The candidate defaults span 64 to 108 beats per minute, with at least 500 ms between updates, a 12-second maximum and a two-second cooldown.</p>
 <p>Heartbeat startup normally requires fresh positive evidence and confidence of at least 0.70. If your model does not provide confidence, explicitly setting <code>minimumSignalConfidence</code> to zero removes that check. The default accent threshold is 0.75 with a separate minimum confidence of 0.70. Set <code>minimumAccentConfidence</code> to <code>nil</code> only if your policy allows uncalibrated accents.</p>
 <h2 id="device">Test on a phone</h2>
-<p>These values are starting points for evaluation. Test comfort and timing on target hardware. Offer a switch, honor Reduce Motion and limit continuous effects. <a href="../../examples/signal/">Signal</a> caps its heartbeat at four seconds and still displays the current suspense when vibration is unavailable.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#signals">Choose compatible signals</a><a href="#thresholds">Tune the heartbeat</a><a href="#device">Test on a phone</a></nav></div></main>
+<p>These values are starting points for evaluation. Test comfort and timing on target hardware. Offer a switch, honor Reduce Motion and limit continuous effects. <a href="../../examples/signal/">Signal</a> caps its heartbeat at four seconds and still displays the current suspense when vibration is unavailable.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/policies/" class="previous"><small>Previous</small>Reaction policies</a><a href="../../guides/core-ml/" class="next"><small>Next</small>Core ML and BERT</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#signals">Choose compatible signals</a><a href="#thresholds">Tune the heartbeat</a><a href="#device">Test on a phone</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -50,7 +49,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

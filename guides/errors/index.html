@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Troubleshooting · QualiaKit</title>
   <meta name="description" content="Check feedback.error first. With a custom session, handle thrown errors and inspect response.execution.failure after a successful return.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/" aria-current="page">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Troubleshooting</h1><p>Check <code>feedback.error</code> first. With a custom session, handle thrown errors and inspect <code>response.execution.failure</code> after a successful return.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/" aria-current="page">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Troubleshooting</h1><p>Check <code>feedback.error</code> first. With a custom session, handle thrown errors and inspect <code>response.execution.failure</code> after a successful return.</p>
 <h2 id="text">Input rejected</h2>
 <ul>
 <li><code>emptyInput</code> means the text is blank. Wait for a non-whitespace character.</li>
@@ -43,11 +42,11 @@
 <p>Call <code>feedback.reset()</code> to clear the result and retry active setup. For an explicit session, <code>suspended</code> means you must resume first. On <code>lifecycleTransitionInProgress</code>, serialize work and await the active transition. For <code>cleanupRequired</code>, retry cleanup and check the snapshot before resuming input.</p>
 <p>With <code>duplicateInput</code>, check the event ID against the last accepted input and retained history. With <code>externalContextNotSupported</code>, remove caller-provided history from <code>process</code>. The session manages its own window.</p>
 <h2 id="model">Model failed to load</h2>
-<p>Match the manifest format to the adapter. Verify tensor names, shapes, declared types, tokenizer assets, labels and checksums. Compare with the <a href="../../guides/core-ml/">synthetic fixtures</a>. A session can redact the original error into a <a href="../../api/QualiaKit/QualiaError/">safe category</a>.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#text">Input rejected</a><a href="#silent">Score appears without a pulse</a><a href="#recover">Recover a session</a><a href="#model">Model failed to load</a></nav></div></main>
+<p>Match the manifest format to the adapter. Verify tensor names, shapes, declared types, tokenizer assets, labels and checksums. Compare with the <a href="../../guides/core-ml/">synthetic fixtures</a>. A session can redact the original error into a <a href="../../api/QualiaKit/QualiaError/">safe category</a>.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/accessibility/" class="previous"><small>Previous</small>Privacy and accessibility</a><a href="../../guides/migration/" class="next"><small>Next</small>Migration</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#text">Input rejected</a><a href="#silent">Score appears without a pulse</a><a href="#recover">Recover a session</a><a href="#model">Model failed to load</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -57,7 +56,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

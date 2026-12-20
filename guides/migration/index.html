@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Migration · QualiaKit</title>
   <meta name="description" content="Versions 1.0.0 through 3.0.0 expose the older Qualia and QualiaBert APIs. First Light gives the session-based API its own version above those tags.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,18 +27,18 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/" aria-current="page">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Migration</h1><p>Versions 1.0.0 through 3.0.0 expose the older Qualia and QualiaBert APIs. First Light gives the session-based API its own version above those tags.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/" aria-current="page">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Migration</h1><p>Versions 1.0.0 through 3.0.0 expose the older Qualia and QualiaBert APIs. First Light gives the session-based API its own version above those tags.</p>
 <h2 id="existing">Keep existing behavior</h2>
 <p>Existing apps can keep their legacy product imports while adding <code>QualiaKit</code> to a new screen. Leave the legacy provider, vocabulary and model mapping together until you have a comparison fixture. Importing the new module alone does not migrate a client.</p>
 <h2 id="path">Choose a new integration</h2>
 <p>For a single English paragraph, migrate one screen to <a href="../../guides/quick-start/">SentimentFeedback</a>. For an existing model, verify its tokenizer, output labels and score semantics against <a href="../../guides/core-ml/">the two adapters</a>. Keep your existing provider if the export needs different preprocessing.</p>
 <p>For custom haptics, move analysis into <code>QualiaAnalyzing</code> and pattern selection into <code>QualiaReactionPolicy</code>. Use one session per sequence and assign unique input IDs. Test both a silent renderer and a recorded command stream before moving the next screen.</p>
 <h2 id="versions">Update the dependency</h2>
-<p>If you pinned <code>0.1.0-dev.1</code> or followed the main branch, follow the <a href="../../guides/installation/">First Light installation instructions</a>. Check the dependency graph for duplicate Core ML products. Confidence-free heartbeat startup now requires an explicit zero threshold. Positive thresholds still need a confidence field.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#existing">Keep existing behavior</a><a href="#path">Choose a new integration</a><a href="#versions">Update the dependency</a></nav></div></main>
+<p>If you pinned <code>0.1.0-dev.1</code> or followed the main branch, follow the <a href="../../guides/installation/">First Light installation instructions</a>. Check the dependency graph for duplicate Core ML products. Confidence-free heartbeat startup now requires an explicit zero threshold. Positive thresholds still need a confidence field.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/errors/" class="previous"><small>Previous</small>Troubleshooting</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#existing">Keep existing behavior</a><a href="#path">Choose a new integration</a><a href="#versions">Update the dependency</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -49,7 +48,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

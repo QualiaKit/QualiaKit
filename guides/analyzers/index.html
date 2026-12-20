@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom analyzers · QualiaKit</title>
   <meta name="description" content="An analyzer turns a validated input into an observation. Your app can supply a model, a deterministic rule, or cues written by a story’s author.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/" aria-current="page">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Custom analyzers</h1><p>An analyzer turns a validated input into an observation. Your app can supply a model, a deterministic rule, or cues written by a story’s author.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/" aria-current="page">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Custom analyzers</h1><p>An analyzer turns a validated input into an observation. Your app can supply a model, a deterministic rule, or cues written by a story’s author.</p>
 <h2 id="contract">Declare capabilities</h2>
 <p>Implement <a href="../../api/QualiaKit/QualiaAnalyzing/">QualiaAnalyzing</a>. List supported languages, continuous dimensions, named signals, context support and where execution happens. These capabilities must remain stable for the analyzer’s lifetime. A policy checks them before the session accepts any text.</p>
 <h2 id="annotations">Use authored cues</h2>
@@ -59,11 +58,11 @@
 <p>Preserve the input ID and resolved language, check cancellation during long work and emit only advertised scores. An absent score means there is no evidence for that signal. A zero is explicit evidence. Omit confidence when the analyzer cannot supply it.</p>
 <h2 id="fallback">Select a fallback</h2>
 <p><a href="../../api/QualiaKit/FallbackAnalyzer/">FallbackAnalyzer</a> invokes a secondary analyzer only for configured causes. Both analyzers must advertise matching dimensions, signals and context support. The returned identity tells you which analyzer produced the observation.</p>
-<p>Next, connect the impact cue to a <a href="../../guides/policies/">custom accent policy</a>, or study the complete <a href="../../examples/signal/">Signal integration</a>.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#contract">Declare capabilities</a><a href="#annotations">Use authored cues</a><a href="#fallback">Select a fallback</a></nav></div></main>
+<p>Next, connect the impact cue to a <a href="../../guides/policies/">custom accent policy</a>, or study the complete <a href="../../examples/signal/">Signal integration</a>.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/context/" class="previous"><small>Previous</small>Language and context</a><a href="../../guides/policies/" class="next"><small>Next</small>Reaction policies</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#contract">Declare capabilities</a><a href="#annotations">Use authored cues</a><a href="#fallback">Select a fallback</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -73,7 +72,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

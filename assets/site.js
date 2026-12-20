@@ -7,12 +7,21 @@ const nav = document.querySelector('#nav')
 let index
 
 menu.addEventListener('click', () => {
-  menu.setAttribute('aria-expanded', nav.classList.toggle('open'))
+  const open = nav.classList.toggle('open')
+  menu.setAttribute('aria-expanded', open)
+  if (open) nav.querySelector('a').focus({ preventScroll: true })
+})
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('header') && nav.classList.contains('open')) {
+    nav.classList.remove('open')
+    menu.setAttribute('aria-expanded', 'false')
+  }
 })
 
 const sidebar = document.querySelector('aside details')
 if (sidebar) {
-  const narrow = matchMedia('(max-width: 740px)')
+  const narrow = matchMedia('(max-width: 840px)')
   const current = sidebar.querySelector('[aria-current]')
   function positionSidebar() {
     sidebar.open = !narrow.matches
@@ -114,7 +123,10 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault()
     openSearch()
   }
-  if (event.key === 'Escape' && nav.classList.contains('open')) menu.click()
+  if (event.key === 'Escape' && !dialog.open && nav.classList.contains('open')) {
+    menu.click()
+    menu.focus()
+  }
 })
 dialog.addEventListener('keydown', (event) => {
   const links = [...results.querySelectorAll('a')]
@@ -131,30 +143,44 @@ dialog.addEventListener('keydown', (event) => {
   }
 })
 
+function plotPulse(lab, score) {
+  const valence = Math.fround(score)
+  const distance = Math.abs(Math.fround(valence - 0.5))
+  const silent = distance < Math.fround(0.15)
+  const intensity = silent ? 0 : 0.2 + 1.2 * distance
+  const sharpness = valence < 0.5 ? 0.3 : 0.7
+  const points = []
+  for (let x = 0; x <= 600; x++) {
+    const t = (x - 300) / 80
+    const y = 80 - 90 * intensity * Math.cos(t * (6 + sharpness * 9)) * Math.exp(-t * t)
+    points.push(x + ',' + y.toFixed(2))
+  }
+  lab.querySelector('polyline').setAttribute('points', points.join(' '))
+  const settings = silent ? 'No pulse' : 'Intensity ' + intensity.toFixed(2) + ' · Sharpness ' + sharpness.toFixed(1)
+  lab.querySelector('output').textContent = 'Score ' + valence.toFixed(2) + ' · ' + settings
+}
+
 const score = document.querySelector('#score')
 if (score) {
-  function plotPulse() {
-    const valence = Math.fround(Number(score.value))
-    const distance = Math.abs(Math.fround(valence - 0.5))
-    const silent = distance < Math.fround(0.15)
-    const intensity = silent ? 0 : 0.2 + 1.2 * distance
-    const sharpness = valence < 0.5 ? 0.3 : 0.7
-    const points = []
-    for (let x = 0; x <= 600; x++) {
-      const t = (x - 300) / 80
-      const y = 80 - 90 * intensity * Math.cos(t * (6 + sharpness * 9)) * Math.exp(-t * t)
-      points.push(x + ',' + y.toFixed(2))
-    }
-    document.querySelector('.lab polyline').setAttribute('points', points.join(' '))
-    document.querySelector('#value').textContent = valence.toFixed(2)
-    document.querySelector('.lab output').textContent = silent
-      ? 'No pulse'
-      : 'Intensity ' +
-        intensity.toFixed(2) +
-        ' · Sharpness ' +
-        sharpness.toFixed(1) +
-        ' · 80 ms pattern'
+  function previewScore() {
+    document.querySelector('#value').textContent = score.valueAsNumber.toFixed(2)
+    plotPulse(score.closest('.lab'), score.valueAsNumber)
   }
-  score.addEventListener('input', plotPulse)
-  plotPulse()
+  score.addEventListener('input', previewScore)
+  previewScore()
+}
+
+const notes = document.querySelector('.notes')
+if (notes) {
+  const choices = notes.querySelectorAll('button')
+  function selectNote(choice) {
+    for (const button of choices) {
+      const note = document.getElementById(button.getAttribute('aria-controls'))
+      button.setAttribute('aria-pressed', button === choice)
+      note.hidden = button !== choice
+      if (!note.hidden) plotPulse(notes, Number(note.dataset.score))
+    }
+  }
+  for (const button of choices) button.addEventListener('click', () => selectNote(button))
+  selectNote(choices[0])
 }

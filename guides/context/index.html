@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Language and context · QualiaKit</title>
   <meta name="description" content="Use stable input IDs, an explicit language policy and a bounded history. A session can carry the scene forward even when an analyzer receives only the current text.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/" aria-current="page">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Language and context</h1><p>Use stable input IDs, an explicit language policy and a bounded history. A session can carry the scene forward even when an analyzer receives only the current text.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/" aria-current="page">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Language and context</h1><p>Use stable input IDs, an explicit language policy and a bounded history. A session can carry the scene forward even when an analyzer receives only the current text.</p>
 <h2 id="language">Choose language resolution</h2>
 <ul>
 <li><code>.requireExplicit</code> requires a language on each input. Use <code>try QualiaLanguage(rawValue: "en")</code> with AppleSentimentAnalyzer.</li>
@@ -40,11 +39,11 @@
 <p>Suppose history contains fragments A and B, each four characters long. C contains five characters. With a limit of two historical fragments and ten characters total, A + B + C would require 13 characters. The window drops all of A and keeps B + C, which uses nine.</p>
 <p><a href="../../api/QualiaKit/QualiaContextConfiguration/">maximumFragments</a> counts only history. The character and optional UTF-8 limits include current text. If C alone exceeds either limit, the session rejects C. A model’s token limit is a separate constraint.</p>
 <h2 id="ids">Handle duplicate IDs</h2>
-<p>Assign a new <a href="../../api/QualiaKit/QualiaInputID/">QualiaInputID</a> for each accepted event. Reusing the last accepted ID or an ID still in retained history can trigger <code>duplicateInput</code>. A bounded window cannot provide permanent deduplication. Keep a separate event ledger if your app needs one.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#language">Choose language resolution</a><a href="#window">Calculate the window</a><a href="#ids">Handle duplicate IDs</a></nav></div></main>
+<p>Assign a new <a href="../../api/QualiaKit/QualiaInputID/">QualiaInputID</a> for each accepted event. Reusing the last accepted ID or an ID still in retained history can trigger <code>duplicateInput</code>. A bounded window cannot provide permanent deduplication. Keep a separate event ledger if your app needs one.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/sessions/" class="previous"><small>Previous</small>Session lifecycle</a><a href="../../guides/analyzers/" class="next"><small>Next</small>Custom analyzers</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#language">Choose language resolution</a><a href="#window">Calculate the window</a><a href="#ids">Handle duplicate IDs</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -54,7 +53,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

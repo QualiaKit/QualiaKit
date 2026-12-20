@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Text-driven haptics in Swift · QualiaKit</title>
   <meta name="description" content="Build text-driven haptic feedback in Swift. Explore integration guides, working sample apps and the complete QualiaKit API reference.">
-  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=2">
-  <script defer src="./assets/site.js"></script>
+  <link rel="icon" href="./assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/site.css?v=3">
+  <script defer src="./assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="./"><img src="./assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="./"><img src="./assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="./guides/quick-start/">Guides</a><a href="./api/">API reference</a><a href="./examples/">Examples</a><a href="./releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,59 +27,74 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><script defer src="./assets/pulse.js"></script>
-<section class="hero">
-  <div class="intro">
-    <a class="release" href="./releases/"><span>4.0.0-rc.1</span> First Light</a>
-    <h1>Give words<br><em>a pulse.</em></h1>
-    <p>QualiaKit turns text into haptic feedback in Swift. Analyze sentiment on device or build your own reactions with Core ML.</p>
-    <div class="ctas">
-      <a class="primary" href="./guides/quick-start/">Get started</a>
-      <button class="copy outline" data-copy="https://github.com/QualiaKit/QualiaKit.git"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy package URL</span></button>
-    </div>
-    <div class="platform">Swift 5.9+ <span>·</span> iOS 16+ <span>·</span> macOS 13+</div>
+  <main id="content"><script defer src="./assets/scenes.js?v=1"></script>
+<section class="hero" aria-labelledby="headline">
+  <div class="seascape" aria-hidden="true">
+    <img src="./assets/undertow.webp" alt="" fetchpriority="high" class="selected">
+    <img src="./assets/breakwater.webp" alt="" fetchpriority="low">
+    <img src="./assets/lighthouse.webp" alt="" fetchpriority="low">
   </div>
-  <div class="art">
-    <canvas aria-hidden="true"></canvas>
-    <button id="motion" aria-label="Pause animation" hidden>
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"/><path d="M5 3l12 7-12 7z"/></svg>
-    </button>
+  <div class="wrap hero-layout">
+    <div class="intro">
+      <h1 id="headline">Haptics for<br>Swift apps.</h1>
+      <p>QualiaKit turns the tone of a message into a tap and the suspense of a story into a heartbeat. It runs on your iPhone.</p>
+      <div class="ctas">
+        <a class="primary" href="./guides/quick-start/">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        <button class="copy" data-copy="https://github.com/QualiaKit/QualiaKit.git"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg><span>Copy package URL</span></button>
+      </div>
+      <div class="platform">Swift 5.9+ <span>·</span> iOS 16+ <span>·</span> macOS 13+</div>
+    </div>
+    <div class="receiver" role="group" aria-label="Compare suspense in three scenes from Signal" hidden>
+      <blockquote id="excerpt"></blockquote>
+      <svg viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true" class="wave"></svg>
+      <div class="station">
+        <a href="./examples/signal/#beats" aria-live="polite" aria-atomic="true">
+          <span>Signal <span class="slash">/</span> <strong id="scene"></strong></span>
+          <small id="suspense"></small>
+        </a>
+        <button aria-label="Previous scene" id="previous"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button aria-label="Next scene" id="next"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
   </div>
 </section>
-<section class="showcase">
-  <div class="section-title"><h2>Sample apps</h2><a href="./examples/">View all examples</a></div>
+<section class="wrap showcase">
+  <div class="section-title">
+    <h2>Sample apps</h2>
+    <a class="more" href="./examples/">View all examples <span aria-hidden="true">→</span></a>
+  </div>
   <div class="covers">
   <a class="cover" href="./examples/signal/">
     <div class="screens signal" aria-hidden="true">
       <span class="phone"><img src="./assets/signal.webp?v=2" alt=""></span>
       <span class="phone"><img src="./assets/tern.webp?v=2" alt=""></span>
     </div>
-    <h3>Signal <span aria-hidden="true">↗</span></h3>
-    <p>A midnight radio call. Four endings. A heartbeat that changes with each choice.</p>
+    <h3>Signal <span aria-hidden="true">→</span></h3>
+    <p>Answer a midnight radio call. As the story gets tense, feel a heartbeat under your fingertips.</p>
   </a>
   <a class="cover" href="./examples/postmark/">
     <div class="screens postmark" aria-hidden="true">
       <span class="phone"><img src="./assets/postmark.webp?v=2" alt=""></span>
       <span class="phone"><img src="./assets/train.webp?v=2" alt=""></span>
     </div>
-    <h3>Postmark <span aria-hidden="true">↗</span></h3>
-    <p>Write a postcard, save it in your album and feel the tone of your words.</p>
+    <h3>Postmark <span aria-hidden="true">→</span></h3>
+    <p>Compare a joyful memory with a sad goodbye. The tone of the message changes how sharp a single tap feels.</p>
   </a>
 </div>
 </section>
-<section class="explore">
+<section class="wrap explore">
   <h2>Developer guides</h2>
   <div class="topics">
-    <a href="./guides/sentiment/"><h3>From text to touch</h3><p>Change the score and see when the default policy plays a pulse.</p></a>
+    <a href="./guides/sentiment/"><h3>Scores and pulses</h3><p>Move the sentiment slider to see how a pulse changes.</p></a>
     <a href="./guides/sessions/"><h3>Stateful sessions</h3><p>Carry the tension of a story from one scene to the next.</p></a>
-    <a href="./guides/core-ml/"><h3>Bring your own model</h3><p>Connect a Core ML classifier to a reaction policy.</p></a>
-    <a href="./api/"><h3>API reference</h3><p>Browse Swift declarations, member signatures and source files.</p></a>
+    <a href="./guides/core-ml/"><h3>Custom models</h3><p>Connect a Core ML classifier to a reaction policy.</p></a>
+    <a href="./api/"><h3>API reference</h3><p>Look up Swift types, members and source files.</p></a>
   </div>
 </section></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="./"><img src="./assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="./releases/">4.0.0-rc.1</a>
+      <a class="brand" href="./"><img src="./assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="./releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -90,7 +104,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

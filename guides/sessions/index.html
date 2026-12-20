@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Session lifecycle · QualiaKit</title>
   <meta name="description" content="A session owns the evolving state of one story or conversation. Use a separate session for each independent sequence and retain it across accepted inputs.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/" aria-current="page">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Session lifecycle</h1><p>A session owns the evolving state of one story or conversation. Use a separate session for each independent sequence and retain it across accepted inputs.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/" aria-current="page">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Build a session</div><h1>Session lifecycle</h1><p>A session owns the evolving state of one story or conversation. Use a separate session for each independent sequence and retain it across accepted inputs.</p>
 <h2 id="configure">Choose a policy</h2>
 <p><a href="../../api/QualiaKit/QualiaSession/">QualiaSession</a> validates the analyzer, context, language resolver, policy and renderer when you construct it. Use <code>sentimentPreview</code> for valence or <code>horrorNarrative</code> for suspense and continuous haptics. Both factories require a compatible renderer.</p>
 <p>Use <code>configured</code> for control over every component. For score-only use, choose <code>.noReaction</code> and <code>NoOpHapticRenderer()</code>. This complete factory uses scripted observations from QualiaTesting, so you can run it without a model.</p>
@@ -82,11 +81,11 @@
 </ul>
 <h2 id="lifecycle">Leave, return or restart</h2>
 <p>Await <code>session.suspend()</code> when leaving. It stops owned effects and retains bounded context. Await <code>resume()</code> when active again. It accepts fresh input without replay. Use <code>reset()</code> for a new story. It clears the scene and history, but a suspended session still needs to resume.</p>
-<p>These methods throw. Serialize calls and handle cleanup errors before accepting another event. Inspect <code>await session.snapshot</code> for lifecycle, scene revision and retained counts. See <a href="../../examples/signal/">Signal</a> for an app that does this around a branching story.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#configure">Choose a policy</a><a href="#process">Accept one event</a><a href="#response">Read a response</a><a href="#lifecycle">Leave, return or restart</a></nav></div></main>
+<p>These methods throw. Serialize calls and handle cleanup errors before accepting another event. Inspect <code>await session.snapshot</code> for lifecycle, scene revision and retained counts. See <a href="../../examples/signal/">Signal</a> for an app that does this around a branching story.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/swiftui/" class="previous"><small>Previous</small>SwiftUI and UIKit</a><a href="../../guides/context/" class="next"><small>Next</small>Language and context</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#configure">Choose a policy</a><a href="#process">Accept one event</a><a href="#response">Read a response</a><a href="#lifecycle">Leave, return or restart</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -96,7 +95,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

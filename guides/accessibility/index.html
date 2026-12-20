@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy and accessibility · QualiaKit</title>
   <meta name="description" content="Every reaction needs a visible equivalent and a way to turn vibration off. Decide which text your app retains before choosing a history window or a model.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/" aria-current="page">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Privacy and accessibility</h1><p>Every reaction needs a visible equivalent and a way to turn vibration off. Decide which text your app retains before choosing a history window or a model.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/" aria-current="page">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Ship your app</div><h1>Privacy and accessibility</h1><p>Every reaction needs a visible equivalent and a way to turn vibration off. Decide which text your app retains before choosing a history window or a model.</p>
 <h2 id="choice">Preserve user control</h2>
 <p>Use <code>SentimentFeedback(hapticsEnabled: false)</code> for an opt-in experience. Render the score as accessible text and distinguish unavailable hardware, muted playback and a neutral result. Postmark stores the reader’s choice between launches.</p>
 <p>With a retained session, call <code>updateHapticPreferences</code> as preferences change. When SwiftUI’s <code>accessibilityReduceMotion</code> is true, disable continuous effects. Bound their duration and stop them when the screen or scene becomes inactive. Provide an independent switch for all haptics.</p>
@@ -36,11 +35,11 @@
 <p>The built-in English path runs on device without a server or analytics. Each paragraph is independent. A custom session may retain prior fragments until eviction or reset. Suspension keeps that history. Reset when a user changes accounts, starts a new story or clears the conversation.</p>
 <p>Review the data flow of any remote or hybrid analyzer. Your own persistence is separate from QualiaKit. For example, Postmark deliberately writes the postcard collection to the app’s local Application Support folder.</p>
 <h2 id="diagnostics">Limit diagnostics</h2>
-<p>Diagnostics default to a no-op sink. The structured schema omits source text and raw tensor values. Keep your own identifiers free of personal information, restrict access to recorded events and choose a retention period. Avoid logging raw inputs or unfiltered framework errors.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#choice">Preserve user control</a><a href="#data">Keep track of text</a><a href="#diagnostics">Limit diagnostics</a></nav></div></main>
+<p>Diagnostics default to a no-op sink. The structured schema omits source text and raw tensor values. Keep your own identifiers free of personal information, restrict access to recorded events and choose a retention period. Avoid logging raw inputs or unfiltered framework errors.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/testing/" class="previous"><small>Previous</small>Testing and diagnostics</a><a href="../../guides/errors/" class="next"><small>Next</small>Troubleshooting</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#choice">Preserve user control</a><a href="#data">Keep track of text</a><a href="#diagnostics">Limit diagnostics</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -50,7 +49,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

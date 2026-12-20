@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Postmark · QualiaKit</title>
-  <meta name="description" content="A travel journal with a local photo album. Choose a photo, write a note and compare how different words feel on a phone.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <meta name="description" content="What should a goodbye feel like? In Postmark, tap Feel the note to turn one message into a single tap on iPhone. QualiaKit reads the words on the card. The place, photo and previous cards have no effect on the result.">
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/">Guides</a><a href="../../api/">API reference</a><a href="../../examples/" aria-current="page">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,18 +27,35 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse examples</summary><nav aria-label="examples"><h3>Sample apps</h3><a href="../../examples/signal/">Signal</a><a href="../../examples/postmark/" aria-current="page">Postmark</a><a href="../../examples/qualia-example/">Qualia<wbr>Example</a></nav></details></aside><article><div class="trail">Examples / Sample apps</div><h1>Postmark</h1><p>A travel journal with a local photo album. Choose a photo, write a note and compare how different words feel on a phone.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse examples</summary><nav aria-label="examples"><h3>Sample apps</h3><a href="../../examples/signal/">Signal</a><a href="../../examples/postmark/" aria-current="page">Postmark</a><a href="../../examples/qualia-example/">Qualia<wbr>Example</a></nav></details></aside><article><div class="trail">Examples / Sample apps</div><h1>Postmark</h1><p>What should a goodbye feel like? In Postmark, tap <strong>Feel the note</strong> to turn one message into a single tap on iPhone. QualiaKit reads the words on the card. The place, photo and previous cards have no effect on the result.</p>
+<h2 id="tone">Compare three messages</h2>
+<p>Choose a note to preview its pulse. These scores came from Apple Natural Language on the development Mac. Your OS may return different values. The browser only draws the result.</p>
+<div class="lab notes">
+  <div role="group" aria-label="Choose a note">
+    <button aria-pressed="true" aria-controls="swim">A swim</button>
+    <button aria-pressed="false" aria-controls="train">Goodbye</button>
+    <button aria-pressed="false" aria-controls="map">Directions</button>
+  </div>
+  <div aria-live="polite">
+    <blockquote id="swim" data-score="0.80">“We swam all the way to the yellow boat. I loved hearing you laugh as the waves carried us home.”<cite>Cefalù, Italy</cite></blockquote>
+    <blockquote id="train" data-score="0.00" hidden>“I hated leaving on the last train. The empty seat beside me made me terribly sad.”<cite>Zermatt, Switzerland</cite></blockquote>
+    <blockquote id="map" data-score="0.50" hidden>“Meet me at the farmhouse when the sun sets. Bring the map and the red bicycle.”<cite>Arles, France</cite></blockquote>
+  </div>
+  <svg viewBox="0 0 600 160" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="3"/></svg>
+  <output aria-live="polite"></output>
+</div>
+<p>The swim scores 0.80 and gets a sharp tap. The goodbye scores 0.00. It feels rounder but stronger because it’s farther from neutral. The directions score 0.50, so the phone stays still. <a href="../../guides/sentiment/#try">Try your own score</a> to see where feedback starts.</p>
+<h2 id="run">Feel it on iPhone</h2>
+<p><a href="https://github.com/QualiaKit/QualiaKit/archive/c33cb7556799d5af99b40acd8ccafb8127535a7e.zip">Download the package</a> and unzip it. Open <code>Examples/Postmark/Postmark.xcodeproj</code> and run the <strong>Postmark</strong> scheme on a supported iPhone with haptics enabled. Tap <strong>Feel the note</strong> in Cefalù, swipe to Zermatt and try again. On a device without haptics, <strong>Read the tone</strong> shows the score.</p>
 <div class="screens postmark">
   <a class="phone" href="../../assets/postmark.webp?v=2"><img src="../../assets/postmark.webp?v=2" alt="Cefalù, Italy. A summer swim and the simulator’s word count estimate."></a>
   <a class="phone" href="../../assets/train.webp?v=2"><img src="../../assets/train.webp?v=2" alt="Zermatt, Switzerland. A farewell on the last train."></a>
   <a class="phone" href="../../assets/hills.webp?v=2"><img src="../../assets/hills.webp?v=2" alt="Arles, France. A sunlit street beside the Roman amphitheatre."></a>
 </div>
-<h2 id="run">Open the album</h2>
-<p><a href="https://github.com/QualiaKit/QualiaKit/archive/c33cb7556799d5af99b40acd8ccafb8127535a7e.zip">Download the package</a> and unzip it. Open <code>Examples/Postmark/Postmark.xcodeproj</code> and select the <strong>Postmark</strong> scheme. Read the first note from Cefalù, then swipe the photo or use the arrows to visit Zermatt and Arles. The grid opens the album. Tap the plus button to write a new English paragraph and choose a photo. Use the menu beside the waveform to edit or delete a card and control haptics on supported devices.</p>
-<h2 id="tone">Compare three messages</h2>
-<p>On the development Mac, the note about swimming in Cefalù scored 80/100. Leaving Zermatt scored 0/100. The directions in Arles scored 50/100. These are sample observations from Apple Natural Language. Results may differ on your OS.</p>
+<p>Try changing just the words on a card. The menu beside the waveform lets you edit the note, delete the card or switch haptics off. Use the plus button to write a new English paragraph and choose a photo.</p>
+<p>Each tap calls <code>await feedback.analyze(postcard.message)</code> in <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/Examples/Postmark/Postmark/ToneReader.swift">ToneReader</a>. <a href="../../api/QualiaKit/SentimentFeedback/">SentimentFeedback</a> starts fresh for each message. The view clears the previous result when the card changes.</p>
+<h2 id="simulator">Reading scores in Simulator</h2>
 <p>Some simulators return no numeric sentiment. When that happens, Postmark labels its estimate <strong>Simulator word list</strong> and shows the matching word counts. The first note contains two positive words, “loved” and “laugh”, and no negative words. The estimate adds one to each count and divides the positive count by the total, giving 3/4 or 75/100. Zermatt scores 25/100 and Arles scores 50/100. This simple count misses context such as negation. On iPhone, Postmark uses Apple Natural Language exclusively.</p>
-<p><code>ToneReader</code> passes only the message to <code>SentimentFeedback</code>. Each card starts fresh. The title, photo and earlier cards cannot influence the next score. The view resets its result whenever you move to another card. The score remains available when the device cannot play a pulse.</p>
 <h2 id="code">Read the Swift</h2>
 <ul>
 <li><a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/Examples/Postmark/Postmark/ToneReader.swift">ToneReader.swift</a> binds the score, preference and retry action to SwiftUI.</li>
@@ -47,11 +63,11 @@
 <li><a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/Examples/Postmark/Postmark/TravelPhoto.swift">TravelPhoto.swift</a> maps the photo saved with each card to a local image.</li>
 <li><a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/Examples/Postmark/Postmark/WordBalance.swift">WordBalance.swift</a> calculates the simulator estimate.</li>
 </ul>
-<p>Photos by <a href="https://unsplash.com/photos/beach-with-umbrellas-and-buildings-along-the-coast-GKE6keADNJA">Jordan Durzi</a>, <a href="https://unsplash.com/photos/red-train-with-matterhorn-mountain-in-background-uNxBuqboM20">Cedric Letsch</a> and <a href="https://unsplash.com/photos/an-empty-street-in-an-old-town-with-a-gate-tJiIP0fWxeQ">Artem R</a> on Unsplash.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#run">Open the album</a><a href="#tone">Compare three messages</a><a href="#code">Read the Swift</a></nav></div></main>
+<p>Photos by <a href="https://unsplash.com/photos/beach-with-umbrellas-and-buildings-along-the-coast-GKE6keADNJA">Jordan Durzi</a>, <a href="https://unsplash.com/photos/red-train-with-matterhorn-mountain-in-background-uNxBuqboM20">Cedric Letsch</a> and <a href="https://unsplash.com/photos/an-empty-street-in-an-old-town-with-a-gate-tJiIP0fWxeQ">Artem R</a> on Unsplash.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#tone">Compare three messages</a><a href="#run">Feel it on iPhone</a><a href="#simulator">Reading scores in Simulator</a><a href="#code">Read the Swift</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -61,7 +77,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SwiftUI and UIKit · QualiaKit</title>
   <meta name="description" content="Keep one feedback object per screen. Its lifetime determines when analysis can begin and when playback has to stop.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,7 +27,7 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/" aria-current="page">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>SwiftUI and UIKit</h1><p>Keep one feedback object per screen. Its lifetime determines when analysis can begin and when playback has to stop.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/">Scores and pulses</a><a href="../../guides/swiftui/" aria-current="page">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>SwiftUI and UIKit</h1><p>Keep one feedback object per screen. Its lifetime determines when analysis can begin and when playback has to stop.</p>
 <h2 id="swiftui">Attach the modifier once</h2>
 <p>Declare <code>@StateObject private var feedback = SentimentFeedback()</code> on a main-actor view. Attach <code>.sentimentFeedback(feedback)</code> to the outer container, where it stays mounted while results change. The modifier watches screen visibility and scene activity.</p>
 <p>Wait for <code>isReady</code> before submitting. Calling <code>analyze</code> again supersedes pending work. For a single submit button, disable it while <code>isProcessing</code> is true. Read <code>score</code>, <code>playedHaptic</code> and <code>error</code> after completion.</p>
@@ -38,11 +37,11 @@
 <p>Call <code>feedback.setActive(true)</code> when the screen is visible and the scene is active. Call <code>feedback.setActive(false)</code> as either condition ends. The object serializes these transitions. Await the returned task’s <code>value</code> when your next step depends on cleanup. Observe failures through <code>feedback.error</code>.</p>
 <h2 id="drafts">Separate drafts from accepted text</h2>
 <p>For a retained session, use <a href="../../api/QualiaKit/View/">qualiaReaction</a> with a stable event ID. A changed event ID represents a new accepted action. Give its input a unique ID too. The modifier reports a result on the main actor.</p>
-<p>Use <code>qualiaLiveReaction</code> with a different preview session while typing. The defaults wait 350 ms and require three characters. Draft inputs carry no language, so the session must allow detection. Manage <a href="../../guides/sessions/">lifecycle transitions</a> for both sessions yourself.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#swiftui">Attach the modifier once</a><a href="#uikit">Drive visibility in UIKit</a><a href="#drafts">Separate drafts from accepted text</a></nav></div></main>
+<p>Use <code>qualiaLiveReaction</code> with a different preview session while typing. The defaults wait 350 ms and require three characters. Draft inputs carry no language, so the session must allow detection. Manage <a href="../../guides/sessions/">lifecycle transitions</a> for both sessions yourself.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/sentiment/" class="previous"><small>Previous</small>Scores and pulses</a><a href="../../guides/sessions/" class="next"><small>Next</small>Session lifecycle</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#swiftui">Attach the modifier once</a><a href="#uikit">Drive visibility in UIKit</a><a href="#drafts">Separate drafts from accepted text</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -52,7 +51,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>

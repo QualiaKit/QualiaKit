@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scores and pulses · QualiaKit</title>
   <meta name="description" content="A score of 0 represents negative language, 0.5 is neutral and 1 is positive. The distance from neutral controls the intensity. The side of neutral controls sharpness.">
-  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=2">
-  <script defer src="../../assets/site.js"></script>
+  <link rel="icon" href="../../assets/mark.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=3">
+  <script defer src="../../assets/site.js?v=3"></script>
 </head>
-<body>
+<body class="docs">
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <div class="wrap bar">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="38" height="38" alt="">QualiaKit</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="33" height="33" alt="">QualiaKit</a>
       <nav id="nav" aria-label="Main"><a href="../../guides/quick-start/" aria-current="page">Guides</a><a href="../../api/">API reference</a><a href="../../examples/">Examples</a><a href="../../releases/">Releases</a></nav>
       <div class="actions">
         <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
@@ -28,13 +27,13 @@
       </div>
     </div>
   </header>
-  <main id="content" class="wrap"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/" aria-current="page">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>Scores and pulses</h1><p>A score of 0 represents negative language, 0.5 is neutral and 1 is positive. The distance from neutral controls the intensity. The side of neutral controls sharpness.</p>
+  <main id="content"><div class="reader"><aside><details open><summary>Browse guides</summary><nav aria-label="guides"><h3>Essentials</h3><a href="../../guides/quick-start/">Quick start</a><a href="../../guides/installation/">Installation</a><a href="../../guides/sentiment/" aria-current="page">Scores and pulses</a><a href="../../guides/swiftui/">Swift<wbr>UI and UIKit</a><h3>Build a session</h3><a href="../../guides/sessions/">Session lifecycle</a><a href="../../guides/context/">Language and context</a><a href="../../guides/analyzers/">Custom analyzers</a><a href="../../guides/policies/">Reaction policies</a><a href="../../guides/narrative/">Narrative haptics</a><a href="../../guides/core-ml/">Core ML and BERT</a><h3>Ship your app</h3><a href="../../guides/testing/">Testing and diagnostics</a><a href="../../guides/accessibility/">Privacy and accessibility</a><a href="../../guides/errors/">Troubleshooting</a><a href="../../guides/migration/">Migration</a></nav></details></aside><article><div class="trail">Guides / Essentials</div><h1>Scores and pulses</h1><p>A score of 0 represents negative language, 0.5 is neutral and 1 is positive. The distance from neutral controls the intensity. The side of neutral controls sharpness.</p>
 <h2 id="try">Preview a pulse</h2>
 <p>Move the slider to supply a hypothetical score. This visual preview uses the default policy with haptics enabled and full intensity scaling. The curve illustrates the pulse. Your browser performs no text analysis or vibration.</p>
 <div class="lab">
   <label for="score">Sentiment score <span id="value">0.85</span></label>
   <input id="score" type="range" min="0" max="1" step=".01" value=".85">
-  <svg viewBox="0 0 600 160" aria-hidden="true"><path d="M0 80h600M300 10v140" stroke="#dfe4ec" stroke-dasharray="4 4"/><polyline fill="none" stroke="#1749ed" stroke-width="3"/></svg>
+  <svg viewBox="0 0 600 160" aria-hidden="true"><path d="M0 80h600M300 10v140" stroke="#dfe4ec" stroke-dasharray="4 4"/><polyline fill="none" stroke="currentColor" stroke-width="3"/></svg>
   <output for="score" aria-live="polite"></output>
 </div>
 <h2 id="math">Follow one result</h2>
@@ -47,11 +46,11 @@
 </ol>
 <h2 id="input">Prepare the paragraph</h2>
 <p>Pass a single nonblank paragraph of up to 4,000 Swift characters to <a href="../../api/QualiaKit/SentimentFeedback/">SentimentFeedback</a>. It supplies the language code <code>en</code> and resets state before each call. Multiple sentences are fine. Split longer writing at paragraph boundaries and submit each paragraph separately.</p>
-<p>A custom session can tune the <a href="../../api/QualiaKit/SentimentPulsePolicy.Configuration/">pulse configuration</a>. A session can also retain scene state, so its policy reads the transition’s current valence, which can differ from an isolated observation.</p></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#try">Preview a pulse</a><a href="#math">Follow one result</a><a href="#input">Prepare the paragraph</a></nav></div></main>
+<p>A custom session can tune the <a href="../../api/QualiaKit/SentimentPulsePolicy.Configuration/">pulse configuration</a>. A session can also retain scene state, so its policy reads the transition’s current valence, which can differ from an isolated observation.</p><nav class="adjacent" aria-label="More guides"><a href="../../guides/installation/" class="previous"><small>Previous</small>Installation</a><a href="../../guides/swiftui/" class="next"><small>Next</small>SwiftUI and UIKit</a></nav></article><nav class="outline-nav" aria-label="On this page"><h3>On this page</h3><a href="#try">Preview a pulse</a><a href="#math">Follow one result</a><a href="#input">Prepare the paragraph</a></nav></div></main>
   <footer>
     <div class="wrap footer">
-      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">QualiaKit</a>
-      <a href="../../releases/">4.0.0-rc.1</a>
+      <a class="brand" href="../../"><img src="../../assets/mark.svg?v=3" width="28" height="28" alt="">QualiaKit</a>
+      <a href="../../releases/">First Light · 4.0.0-rc.1</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/LICENSE">MIT license</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/SUPPORT.md">Support</a>
@@ -61,7 +60,7 @@
   <dialog aria-label="Search documentation">
     <form method="dialog">
       <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
-      <button>Close</button>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>
