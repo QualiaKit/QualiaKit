@@ -2,22 +2,17 @@ const root = document.documentElement.dataset.root
 const dialog = document.querySelector('dialog')
 const search = dialog.querySelector('input')
 const results = dialog.querySelector('.results')
-const menu = document.querySelector('#menu')
-const nav = document.querySelector('#nav')
 let index
 
-menu.addEventListener('click', () => {
-  const open = nav.classList.toggle('open')
-  menu.setAttribute('aria-expanded', open)
-  if (open) nav.querySelector('a').focus({ preventScroll: true })
-})
+function closeResources(event) {
+  const panel = document.querySelector('.resources details[open]')
+  if (!panel) return
+  const activatedLink = event.type === 'click' && event.target.closest('a')
+  if (!panel.contains(event.target) || activatedLink) panel.open = false
+}
 
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('header') && nav.classList.contains('open')) {
-    nav.classList.remove('open')
-    menu.setAttribute('aria-expanded', 'false')
-  }
-})
+document.addEventListener('click', closeResources)
+document.addEventListener('focusin', closeResources)
 
 const sidebar = document.querySelector('aside details')
 if (sidebar) {
@@ -123,9 +118,12 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault()
     openSearch()
   }
-  if (event.key === 'Escape' && !dialog.open && nav.classList.contains('open')) {
-    menu.click()
-    menu.focus()
+  if (event.key === 'Escape' && !dialog.open) {
+    const panel = document.querySelector('.resources details[open]')
+    if (panel) {
+      panel.open = false
+      panel.querySelector('summary').focus()
+    }
   }
 })
 dialog.addEventListener('keydown', (event) => {
