@@ -14,6 +14,16 @@ function closeResources(event) {
 document.addEventListener('click', closeResources)
 document.addEventListener('focusin', closeResources)
 
+for (const link of document.querySelectorAll('.member > h3 > a[href^="#"]')) {
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    event.preventDefault()
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+  })
+}
+
 const sidebar = document.querySelector('aside details')
 if (sidebar) {
   const narrow = matchMedia('(max-width: 840px)')
