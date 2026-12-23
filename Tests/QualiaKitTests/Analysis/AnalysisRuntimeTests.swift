@@ -543,7 +543,7 @@ final class AnalysisRuntimeTests: XCTestCase {
     }
 
     func testAppleAnalyzerProducesValidatedEnglishObservation() async throws {
-        let analyzer = AppleSentimentAnalyzer()
+        let analyzer = AppleSentimentAnalyzer { _ in 0.5 }
         let request = input(text: "This is a wonderful day.", language: language("en"))
 
         let observation = try await analyzer.analyze(request)
@@ -554,7 +554,7 @@ final class AnalysisRuntimeTests: XCTestCase {
             observation.analyzer,
             identity("com.qualiakit.apple-sentiment")
         )
-        XCTAssertNotNil(observation.dimensions.valence)
+        XCTAssertEqual(observation.dimensions.valence?.value, 0.75)
         XCTAssertNil(observation.dimensions.valence?.confidence)
         XCTAssertTrue(observation.signals.isEmpty)
     }
@@ -618,7 +618,8 @@ final class AnalysisRuntimeTests: XCTestCase {
     }
 
     func testAppleAnalyzerIsShareableAcrossConcurrentCalls() async throws {
-        let analyzer = AppleSentimentAnalyzer()
+        let probe = SentimentScorerProbe(score: -0.5)
+        let analyzer = AppleSentimentAnalyzer { text in await probe.score(text) }
 
         let observations = try await withThrowingTaskGroup(
             of: QualiaObservation.self,
@@ -645,6 +646,9 @@ final class AnalysisRuntimeTests: XCTestCase {
 
         XCTAssertEqual(observations.count, 8)
         XCTAssertEqual(Set(observations.map(\.inputID)).count, 8)
+        XCTAssertTrue(observations.allSatisfy { $0.dimensions.valence?.value == 0.25 })
+        let calls = await probe.invocationCount
+        XCTAssertEqual(calls, 8)
     }
 
     private func assertIncompatibleFallback(

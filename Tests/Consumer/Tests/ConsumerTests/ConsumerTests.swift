@@ -1,3 +1,5 @@
+import NaturalLanguage
+
 // snippet:start integration-test
 import XCTest
 import QualiaKit
@@ -42,10 +44,22 @@ final class DeveloperExperienceTests: XCTestCase {
         let feedback = SentimentFeedback(hapticsEnabled: false)
         await feedback.setActive(true).value
         XCTAssertTrue(feedback.isReady)
-        await feedback.analyze("This is a wonderful, joyful day!")
-        XCTAssertNil(feedback.error)
-        let score = try XCTUnwrap(feedback.score)
-        XCTAssertTrue((0...1).contains(score))
+        let text = "This is a wonderful, joyful day!"
+        let tagger = NLTagger(tagSchemes: [.sentimentScore])
+        tagger.string = text
+        tagger.setLanguage(.english, range: text.startIndex..<text.endIndex)
+        let (tag, _) = tagger.tag(at: text.startIndex, unit: .paragraph, scheme: .sentimentScore)
+
+        await feedback.analyze(text)
+        if let raw = tag.flatMap({ Float($0.rawValue) }) {
+            XCTAssertNil(feedback.error)
+            let score = try XCTUnwrap(feedback.score)
+            XCTAssertTrue((0...1).contains(score))
+            XCTAssertEqual(score, (raw + 1) / 2, accuracy: 1e-6)
+        } else {
+            XCTAssertNil(feedback.score)
+            XCTAssertEqual(feedback.error as? QualiaError, .invalidModelOutput(reason: .modelOutput))
+        }
         XCTAssertFalse(feedback.playedHaptic)
         await feedback.setActive(false).value
         XCTAssertFalse(feedback.isReady)
