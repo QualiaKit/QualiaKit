@@ -1,49 +1,66 @@
+<div align="center">
+
 # QualiaKit
 
 **Haptic feedback that responds to text.**
 
-QualiaKit connects text analysis to haptic playback in Swift. Start with on-device
-English sentiment, or bring your own analyzer and reaction rules.
+Turn an English paragraph into a sentiment score and a short haptic pulse in Swift.
+Use the built-in on-device analyzer or supply your own analyzer and reaction rules.
 
-[Installation](#installation) · [Quick start](#quick-start) · [Example app](#run-the-example-app) · [Advanced integration](#advanced-integration)
+<p>
+  <a href="https://qualiakit.github.io/QualiaDocs/"><img src="https://img.shields.io/badge/Docs-QualiaDocs-0969DA" alt="QualiaDocs"></a>
+  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white" alt="Swift 5.9+">
+  <img src="https://img.shields.io/badge/Platforms-iOS%2016%2B%20%7C%20macOS%2013%2B-6e7781" alt="iOS 16+ | macOS 13+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2da44e" alt="MIT License"></a>
+</p>
+
+<p>
+  <a href="https://qualiakit.github.io/QualiaDocs/"><strong>Documentation</strong></a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#run-the-example-app">Example App</a> ·
+  <a href="#modules-and-customization">Modules</a>
+</p>
+
+</div>
 
 ![QualiaKit visual demo](qualia-demo.gif)
 
-*Visual demo from an earlier version of QualiaKit. The quick start below uses the current sentiment API.*
+<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the current API on <code>main</code>.</sub>
 
 ## Why QualiaKit?
 
-- **A complete text-to-feedback flow.** Submit a paragraph, read its sentiment score,
-  and play a short pulse on a compatible iPhone.
-- **Less lifecycle code.** The SwiftUI integration handles setup, cancellation,
-  and stopping playback when the screen is no longer active.
-- **Local analysis to start.** The built-in analyzer uses Apple Natural Language.
-  No server, API key, or model download is needed.
-
-Use it to prototype tactile feedback in reading and writing interfaces. For
-custom reactions or story context, use the session API described below.
+- **On-device analysis.** Apple Natural Language scores English text without a server, API key, or separate model download.
+- **SwiftUI lifecycle.** The view modifier sets up feedback, cancels pending work, and stops playback when the screen becomes inactive.
+- **Custom reactions.** Use a session to keep context across passages, connect a Core ML model, or test playback with a recording renderer.
 
 <a name="install"></a>
 
 ## Installation
 
-Add QualiaKit with **Swift Package Manager**. Requires **Swift 5.9+** and
-**iOS 16+ or macOS 13+**.
+QualiaKit requires **Swift 5.9+** and **iOS 16+ or macOS 13+**.
 
-In Xcode, choose **File → Add Package Dependencies** and paste:
+In Xcode, choose **File → Add Package Dependencies**, paste this URL, select
+**Branch → main**, and add the **QualiaKit** product to your app target.
 
 ```text
 https://github.com/QualiaKit/QualiaKit.git
 ```
 
-Select **Branch → main** and add the **QualiaKit** product.
+In `Package.swift`, add this entry to the package’s `dependencies` array.
 
-> **Development API:** this example uses `main`. Existing version tags
-> `1.0.0`–`3.0.0` contain the legacy API. Pin a tested revision before shipping.
+```swift
+.package(url: "https://github.com/QualiaKit/QualiaKit.git", branch: "main")
+```
 
-## Quick start
+Add `.product(name: "QualiaKit", package: "QualiaKit")` to your target’s dependencies.
 
-Add this screen to your app and open `FeedbackView()`:
+> [!IMPORTANT]
+> Tags `1.0.0`–`3.0.0` use the legacy API. Pin a tested revision before shipping.
+
+## Quick Start
+
+Add this SwiftUI screen to your app and present `FeedbackView()`.
 
 ```swift
 import SwiftUI
@@ -79,103 +96,95 @@ struct FeedbackView: View {
 }
 ```
 
-Use one English paragraph, up to **4,000 characters**. The displayed score runs
-from **0 (negative)** to **100 (positive)**. Positive text produces a sharper pulse,
-negative text a softer one; near-neutral text produces no pulse. Each paragraph
-is analyzed independently.
+### How input maps to feedback
 
-The score describes the text's sentiment. On unsupported hardware, or with
-haptics switched off, the same screen still shows the result.
+Each call analyzes one nonblank English paragraph of up to **4,000 characters**.
+The score describes the text’s tone. The screen multiplies `feedback.score` by
+100 and rounds it for display.
+
+| Example score | Display | Pulse on a compatible iPhone |
+| --- | --- | --- |
+| `0.80` (positive) | 80/100 | Sharper pulse |
+| `0.50` (neutral) | 50/100 | No pulse |
+| `0.20` (negative) | 20/100 | Softer pulse |
+
+The [default policy](Sources/QualiaKit/Reaction/SentimentPulsePolicy.swift) uses
+the unrounded score. It plays a pulse when the distance from `0.5` is at least
+`0.15`. Greater distance increases intensity in either direction.
+
+> [!NOTE]
+> Analysis still runs on macOS, in the iOS Simulator, and with haptics disabled.
+> Some simulators return no numeric sentiment. Use a compatible iPhone to feel the pulse.
 
 <a name="run-the-example"></a>
 
 ## Run the example app
 
-Clone the repository and open
-[QualiaExample.xcodeproj](Examples/QualiaExample/QualiaExample.xcodeproj)
-in **Xcode 16.4+**. Select your signing team and run on a compatible iPhone to feel
-the feedback. The simulator and Mac can show analysis results without vibration.
+1. Clone the repository and open [QualiaExample.xcodeproj](Examples/QualiaExample/QualiaExample.xcodeproj) in **Xcode 16.4+**.
+2. Select your signing team and run on a compatible iPhone.
+3. Try positive, negative, and neutral text. Turn haptics off and analyze the same text again to compare the results.
 
-Try a positive paragraph, a negative one, and a neutral one. The example also
-includes a haptics switch so you can compare the experience.
+The [SwiftUI screen](Examples/QualiaExample/QualiaExample/ContentView.swift) shows
+the full integration. For a branching radio mystery and a photo journal, explore
+[Signal and Postmark in QualiaDocs](https://qualiakit.github.io/QualiaDocs/examples/).
 
 <a name="other-integrations"></a>
 <a name="custom-models-and-reactions"></a>
+<a name="advanced-integration"></a>
 
-## Advanced integration
+## Modules and customization
 
-`SentimentFeedback` is the built-in starting point. Use `QualiaSession` when you
-need your own analyzer, retained context, or custom haptic rules.
+| Product or API | Use it for | Reference |
+| --- | --- | --- |
+| `QualiaKit` · `SentimentFeedback` | On-device English sentiment and SwiftUI lifecycle | [Quick Start](#quick-start) |
+| `QualiaKit` · `QualiaSession` | Custom analyzers, context across inputs, and reaction policies | [Narrative guide](https://qualiakit.github.io/QualiaDocs/guides/narrative/) |
+| `QualiaCoreML` | Your own Core ML or BERT model and tokenizer assets | [Integration guide](Packages/QualiaCoreML/README.md) |
+| `QualiaTesting` | Synthetic analyzers, recording renderers, and a controllable clock | [Consumer tests](Tests/Consumer/Tests/ConsumerTests) |
+| `Qualia` and `QualiaBert` | Existing apps using the legacy APIs | [Migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/) |
 
 <details>
-<summary><strong>Custom models and narrative effects</strong></summary>
+<summary><strong>SwiftUI, UIKit, and error handling</strong></summary>
+
+- Keep one `SentimentFeedback` instance per screen. Attach `.sentimentFeedback(feedback)` once to the outer view. A new analysis cancels the previous one. Leaving the screen stops playback, and returning does not replay earlier text.
+- Observe `feedback.error` for setup, analysis, playback, and cleanup failures. Call `feedback.reset()` to clear the result and retry setup.
+- Add `Toggle("Haptics", isOn: $feedback.hapticsEnabled)` to let users disable vibration. Changing the setting cancels pending work and clears the previous result.
+- In UIKit, retain the feedback object. Call `setActive(true)` while the screen is visible and the app is active. Call `setActive(false)` otherwise.
+
+</details>
+
+<details>
+<summary><strong>Custom analyzers, sessions, and legacy modules</strong></summary>
 
 Implement `QualiaAnalyzing` and connect it to a renderer with
-`QualiaSession.configured(analyzer:renderer:configuration:)`. Choose a reaction
-policy that matches the signals your analyzer provides.
+`QualiaSession.configured(analyzer:renderer:configuration:)`. Choose a policy
+that matches the signals your analyzer provides. For example, Signal supplies
+suspense cues from its script. The built-in analyzer only scores sentiment.
 
-- **Core ML / BERT:** use `QualiaCoreML` with your own compatible model and assets.
-  See the [integration guide](Packages/QualiaCoreML/README.md).
-- **Narrative effects:** supply an analyzer that provides the required narrative
-  signals. The built-in sentiment analyzer does not detect suspense or threat,
-  and no trained narrative model is bundled.
-- **Tests:** use `QualiaTesting` for synthetic analyzers, recording renderers, and
-  a controllable clock. See the
-  [consumer examples](Tests/Consumer/Tests/ConsumerTests).
-
-The MIT license covers this repository's code; external models and datasets have
-separate licenses.
+- Retain the session across inputs and use unique input IDs. Keep separate sessions for drafts and accepted story text.
+- Serialize lifecycle calls and await `suspend()`, `resume()`, and `reset()`. Handle thrown errors and `response.execution.failure`.
+- Supply your own trained models and check the licenses for external models and datasets. The repository’s MIT license covers the code.
+- The legacy `Qualia` and `QualiaBert` APIs are not source-compatible with `QualiaKit`.
 
 </details>
 
-<details>
-<summary><strong>Lifecycle and error handling</strong></summary>
+## Privacy and accessibility
 
-Keep one `SentimentFeedback` instance per screen and attach its modifier once to
-the outer view. New analysis replaces pending work. Leaving the screen stops
-playback; returning does not replay earlier text.
-
-Observe `feedback.error` for setup, analysis, playback, and cleanup failures.
-Call `feedback.reset()` to clear the result and retry setup. To let users disable
-vibration, bind a switch with `Toggle("Haptics", isOn: $feedback.hapticsEnabled)`.
-Changing `hapticsEnabled` cancels pending playback and clears the previous result.
-
-For UIKit, retain the feedback object and call `setActive(true)` only while the
-screen is visible and the app is active; call `setActive(false)` otherwise.
-
-For custom sessions, retain the session across inputs, use unique input IDs,
-serialize lifecycle calls, and await `suspend()`, `resume()`, and `reset()`.
-Handle both thrown errors and `response.execution.failure`. Use separate sessions
-for draft text and accepted story text.
-
-</details>
-
-<details>
-<summary><strong>Input limits and existing applications</strong></summary>
-
-The built-in path accepts one nonblank English paragraph of at most 4,000
-characters. It does not translate text or infer the reader's emotional state.
-Shorten overlong input and submit multiple paragraphs separately.
-
-`Qualia` and `QualiaBert` remain available for existing applications. Their APIs
-are not source-compatible with `QualiaKit`. Use `SentimentFeedback` for the
-built-in English path, or configure a session for your own analyzer.
-
-</details>
-
-### Privacy and accessibility
-
-No network requests or analytics are used by the built-in path. Custom analyzers
-and diagnostic sinks have their own data-handling behavior.
+The built-in analyzer makes no network requests and collects no analytics.
+Review how any custom analyzers and diagnostic sinks handle text.
 
 Show a visible result alongside haptics and let users disable vibration.
-Continuous effects must respect Reduce Motion and have a bounded duration.
+Respect Reduce Motion and limit the duration of continuous effects.
 
-## Project
+---
 
+<div align="center">
+
+[**Documentation**](https://qualiakit.github.io/QualiaDocs/) ·
 [Changelog](CHANGELOG.md) ·
 [Contributing](CONTRIBUTING.md) ·
 [Tests](Tests/README.md) ·
 [Support](SUPPORT.md) ·
 [Security](SECURITY.md) ·
-[MIT license](LICENSE)
+[MIT License](LICENSE)
+
+</div>
