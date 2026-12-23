@@ -1,110 +1,97 @@
+import NaturalLanguage
 import QualiaBert
 import XCTest
 
 @testable import Qualia
 
-final class QualiaClientIntegrationTests: XCTestCase {
+final class QualiaClientRuleTests: XCTestCase {
+    private struct UnexpectedProvider: SentimentProvider {
+        func analyzeSentiment(_ text: String, language: NLLanguage) async throws -> Double {
+            XCTFail("These inputs must bypass sentiment analysis")
+            return 0
+        }
+    }
 
-    var client: QualiaClient!
-    var vocabURL: URL!
+    private let client = QualiaClient(provider: UnexpectedProvider(), config: .testing)
+
+    func testIntenseKeywordDetection() async {
+        let (emotion, score) = await client.analyzeAndFeel("кровь")
+        XCTAssertEqual(emotion, .intense)
+        XCTAssertEqual(score, 0.9)
+    }
+
+    func testMysteriousKeywordDetection() async {
+        let (emotion, score) = await client.analyzeAndFeel("тайна")
+        XCTAssertEqual(emotion, .mysterious)
+        XCTAssertEqual(score, 0.7)
+    }
+
+    func testEnglishIntenseKeyword() async {
+        let (emotion, score) = await client.analyzeAndFeel("blood and death")
+        XCTAssertEqual(emotion, .intense)
+        XCTAssertEqual(score, 0.9)
+    }
+
+    func testCustomIntenseKeywords() async {
+        let config = QualiaConfiguration(autoPlayHaptics: false, intenseKeywords: ["опасность"])
+        let customClient = QualiaClient(provider: UnexpectedProvider(), config: config)
+        let (emotion, score) = await customClient.analyzeAndFeel("опасность")
+        XCTAssertEqual(emotion, .intense)
+        XCTAssertEqual(score, 0.9)
+    }
+
+    func testCustomMysteriousKeywords() async {
+        let config = QualiaConfiguration(autoPlayHaptics: false, mysteriousKeywords: ["загадка"])
+        let customClient = QualiaClient(provider: UnexpectedProvider(), config: config)
+        let (emotion, score) = await customClient.analyzeAndFeel("загадка")
+        XCTAssertEqual(emotion, .mysterious)
+        XCTAssertEqual(score, 0.7)
+    }
+
+    func testEmptyText() async {
+        let (emotion, score) = await client.analyzeAndFeel("")
+
+        XCTAssertEqual(score, 0.0, "Empty text should return 0.0 score")
+        XCTAssertEqual(emotion, .neutral, "Empty text should return neutral emotion")
+    }
+
+    func testWhitespaceText() async {
+        let (emotion, score) = await client.analyzeAndFeel("   ")
+
+        XCTAssertEqual(score, 0.0, "Whitespace text should return 0.0 score")
+        XCTAssertEqual(emotion, .neutral, "Whitespace text should return neutral emotion")
+    }
+
+    func testLemmaMatching() throws {
+        guard NLTagger.availableTagSchemes(for: .word, language: .english).contains(.lemma) else {
+            throw XCTSkip("English lemmatization is unavailable on this system")
+        }
+        let sentence = "The cats are sleeping on the sofa."
+        XCTAssertTrue(client.textContainsConcept(sentence, keyword: "cat"))
+        XCTAssertFalse(client.textContainsConcept(sentence, keyword: "dog"))
+    }
+}
+
+final class QualiaClientIntegrationTests: XCTestCase {
+    private var client: QualiaClient!
 
     override func setUpWithError() throws {
-        // Get test vocab file from bundle
-        let bundle = Bundle.module
-        guard
-            let url = bundle.url(
-                forResource: "test_vocab", withExtension: "txt", subdirectory: "Resources")
-        else {
-            XCTFail("Could not find test_vocab.txt in test resources")
-            return
-        }
-        vocabURL = url
-
-        // Skip tests that require real model by default
-        guard let modelPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_MODEL_PATH"]
-        else {
-            throw XCTSkip("Skipping integration tests - set QUALIAKIT_TEST_MODEL_PATH to run")
+        let environment = ProcessInfo.processInfo.environment
+        guard let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"],
+              let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"] else {
+            throw XCTSkip("Set QUALIAKIT_TEST_MODEL_PATH and QUALIAKIT_TEST_VOCAB_PATH for BERT integration tests")
         }
 
-        let modelURL = URL(fileURLWithPath: modelPath)
-        let provider = try BertProvider(vocabURL: vocabURL, modelURL: modelURL)
-        client = QualiaClient(provider: provider)
+        let provider = try BertProvider(
+            vocabURL: URL(fileURLWithPath: vocabPath),
+            modelURL: URL(fileURLWithPath: modelPath)
+        )
+        client = QualiaClient(provider: provider, config: .testing)
     }
 
     override func tearDownWithError() throws {
         client = nil
-        vocabURL = nil
     }
-
-    // MARK: - Keyword Detection Tests (Don't require model)
-
-    func testIntenseKeywordDetection() async throws {
-        // This test doesn't actually require a model since keyword detection happens first
-        // But we skip it anyway if no model is provided to keep tests consistent
-
-        let (emotion, score) = await client.analyzeAndFeel("кровь")
-        XCTAssertEqual(emotion, .intense, "Should detect intense emotion for 'кровь'")
-        XCTAssertEqual(score, 0.0, "Keyword matches return 0.0 score")
-    }
-
-    func testMysteriousKeywordDetection() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("тайна")
-        XCTAssertEqual(emotion, .mysterious, "Should detect mysterious emotion for 'тайна'")
-        XCTAssertEqual(score, 0.0, "Keyword matches return 0.0 score")
-    }
-
-    func testEnglishIntenseKeyword() async throws {
-        let (emotion, _) = await client.analyzeAndFeel("blood and death")
-        XCTAssertEqual(emotion, .intense, "Should detect intense emotion for English keywords")
-    }
-
-    // MARK: - Custom Keywords Tests
-
-    func testCustomIntenseKeywords() async throws {
-        // Get default keywords and add a custom one
-        let defaultKeywords = QualiaConfiguration.loadKeywordsFromBundle()
-        let customIntense = defaultKeywords.intense + ["опасность"]
-        
-        // Create config with custom keywords
-        let config = QualiaConfiguration(intenseKeywords: customIntense)
-        
-        // Get model path from environment
-        guard let modelPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_MODEL_PATH"]
-        else {
-            throw XCTSkip("Skipping integration tests - set QUALIAKIT_TEST_MODEL_PATH to run")
-        }
-        
-        let modelURL = URL(fileURLWithPath: modelPath)
-        let provider = try BertProvider(vocabURL: vocabURL, modelURL: modelURL)
-        let customClient = QualiaClient(provider: provider, config: config)
-
-        let (emotion, _) = await customClient.analyzeAndFeel("опасность")
-        XCTAssertEqual(emotion, .intense, "Should detect custom keyword")
-    }
-
-    func testCustomMysteriousKeywords() async throws {
-        // Get default keywords and add a custom one
-        let defaultKeywords = QualiaConfiguration.loadKeywordsFromBundle()
-        let customMysterious = defaultKeywords.mysterious + ["загадка"]
-        
-        // Create config with custom keywords
-        let config = QualiaConfiguration(mysteriousKeywords: customMysterious)
-        
-        // Get model path from environment
-        guard let modelPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_MODEL_PATH"]
-        else {
-            throw XCTSkip("Skipping integration tests - set QUALIAKIT_TEST_MODEL_PATH to run")
-        }
-        
-        let modelURL = URL(fileURLWithPath: modelPath)
-        let provider = try BertProvider(vocabURL: vocabURL, modelURL: modelURL)
-        let customClient = QualiaClient(provider: provider, config: config)
-
-        let (emotion, _) = await customClient.analyzeAndFeel("загадка")
-        XCTAssertEqual(emotion, .mysterious, "Should detect custom mysterious keyword")
-    }
-
-    // MARK: - Sentiment Analysis Tests (Require model)
 
     func testPositiveSentiment() async throws {
         let (emotion, score) = await client.analyzeAndFeel("Это прекрасный день!")
@@ -131,27 +118,5 @@ final class QualiaClientIntegrationTests: XCTestCase {
 
         // Neutral text should have low absolute score
         XCTAssertLessThan(abs(score), 0.5, "Neutral text should have low absolute score")
-    }
-
-    func testEmptyText() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("")
-
-        XCTAssertEqual(score, 0.0, "Empty text should return 0.0 score")
-        XCTAssertEqual(emotion, .neutral, "Empty text should return neutral emotion")
-    }
-
-    func testWhitespaceText() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("   ")
-
-        XCTAssertEqual(score, 0.0, "Whitespace text should return 0.0 score")
-        XCTAssertEqual(emotion, .neutral, "Whitespace text should return neutral emotion")
-    }
-
-    // MARK: - Lemma Matching Tests (Don't require model)
-
-    func testLemmaMatching() throws {
-        // Create a simple client without model for lemma testing
-        // We'll use a mock approach
-        throw XCTSkip("Lemma testing requires NaturalLanguage framework - tested separately")
     }
 }

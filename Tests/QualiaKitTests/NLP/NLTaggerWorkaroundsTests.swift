@@ -1,3 +1,4 @@
+import NaturalLanguage
 import Qualia
 import XCTest
 
@@ -19,26 +20,33 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
 
     // MARK: - Short Text Preprocessing Tests
 
-    func testShortTextWithoutPunctuation() async throws {
-        // Test that short words like "good" get preprocessed with period
-        let (emotion, score) = await client.analyze("good")
+    // Some macOS hosts have no numeric English sentiment result. Probe the
+    // system directly so an adapter failure cannot be mistaken for missing data.
+    private func assertSentiment(
+        _ text: String, prepared: String, emotion: SenseEmotion,
+        file: StaticString = #filePath, line: UInt = #line
+    ) async {
+        let tagger = NLTagger(tagSchemes: [.sentimentScore])
+        tagger.string = prepared
+        tagger.setLanguage(.english, range: prepared.startIndex..<prepared.endIndex)
+        let (tag, _) = tagger.tag(at: prepared.startIndex, unit: .paragraph, scheme: .sentimentScore)
+        let raw = tag.flatMap { Double($0.rawValue) }
+        let (actual, score) = await client.analyze(text)
 
-        XCTAssertNotEqual(score, 0.0, "Short positive text should return non-zero score")
-        XCTAssertEqual(emotion, .positive, "Short positive text should be detected as positive")
+        XCTAssertEqual(score, tanh((raw ?? 0) * 1.5), accuracy: 1e-6, file: file, line: line)
+        XCTAssertEqual(actual, raw == nil ? .neutral : emotion, file: file, line: line)
     }
 
-    func testShortTextWithPunctuation() async throws {
-        // Text with punctuation should work without modification
-        let (emotion, _) = await client.analyze("good!")
+    func testShortTextWithoutPunctuation() async {
+        await assertSentiment("good", prepared: "good.", emotion: .positive)
+    }
 
-        XCTAssertEqual(emotion, .positive, "Short text with punctuation should be positive")
+    func testShortTextWithPunctuation() async {
+        await assertSentiment("good!", prepared: "good!", emotion: .positive)
     }
 
     func testLongTextNotAffected() async throws {
-        // Long text shouldn't be modified by preprocessing
         let (emotion, _) = await client.analyze("This is a longer sentence that should work fine")
-
-        // Should get some sentiment (not necessarily positive/negative, but not error)
         XCTAssertTrue([.positive, .negative, .neutral].contains(emotion))
     }
 
@@ -110,17 +118,12 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
 
     // MARK: - Combined Workarounds Test
 
-    func testNormalPositiveText() async throws {
-        // Ensure normal text still works
-        let (emotion, _) = await client.analyze("I am happy")
-
-        XCTAssertEqual(emotion, .positive, "Normal positive text should work")
+    func testNormalPositiveText() async {
+        await assertSentiment("I am happy", prepared: "I am happy.", emotion: .positive)
     }
 
-    func testNormalNegativeText() async throws {
-        // Ensure normal negative text still works
-        let (emotion, _) = await client.analyze("I am sad and depressed")
-
-        XCTAssertEqual(emotion, .negative, "Normal negative text should work")
+    func testNormalNegativeText() async {
+        let text = "I am sad and depressed"
+        await assertSentiment(text, prepared: text, emotion: .negative)
     }
 }

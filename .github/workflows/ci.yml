@@ -20,7 +20,8 @@ jobs:
             xcode: '16.4'
           - runner: macos-26
             xcode: '26.6'
-    runs-on: ${{ matrix.runner }}
+    # Use a separate runner pool for PRs while keeping Apple Silicon coverage on pushes.
+    runs-on: ${{ github.event_name == 'pull_request' && format('{0}-intel', matrix.runner) || matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
