@@ -4,10 +4,10 @@ import XCTest
 
 @testable import Qualia
 
-final class QualiaClientKeywordTests: XCTestCase {
+final class QualiaClientRuleTests: XCTestCase {
     private struct UnexpectedProvider: SentimentProvider {
         func analyzeSentiment(_ text: String, language: NLLanguage) async throws -> Double {
-            XCTFail("Keyword matches must bypass sentiment analysis")
+            XCTFail("These inputs must bypass sentiment analysis")
             return 0
         }
     }
@@ -47,39 +47,51 @@ final class QualiaClientKeywordTests: XCTestCase {
         XCTAssertEqual(emotion, .mysterious)
         XCTAssertEqual(score, 0.7)
     }
+
+    func testEmptyText() async {
+        let (emotion, score) = await client.analyzeAndFeel("")
+
+        XCTAssertEqual(score, 0.0, "Empty text should return 0.0 score")
+        XCTAssertEqual(emotion, .neutral, "Empty text should return neutral emotion")
+    }
+
+    func testWhitespaceText() async {
+        let (emotion, score) = await client.analyzeAndFeel("   ")
+
+        XCTAssertEqual(score, 0.0, "Whitespace text should return 0.0 score")
+        XCTAssertEqual(emotion, .neutral, "Whitespace text should return neutral emotion")
+    }
+
+    func testLemmaMatching() throws {
+        guard NLTagger.availableTagSchemes(for: .word, language: .english).contains(.lemma) else {
+            throw XCTSkip("English lemmatization is unavailable on this system")
+        }
+        let sentence = "The cats are sleeping on the sofa."
+        XCTAssertTrue(client.textContainsConcept(sentence, keyword: "cat"))
+        XCTAssertFalse(client.textContainsConcept(sentence, keyword: "dog"))
+    }
 }
 
 final class QualiaClientIntegrationTests: XCTestCase {
-
-    var client: QualiaClient!
+    private var client: QualiaClient!
 
     override func setUpWithError() throws {
-        // Get test vocab file from bundle
-        let bundle = Bundle.module
-        guard
-            let url = bundle.url(
-                forResource: "test_vocab", withExtension: "txt", subdirectory: "Resources")
-        else {
-            XCTFail("Could not find test_vocab.txt in test resources")
-            return
+        let environment = ProcessInfo.processInfo.environment
+        guard let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"],
+              let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"] else {
+            throw XCTSkip("Set QUALIAKIT_TEST_MODEL_PATH and QUALIAKIT_TEST_VOCAB_PATH for BERT integration tests")
         }
 
-        // Skip tests that require real model by default
-        guard let modelPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_MODEL_PATH"]
-        else {
-            throw XCTSkip("Skipping integration tests - set QUALIAKIT_TEST_MODEL_PATH to run")
-        }
-
-        let modelURL = URL(fileURLWithPath: modelPath)
-        let provider = try BertProvider(vocabURL: url, modelURL: modelURL)
-        client = QualiaClient(provider: provider)
+        let provider = try BertProvider(
+            vocabURL: URL(fileURLWithPath: vocabPath),
+            modelURL: URL(fileURLWithPath: modelPath)
+        )
+        client = QualiaClient(provider: provider, config: .testing)
     }
 
     override func tearDownWithError() throws {
         client = nil
     }
-
-    // MARK: - Sentiment Analysis Tests (Require model)
 
     func testPositiveSentiment() async throws {
         let (emotion, score) = await client.analyzeAndFeel("Это прекрасный день!")
@@ -106,27 +118,5 @@ final class QualiaClientIntegrationTests: XCTestCase {
 
         // Neutral text should have low absolute score
         XCTAssertLessThan(abs(score), 0.5, "Neutral text should have low absolute score")
-    }
-
-    func testEmptyText() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("")
-
-        XCTAssertEqual(score, 0.0, "Empty text should return 0.0 score")
-        XCTAssertEqual(emotion, .neutral, "Empty text should return neutral emotion")
-    }
-
-    func testWhitespaceText() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("   ")
-
-        XCTAssertEqual(score, 0.0, "Whitespace text should return 0.0 score")
-        XCTAssertEqual(emotion, .neutral, "Whitespace text should return neutral emotion")
-    }
-
-    // MARK: - Lemma Matching Tests (Don't require model)
-
-    func testLemmaMatching() throws {
-        // Create a simple client without model for lemma testing
-        // We'll use a mock approach
-        throw XCTSkip("Lemma testing requires NaturalLanguage framework - tested separately")
     }
 }
