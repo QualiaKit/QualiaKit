@@ -2,7 +2,7 @@
   "algorithm": "SHA-256",
   "excludesSelf": "Models/current/checksums.json",
   "files": {
-    ".github/workflows/ci.yml": "2c3e817e4c1940311b6a51fe43cf8879043167afd15038a537e20f9820abeaa1",
+    ".github/workflows/ci.yml": "b2a32a62275837b94209978fb9fd13af42be616258cc478f022b768e17348f93",
     "Models/current/MODEL_CARD.md": "3da9f578b28ccf74a3a9c4eb1a518490506c9b28158c84ade46d12a402dd2060",
     "Models/current/manifest.json": "43f507fd7a27c177bdd38da736aaa6826b3bcce25f905f8cb55815e87e435656",
     "Models/current/manifest.schema.json": "d155c7ec622758500496665340b55997bcb69174e2723bd68b2a8dc877f20a25",
