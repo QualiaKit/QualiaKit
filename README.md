@@ -9,8 +9,8 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 <p>
   <a href="https://qualiakit.github.io/QualiaDocs/"><img src="https://img.shields.io/badge/Docs-QualiaDocs-0969DA" alt="QualiaDocs"></a>
-  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white" alt="Swift 5.9+">
-  <img src="https://img.shields.io/badge/Platforms-iOS%2016%2B%20%7C%20macOS%2013%2B-6e7781" alt="iOS 16+ | macOS 13+">
+  <a href="https://swiftpackageindex.com/QualiaKit/QualiaKit"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FQualiaKit%2FQualiaKit%2Fbadge%3Ftype%3Dswift-versions" alt="Swift version compatibility on Swift Package Index"></a>
+  <a href="https://swiftpackageindex.com/QualiaKit/QualiaKit"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FQualiaKit%2FQualiaKit%2Fbadge%3Ftype%3Dplatforms" alt="Platform compatibility on Swift Package Index"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2da44e" alt="MIT License"></a>
 </p>
 
