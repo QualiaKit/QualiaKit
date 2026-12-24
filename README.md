@@ -16,6 +16,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 <p>
   <a href="https://qualiakit.github.io/QualiaDocs/"><strong>Documentation</strong></a> ·
+  <a href="https://swiftpackageindex.com/QualiaKit/QualiaKit">Swift Package Index</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#run-the-example-app">Example App</a> ·
@@ -26,7 +27,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 ![QualiaKit visual demo](qualia-demo.gif)
 
-<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the current API on <code>main</code>.</sub>
+<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the API in <code>4.0.0</code>.</sub>
 
 ## Why QualiaKit?
 
@@ -40,8 +41,9 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 QualiaKit requires **Swift 5.9+** and **iOS 16+ or macOS 13+**.
 
-In Xcode, choose **File → Add Package Dependencies**, paste this URL, select
-**Branch → main**, and add the **QualiaKit** product to your app target.
+In Xcode, choose **File → Add Package Dependencies** and paste the URL below.
+Select **Up to Next Major Version** starting at `4.0.0` and add the **QualiaKit**
+product to your app target.
 
 ```text
 https://github.com/QualiaKit/QualiaKit.git
@@ -50,13 +52,14 @@ https://github.com/QualiaKit/QualiaKit.git
 In `Package.swift`, add this entry to the package’s `dependencies` array.
 
 ```swift
-.package(url: "https://github.com/QualiaKit/QualiaKit.git", branch: "main")
+.package(url: "https://github.com/QualiaKit/QualiaKit.git", from: "4.0.0")
 ```
 
 Add `.product(name: "QualiaKit", package: "QualiaKit")` to your target’s dependencies.
 
-> [!IMPORTANT]
-> Tags `1.0.0`–`3.0.0` use the legacy API. Pin a tested revision before shipping.
+**Upgrading from 1.x–3.x?** Version 4 keeps the `Qualia` and `QualiaBert` products.
+To use `SentimentFeedback`, add the `QualiaKit` product and follow the
+[migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/).
 
 ## Quick Start
 
