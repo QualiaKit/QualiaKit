@@ -12,13 +12,14 @@ appropriate. A second reviewer is recruited for model or tactile claims when
 available; unreviewed claims remain pending.
 
 Classify reports as runtime bug, model quality, policy/experience, unsupported
-environment, or integration question. Include the exact commit, public product,
+environment, or integration question. Include the resolved version or commit, product,
 Swift/Xcode, OS/device, model and policy version, expected/observed result and a
 synthetic minimal example. Never attach private text, a full session dump, a
 licensed binary or credentials. Redacted diagnostics are opt-in and should still
 be inspected before sharing.
 
-Supported source-build and physical evidence scopes are separate in the
-[installation and example requirements](README.md#install). We do not promise haptics
-on every Apple platform or support for arbitrary opaque models. Public API is
-still evolving; pin a reviewed revision and read migration notes before updating.
+See the [installation requirements](README.md#installation) for supported
+platforms. Analysis works on macOS and in Simulator. To feel a pulse, use a
+compatible iPhone. If you use your own model, check the
+[Core ML requirements](Packages/QualiaCoreML/README.md). For apps using the
+legacy products, see the [migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/).

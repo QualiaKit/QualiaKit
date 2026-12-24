@@ -1,27 +1,36 @@
 # Changelog
 
-## Unreleased
+## [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0) — 2026-12-24
 
-- Add `SentimentFeedback` and `.sentimentFeedback(_:)`: English sentiment,
-  optional pulses, automatic SwiftUI lifecycle and one observable error channel.
-- Keep analysis available without haptic hardware or when feedback is disabled.
-  Each paragraph is independent; changing preferences cancels pending playback.
-- Reduce the example to its screen and app entry point; compile the README's
-  complete quick start in the public consumer package. Restore the original GIF.
-- Replace the multi-tab demo with one minimal SwiftUI sentiment integration.
-- Consolidate integration guidance in README and the Core ML package guide.
-- Move fixture tools and public consumer checks beside tests; remove research,
-  device-lab, documentation-generation and release-evidence tooling from the library.
-- Retire the experimental bundled BERT demo; preserve its assets and notices in
-  the author's archive and repository history. Library APIs remain available.
+This is the first stable release of the new `QualiaKit` API.
+[Install with Swift Package Manager](README.md#installation) or follow the
+[migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/)
+for existing `Qualia` and `QualiaBert` apps. Both legacy products remain available.
+
+- Use `SentimentFeedback` and `.sentimentFeedback(_:)` to score an English
+  paragraph on device. SwiftUI manages playback and cancellation as the screen
+  becomes active or inactive. Analysis also works without haptic hardware.
+- Use `QualiaSession` to retain context across inputs and customize reactions.
+  Test those reactions with recording renderers and a controlled clock in `QualiaTesting`.
+- Connect your own model through `QualiaCoreML`. The package includes no trained
+  model or private vocabulary. The built-in analyzer needs no model download.
+- Try the [QualiaExample app](README.md#run-the-example-app) for a complete
+  SwiftUI screen. The public consumer tests compile the Quick Start.
 - Explicitly setting `minimumSignalConfidence` to zero now permits heartbeat
   startup without a confidence field. Positive thresholds retain their existing
-  behavior; fresh positive evidence and all playback bounds remain required.
+  behavior. Fresh positive evidence and all playback bounds remain required.
+- Move fixture tools and public consumer checks beside tests. Remove research,
+  device lab, documentation generation and release tooling from the library.
+- Retire the experimental bundled BERT demo. Its assets and notices remain in
+  the author’s archive and repository history.
+
+The maintainer approved 4.0.0 with two checks still open. Haptic comfort on a
+physical iPhone and output parity with the pinned legacy model remain unverified.
 
 ## 0.1.0-dev.1 — 2026-10-28
 
-Development snapshot for application integration, not a qualified beta or stable
-release. Use an exact version requirement because higher legacy tags exist.
+To reproduce an integration with this development snapshot, pin `0.1.0-dev.1`
+exactly. For new integrations, use [4.0.0](README.md#installation).
 
 - Export `QualiaCoreML` from the root repository package, alongside `QualiaKit`,
   so applications can resolve both products from one tagged dependency.
@@ -43,21 +52,13 @@ release. Use an exact version requirement because higher legacy tags exist.
 - Release tooling adds exact-source evidence checks, API inventories, atomic
   bundles, governance and an opt-in pilot feedback/shadow comparison example.
 
-### Migration and release status
+### Migrating from the legacy products
 
-This is a **development snapshot**, not a new stable version. “Runtime 2.0” is an architecture
-name. Existing repository tags `1.0.0` through `3.0.0` belong to the older API and
-remain immutable. The proposed new-runtime version is `0.1.0-beta.1`, pending
-owner approval and all beta gates. Pin `0.1.0-dev.1` exactly; do not use a broad
-version range that can resolve to an old tag. See [installation guidance](README.md#install).
-
-The old `Qualia`/`QualiaBert` products remain available, but their call sites are
-not source-compatible with the session API. Follow the
-[migration guidance](README.md#other-integrations): create one retained session, submit
-accepted fragments with unique IDs, explicit language and bounded context, handle
-typed failures, and await suspend/reset at lifecycle boundaries. Legacy model
-transforms and golden fixtures remain frozen. No production narrative model is
-bundled. Model weights and vocabulary remain outside the source distribution.
+The `Qualia` and `QualiaBert` call sites are not source-compatible with the
+session API. Retain one session, submit accepted fragments with unique IDs,
+explicit language and bounded context, handle typed failures, and await
+suspension or reset at lifecycle boundaries. Legacy model transforms and
+golden fixtures remain frozen.
 
 ## Legacy history
 

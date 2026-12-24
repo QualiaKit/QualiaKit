@@ -13,11 +13,10 @@ target: every ten business days while actively investigating. These are
 best-effort targets for a volunteer project, not contractual response guarantees.
 Disclosure follows a reviewed fix and reporter coordination, not an automatic timer.
 
-The current development branch is the supported security investigation target.
-No new-runtime beta or stable release has been issued. Legacy tags are not
-promised backports; maintainers assess them individually. After a new-runtime
-release, the latest minor line receives fixes; this table must be updated before
-each tag and the private channel verified in release evidence.
+The latest stable minor line, currently **4.0.x**, receives security fixes.
+Maintainers also investigate reports against `main` and assess backports to
+legacy versions individually. Before each tag, update the supported version
+and record verification of the private reporting channel in the release evidence.
 
 Trust boundaries include host analyzers/sinks, model installation, tensor/manifest
 validation, lifecycle cleanup and private feedback. Core performs no network
