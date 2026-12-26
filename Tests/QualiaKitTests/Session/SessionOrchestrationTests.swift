@@ -354,7 +354,7 @@ final class SessionOrchestrationTests: XCTestCase {
         let deps = try sessionDependencies(analyzer: fixture, clock: clock, fragments: 2, characters: 4, bytes: 6)
         let session = try await QualiaSession(dependencies: deps,
             renderer: QualiaSessionRenderer(renderer: renderer, arbitration: .independentOwners))
-        for (id, text) in [("a", "é"), ("b", "e\u{0301}"), ("c", "я")] {
+        for (id, text) in [("a", "é"), ("b", "e\u{0301}"), ("c", "ñ")] {
             _ = try await accept(id, text: text, session: session, fixture: fixture)
             let snapshot = await session.snapshot
             XCTAssertLessThanOrEqual(snapshot.retainedFragments, 2)
@@ -389,13 +389,13 @@ final class SessionOrchestrationTests: XCTestCase {
 
     func testExplicitUnsupportedLanguageAndExternalContextFailBeforeInference() async throws {
         let clock = SessionTestClock()
-        let fixture = SessionFixtureAnalyzer(languages: [try .init(rawValue: "ru")])
+        let fixture = SessionFixtureAnalyzer(languages: [try .init(rawValue: "es")])
         let renderer = RecordingHapticRenderer()
         let session = try await makeSession(fixture, clock, renderer)
         do { _ = try await session.process(sessionInput("a")); XCTFail("Expected unsupported language") }
         catch { XCTAssertEqual(error as? QualiaError, .unsupportedLanguageIdentifier(.init(metadata: "en"))) }
         let external = try QualiaInput(id: .init(rawValue: "b"), text: "current",
-            context: [.init(id: .init(rawValue: "history"), text: "external")], language: .init(rawValue: "ru"))
+            context: [.init(id: .init(rawValue: "history"), text: "external")], language: .init(rawValue: "es"))
         do { _ = try await session.process(external); XCTFail("Expected explicit context rejection") }
         catch { XCTAssertEqual(error as? QualiaSessionError, .externalContextNotSupported) }
         let inputs = await fixture.inputs

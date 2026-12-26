@@ -3,7 +3,7 @@
 
 Generation is an explicit maintainer operation.  Normal verification is read-only:
 
-    python3 Tests/ModelContract/reference_inference.py --verify
+    python3 Tools/ModelContract/reference_inference.py --verify
 
 The protected model and vocabulary are read only from QUALIAKIT_TEST_MODEL_PATH
 and QUALIAKIT_TEST_VOCAB_PATH unless a test-only explicit override is supplied.
@@ -38,11 +38,13 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = ROOT / "Models/current/manifest.json"
 SCHEMA_PATH = ROOT / "Models/current/manifest.schema.json"
 CHECKSUMS_PATH = ROOT / "Models/current/checksums.json"
-HELPER_PATH = ROOT / "Tests/ModelContract/coreml_inference.swift"
+HELPER_PATH = ROOT / "Tools/ModelContract/coreml_inference.swift"
 CURRENT_RUNTIME_SOURCE_PATH = ROOT / "Sources/QualiaBert/BertModelWrapper.swift"
 CURRENT_TOKENIZER_SOURCE_PATH = ROOT / "Sources/QualiaBert/BertTokenizer.swift"
-CURRENT_RUNTIME_TEST_PATH = ROOT / "Tests/QualiaKitTests/CurrentModelContractTests.swift"
-LOCK_PATH = ROOT / "Tests/ModelContract/requirements.lock"
+RUNTIME_HELPER_PATH = ROOT / "Tools/ModelContract/Runtime/main.swift"
+RUNTIME_COMMAND = ["swift", "run", "--package-path", "Tools/ModelContract", "ModelRuntime"]
+CHECK_COMMAND = ["swift", "test", "--package-path", "Tools/ModelContract"]
+LOCK_PATH = ROOT / "Tools/ModelContract/requirements.lock"
 LABELS = [f"LABEL_{index}" for index in range(5)]
 MODEL_COMPONENTS = {
     "Manifest.json": "a655c85265418a3c567fc48869e4bab5271b2340e33b7b67bdc395f3874bb302",
@@ -50,10 +52,15 @@ MODEL_COMPONENTS = {
     "Data/com.apple.CoreML/weights/weight.bin": "26c028484b4df267933afbfa3ef9ca421dc7450d48bd02c720146bd4444da2f2",
 }
 VOCAB_SHA256 = "78106a3d3ae8600d1ba573b967b9bb731d2c2282957cbc6e26ab20935c3da02b"
-CONTRACT_VERSION = "current-russian-v1"
-FIXTURE_VERSION = "current-russian-fixture-v1"
-GOLDEN_ROOT = ROOT / "Tests/Golden/current"
-GOLDEN_DIRECTORY = GOLDEN_ROOT / FIXTURE_VERSION
+# Keep version names in the model metadata. The published snapshot and its
+# index independently constrain both versions during verification.
+_MANIFEST = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+CONTRACT_VERSION = _MANIFEST["contractVersion"]
+FIXTURE_VERSION = _MANIFEST["fixture"]["version"]
+GOLDEN_DIRECTORY = ROOT / "Models/current/Golden"
+# The published model evidence retains its original paths and file identities.
+PUBLISHED_MANIFEST_SHA256 = "43f507fd7a27c177bdd38da736aaa6826b3bcce25f905f8cb55815e87e435656"
+CORPUS_SHA256 = "41f3626cc3b8963712ec2b9a797908974c9bc8eb8f53245a9976cb7effcc840e"
 CORPUS_PATH = GOLDEN_DIRECTORY / "corpus-v1.json"
 GOLDEN_PATH = GOLDEN_DIRECTORY / "fixture-v1.json"
 CALIBRATION_PATH = GOLDEN_DIRECTORY / "calibration-v1.json"
@@ -143,163 +150,11 @@ def package_identity_sha256() -> str:
     return sha256_bytes(("\n".join(lines) + "\n").encode())
 
 
-def build_corpus() -> dict[str, Any]:
-    cases: list[dict[str, Any]] = []
-
-    def add(identifier: str, text: str, *categories: str) -> None:
-        cases.append({
-            "id": identifier,
-            "text": text,
-            "languageHint": "ru",
-            "categories": list(categories),
-            "source": "authored-sanitized",
-        })
-
-    add("edge-empty", "", "whitespace")
-    add("edge-whitespace", " \t\n  ", "whitespace")
-    add("unicode-yo", "Ёжик идёт под тёплый дождь.", "yo_e", "punctuation")
-    add("unicode-e", "Ежик идет под теплый дождь.", "yo_e", "punctuation")
-    add("dash-hyphen", "Старый дом — не конец пути.", "dash_variants", "negation")
-    add("dash-en", "Тихий лес – безопасное место.", "dash_variants")
-    add("dash-em", "Шаг — пауза — ещё один шаг.", "dash_variants", "yo_e")
-    add("quotes-angle", "Он прошептал: «Я рядом».", "quote_variants")
-    add("quotes-curly", "Она ответила: “Это не сон”.", "quote_variants", "negation")
-    add("quotes-ascii", "Голос сказал: \"Не бойся\".", "quote_variants", "negation")
-    add("ellipsis-unicode", "Дверь медленно открылась…", "ellipses")
-    add("ellipsis-ascii", "Дверь медленно открылась...", "ellipses")
-    add("emoji-light", "В окне зажёгся свет ✨", "emoji", "yo_e")
-    add("emoji-alarm", "Сирена замолчала 🚨, все целы.", "emoji")
-    add("emoji-family", "Семья вернулась домой 👨‍👩‍👧‍👦", "emoji")
-    add("mixed-latin", "Система SAFE, но экран всё ещё мигает.", "mixed_scripts", "yo_e")
-    add("mixed-number", "Сектор B-12 закрыт до 07:30.", "mixed_scripts", "dash_variants")
-    add("mixed-cyrillic-latin", "Код доступа alphaБета42 не принят.", "mixed_scripts", "negation")
-    add("case-lower", "это только начало", "casing")
-    add("case-title", "Это Только Начало", "casing")
-    add("case-upper", "ЭТО ТОЛЬКО НАЧАЛО", "casing")
-    add("unknown-long", "сверхквазипсевдонедоразумение", "unknown_words")
-    add("unknown-symbols", "абракадабраxyz987 и qqqщщщ", "unknown_words", "mixed_scripts")
-    add("punctuation-dense", "Стой!!! Кто там?! Никого; показалось.", "punctuation")
-    add("newline-dialogue", "— Ты слышал?\n— Нет, ничего.", "whitespace", "dash_variants", "negation")
-
-    narrative = [
-        "На лестнице погас свет, и шаги стали ближе.",
-        "За окном качнулась ветка, хотя ветра не было.",
-        "Письмо лежало на столе без подписи.",
-        "Лифт остановился между этажами.",
-        "Телефон зазвонил в пустой комнате.",
-        "В коридоре появилась новая дверь.",
-        "Часы пробили тринадцать раз.",
-        "Собака смотрела в тёмный угол.",
-        "На снегу виднелась одна цепочка следов.",
-        "Ключ подошёл к старому замку.",
-        "Герой спрятал карту и продолжил путь.",
-        "Поезд медленно вошёл в туман.",
-        "Радио поймало далёкий шёпот.",
-        "Вода под мостом внезапно замерла.",
-        "Книга открылась на последней странице.",
-        "Фонарь мигнул и снова загорелся.",
-        "Путники нашли тёплое убежище.",
-        "Утром команда получила хорошие новости.",
-        "Старый механизм наконец заработал.",
-        "Друзья встретились у знакомого дома.",
-        "Врач из вымышленной истории закончил смену.",
-        "Капитан проверил маршрут перед отплытием.",
-        "Музыка стихла перед началом спектакля.",
-        "Ребёнок нашёл потерянную игрушку.",
-        "Дождь закончился, и облака разошлись.",
-        "Последний автобус ждал на остановке.",
-        "Архив оказался аккуратно рассортирован.",
-        "Экспедиция передала сигнал на базу.",
-        "Сад наполнился запахом сирени.",
-        "На площади зажглись праздничные огни.",
-        "Разговор завершился спокойным согласием.",
-        "Неизвестный силуэт исчез за поворотом.",
-        "Комната казалась меньше, чем вчера.",
-        "В стене тихо щёлкнул скрытый механизм.",
-        "Песок под ногами начал едва заметно дрожать.",
-        "Из закрытого шкафа донёсся стук.",
-        "Карта показывала дорогу, которой не существовало.",
-        "В зеркале отражалось открытое окно.",
-        "Свеча погасла без причины.",
-        "На пороге лежал свежий букет.",
-    ]
-    for index, text in enumerate(narrative, 1):
-        categories = ["production_like"]
-        if "не " in text or "Не" in text or "которой не" in text:
-            categories.append("negation")
-        if "ё" in text or "Ё" in text:
-            categories.append("yo_e")
-        add(f"narrative-{index:03d}", text, *categories)
-
-    negations = [
-        "Я не боюсь этого пустого коридора.",
-        "Это вовсе не плохая новость.",
-        "Никто не пострадал во время учебной тревоги.",
-        "Опасность не подтвердилась.",
-        "Неожиданный шум оказался звуком дождя.",
-        "Герой никогда не открывает дверь без проверки.",
-        "Мы не потеряли карту, она лежит в рюкзаке.",
-        "Ни один сигнал не указывал на угрозу.",
-        "Не было ни крика, ни следов борьбы.",
-        "Странный силуэт оказался обычной вешалкой.",
-        "Система не обнаружила ошибок.",
-        "Я едва не забыл выключить фонарь.",
-        "Нельзя сказать, что путь был опасным.",
-        "Он не только вернулся, но и привёл помощь.",
-        "Тишина здесь не означает беду.",
-    ]
-    for index, text in enumerate(negations, 1):
-        add(f"negation-{index:03d}", text, "negation", "production_like")
-
-    hard_negatives = [
-        "Ужасно вкусный пирог исчез за минуту.",
-        "Страшно красивый закат окрасил море.",
-        "Убийственный темп репетиции всем понравился.",
-        "Кровь дракона — название безалкогольного напитка.",
-        "Фильм ужасов оказался доброй пародией.",
-        "Мёртвая петля была фигурой на авиашоу.",
-        "В игре герой получил безопасный учебный удар.",
-        "Кошмарный свитер подарили на шуточный праздник.",
-        "Опасно близкий счёт сделал матч интереснее.",
-        "Тревога была только плановой проверкой.",
-        "Монстр на плакате рекламировал детский спектакль.",
-        "Призрак оказался рисунком на занавеске.",
-        "Взрыв смеха раздался в зрительном зале.",
-        "Роковой аккорд завершил весёлую песню.",
-        "Пугающе точный прогноз помог путешественникам.",
-    ]
-    for index, text in enumerate(hard_negatives, 1):
-        add(f"hard-negative-{index:03d}", text, "hard_negative", "production_like")
-
-    short_variants = [
-        "Да.", "Нет.", "Возможно.", "Тихо.", "Слишком тихо.", "Всё хорошо.",
-        "Путь свободен.", "Свет погас.", "Дверь открыта.", "Сигнал принят.",
-    ]
-    for index, text in enumerate(short_variants, 1):
-        add(f"short-{index:03d}", text, "production_like")
-
-    add("truncation-125", " ".join(["и"] * 125), "truncation")
-    add("truncation-126", " ".join(["и"] * 126), "truncation")
-    add("truncation-127", " ".join(["и"] * 127), "truncation")
-    add("truncation-wordpiece", " ".join(["путешественники"] * 80), "truncation")
-
-    required = {
-        "yo_e", "dash_variants", "quote_variants", "ellipses", "emoji",
-        "mixed_scripts", "negation", "hard_negative", "casing", "unknown_words", "truncation",
-    }
-    present = {category for case in cases for category in case["categories"]}
-    if len(cases) < 100 or not required.issubset(present):
-        raise AssertionError("curated corpus coverage invariant failed")
-    if len({case["id"] for case in cases}) != len(cases):
-        raise AssertionError("curated corpus case ids must be unique")
-    return {
-        "schemaVersion": 1,
-        "fixtureVersion": FIXTURE_VERSION,
-        "license": "repository MIT license; authored sanitized text; no production user text",
-        "caseCount": len(cases),
-        "requiredCoverage": sorted(required),
-        "cases": cases,
-    }
+def load_corpus(path: Path) -> dict[str, Any]:
+    """The reviewed corpus is the only source of model-specific input text."""
+    if sha256_file(path) != CORPUS_SHA256:
+        raise ContractError("immutability", path.name, "corpus differs from the published input")
+    return read_json(path)
 
 
 class ReferenceTokenizer:
@@ -457,7 +312,7 @@ def compiled_tools(model_path: Path) -> Iterator[tuple[Path, Path, str]]:
     compilation_identifier = uuid.uuid4().hex
     helper_sha = sha256_file(HELPER_PATH)
     helper = cache / f"coreml-inference-{helper_sha[:16]}"
-    model = cache / "RuBSentimentModel.mlmodelc"
+    model = cache / f"{model_path.stem}.mlmodelc"
     module_cache = cache / "module-cache"
     module_cache.mkdir(mode=0o700)
     try:
@@ -546,9 +401,9 @@ def run_fresh_compilation(
 
 
 def run_current_swift_runtime(
-    model_path: Path, tokenized: list[dict[str, Any]]
+    model_path: Path, vocab_path: Path, tokenized: list[dict[str, Any]]
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Run the production BertModelWrapper inside a fresh XCTest process with its default policy."""
+    """Verify the production tokenizer and run BertModelWrapper in a fresh process."""
     with tempfile.TemporaryDirectory(prefix="qualia-current-runtime-capture-") as directory:
         cache = Path(directory)
         cache.chmod(0o700)
@@ -556,12 +411,14 @@ def run_current_swift_runtime(
         response_path = cache / "response.json"
         request = {"cases": [{
             "id": item["id"],
+            "text": item["text"],
             "inputIds": item["inputIds"],
             "attentionMask": item["attentionMask"],
         } for item in tokenized]}
         request_path.write_bytes(canonical_bytes(request))
         environment = dict(os.environ)
         environment["QUALIAKIT_TEST_MODEL_PATH"] = str(model_path)
+        environment["QUALIAKIT_TEST_VOCAB_PATH"] = str(vocab_path)
         environment["QUALIAKIT_CONTRACT_CAPTURE_REQUEST_PATH"] = str(request_path)
         environment["QUALIAKIT_CONTRACT_CAPTURE_RESPONSE_PATH"] = str(response_path)
         environment["CLANG_MODULE_CACHE_PATH"] = str(cache / "clang-module-cache")
@@ -569,10 +426,7 @@ def run_current_swift_runtime(
         started = time.monotonic()
         try:
             result = subprocess.run(
-                [
-                    "swift", "test", "--filter",
-                    "CurrentModelContractTests/testCurrentSwiftRuntimeMatchesCommittedIndependentGolden",
-                ],
+                RUNTIME_COMMAND,
                 cwd=ROOT,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -607,8 +461,9 @@ def run_current_swift_runtime(
             "durationSeconds": ended - started,
             "computeUnits": "production-default",
             "productionSourceSha256": sha256_file(CURRENT_RUNTIME_SOURCE_PATH),
-            "testHarnessSourceSha256": sha256_file(CURRENT_RUNTIME_TEST_PATH),
-            "invocation": "swift test --filter CurrentModelContractTests/testCurrentSwiftRuntimeMatchesCommittedIndependentGolden",
+            "tokenizerSourceSha256": sha256_file(CURRENT_TOKENIZER_SOURCE_PATH),
+            "testHarnessSourceSha256": sha256_file(RUNTIME_HELPER_PATH),
+            "invocation": " ".join(RUNTIME_COMMAND),
         }
 
 
@@ -672,6 +527,7 @@ def make_tokenized_cases(corpus: dict[str, Any], tokenizer: ReferenceTokenizer) 
         tokenized = tokenizer.tokenize(case["text"])
         tokenized["id"] = case["id"]
         tokenized["categories"] = case["categories"]
+        tokenized["languageHint"] = case["languageHint"]
         tokenized["text"] = case["text"]
         result.append(tokenized)
     return result
@@ -699,7 +555,7 @@ def make_golden(
             "modelIdentifier": MODEL_IDENTIFIER,
             "modelVersion": MODEL_VERSION,
             "inputMetadata": {
-                "languageHint": "ru",
+                "languageHint": item["languageHint"],
                 "categories": item["categories"],
                 "textSha256": sha256_bytes(text_bytes),
                 "utf8ByteCount": len(text_bytes),
@@ -740,13 +596,14 @@ def make_golden(
         "modelVersion": MODEL_VERSION,
         "corpusSha256": sha256_file(corpus_path),
         "caseCount": len(cases),
-        "generatedBy": "Tests/ModelContract/reference_inference.py --generate",
+        "generatedBy": "Tools/ModelContract/reference_inference.py --generate",
         "cases": cases,
     }
 
 
 def calibrate_current_swift_runtime(
     model_path: Path,
+    vocab_path: Path,
     tokenized: list[dict[str, Any]],
     baseline_raw: list[dict[str, Any]],
 ) -> dict[str, Any]:
@@ -758,7 +615,7 @@ def calibrate_current_swift_runtime(
     holdout_runs: list[dict[str, Any]] = []
 
     def fresh_run(index: int, phase: str) -> dict[str, Any]:
-        cases, execution = run_current_swift_runtime(model_path, tokenized)
+        cases, execution = run_current_swift_runtime(model_path, vocab_path, tokenized)
         return {
             "processSequence": index,
             "phase": phase,
@@ -819,7 +676,7 @@ def calibrate_current_swift_runtime(
     }
 
 
-def calibrate(model_path: Path, tokenized: list[dict[str, Any]],
+def calibrate(model_path: Path, vocab_path: Path, tokenized: list[dict[str, Any]],
               baseline_raw: list[dict[str, Any]], environment: dict[str, Any]) -> dict[str, Any]:
     calibration_runs: list[dict[str, Any]] = []
     holdout_runs: list[dict[str, Any]] = []
@@ -866,7 +723,7 @@ def calibrate(model_path: Path, tokenized: list[dict[str, Any]],
         if len(calibration_runs) > 50:
             raise ContractError("calibration", "fresh-process", "could not establish a five-process holdout")
 
-    current_runtime = calibrate_current_swift_runtime(model_path, tokenized, baseline_raw)
+    current_runtime = calibrate_current_swift_runtime(model_path, vocab_path, tokenized, baseline_raw)
     return {
         "schemaVersion": 1,
         "contractVersion": CONTRACT_VERSION,
@@ -973,7 +830,7 @@ def build_run_report(
         "unknownContractFields": unknowns,
         "paritySummary": {
             "referenceTokenizerCorpus": "exact fixture generated",
-            "currentSwiftTokenizer": "verified by CurrentModelContractTests when protected vocabulary is available",
+            "currentSwiftTokenizer": "verified by ModelRuntime against reference token IDs and attention masks",
             "rawOutputs": "fresh-process absolute tolerance",
             "currentSwiftTransform": "serialized independently and compared with production BertModelWrapper",
         },
@@ -985,7 +842,9 @@ def swift_build_input_paths() -> list[str]:
     """Return only Swift inputs capable of changing the audited model-contract behavior."""
     paths = [
         "Package.swift",
-        "Tests/QualiaKitTests/CurrentModelContractTests.swift",
+        "Tools/ModelContract/Package.swift",
+        "Tools/ModelContract/Checks/CurrentModelContractTests.swift",
+        str(RUNTIME_HELPER_PATH.relative_to(ROOT)),
     ]
     if (ROOT / "Package.resolved").is_file():
         paths.append("Package.resolved")
@@ -998,15 +857,15 @@ def swift_build_input_paths() -> list[str]:
 
 
 def attested_paths() -> list[str]:
-    bundle = f"Tests/Golden/current/{FIXTURE_VERSION}"
+    bundle = GOLDEN_DIRECTORY.relative_to(ROOT)
     paths = [
         ".github/workflows/ci.yml",
         "Models/current/manifest.json",
         "Models/current/manifest.schema.json",
         "Models/current/MODEL_CARD.md",
-        "Tests/ModelContract/reference_inference.py",
-        "Tests/ModelContract/coreml_inference.swift",
-        "Tests/ModelContract/requirements.lock",
+        "Tools/ModelContract/reference_inference.py",
+        "Tools/ModelContract/coreml_inference.swift",
+        "Tools/ModelContract/requirements.lock",
         f"{bundle}/manifest.json",
         f"{bundle}/corpus-v1.json",
         f"{bundle}/fixture-v1.json",
@@ -1018,7 +877,7 @@ def attested_paths() -> list[str]:
 
 
 def checksum_inventory() -> dict[str, Any]:
-    bundle = f"Tests/Golden/current/{FIXTURE_VERSION}"
+    bundle = GOLDEN_DIRECTORY.relative_to(ROOT)
     paths = attested_paths()
     verification = f"{bundle}/verification-v1.json"
     if (ROOT / verification).is_file():
@@ -1055,7 +914,12 @@ def validate_fixture_index() -> None:
     expected = fixture_index()
     if index != expected:
         raise ContractError("checksum", "index.json", "versioned fixture index differs from its files")
-    if MANIFEST_SNAPSHOT_PATH.read_bytes() != MANIFEST_PATH.read_bytes():
+    # The archived report identifies the exact pre-move snapshot. Only its
+    # fixture path changed in the live manifest.
+    snapshot = read_json(MANIFEST_SNAPSHOT_PATH)
+    if sha256_file(MANIFEST_SNAPSHOT_PATH) == PUBLISHED_MANIFEST_SHA256:
+        snapshot["fixture"]["directory"] = str(GOLDEN_DIRECTORY.relative_to(ROOT))
+    if snapshot != read_json(MANIFEST_PATH):
         raise ContractError(
             "immutability", "manifest.json", "versioned manifest snapshot differs from normative manifest"
         )
@@ -1193,8 +1057,10 @@ def validate_manifest() -> dict[str, Any]:
 
 def validate_current_contract_instance(manifest: dict[str, Any]) -> None:
     """Validate checksum-bound identity, without preventing later v1 evidence resolution."""
-    if manifest["contractVersion"] != CONTRACT_VERSION:
-        raise ContractError("identity", "manifest.json", "current contract version mismatch")
+    index = read_json(INDEX_PATH)
+    if (manifest["contractVersion"] != index["contractVersion"]
+            or manifest["fixture"]["version"] != index["fixtureVersion"]):
+        raise ContractError("identity", "manifest.json", "current contract or fixture version mismatch")
     if manifest["model"]["identifier"] != MODEL_IDENTIFIER or manifest["model"]["version"] != MODEL_VERSION:
         raise ContractError("identity", "manifest.json", "current model identity mismatch")
     if manifest["model"]["componentSha256"] != MODEL_COMPONENTS:
@@ -1622,14 +1488,15 @@ def validate_current_runtime_calibration(
     if len(set(identifiers)) != len(identifiers):
         raise ContractError("calibration", "BertModelWrapper", "runtime process was reused")
     source_sha = sha256_file(CURRENT_RUNTIME_SOURCE_PATH)
-    test_harness_sha = sha256_file(CURRENT_RUNTIME_TEST_PATH)
+    tokenizer_sha = sha256_file(CURRENT_TOKENIZER_SOURCE_PATH)
+    test_harness_sha = sha256_file(RUNTIME_HELPER_PATH)
     if not all(
         run.get("freshOSProcess") is True
         and run.get("computeUnits") == "production-default"
         and run.get("productionSourceSha256") == source_sha
+        and run.get("tokenizerSourceSha256") == tokenizer_sha
         and run.get("testHarnessSourceSha256") == test_harness_sha
-        and run.get("invocation")
-        == "swift test --filter CurrentModelContractTests/testCurrentSwiftRuntimeMatchesCommittedIndependentGolden"
+        and run.get("invocation") == " ".join(RUNTIME_COMMAND)
         for run in all_runs
     ):
         raise ContractError("calibration", "BertModelWrapper", "runtime provenance is incomplete")
@@ -1721,10 +1588,7 @@ def verify(model_path: Path, vocab_path: Path) -> dict[str, Any]:
     environment = validate_environment()
     manifest = validate_manifest()
     validate_current_contract_instance(manifest)
-    corpus = read_json(CORPUS_PATH)
-    expected_corpus = build_corpus()
-    if canonical_bytes(corpus) != canonical_bytes(expected_corpus):
-        raise ContractError("immutability", "corpus-v1.json", "corpus differs from the deterministic sanitized source")
+    corpus = load_corpus(CORPUS_PATH)
     if manifest["fixture"]["corpusSha256"] != sha256_file(CORPUS_PATH):
         raise ContractError("checksum", "corpus-v1.json", "manifest corpus checksum mismatch")
     tokenizer = ReferenceTokenizer(vocab_path)
@@ -1752,7 +1616,7 @@ def verify(model_path: Path, vocab_path: Path) -> dict[str, Any]:
     exceeded = {field: value for field, value in maxima.items() if value > tolerances[field]}
     if exceeded:
         raise ContractError("inference-parity", "current-model", f"fresh process exceeded calibrated fields {sorted(exceeded)}")
-    runtime_cases, runtime_execution = run_current_swift_runtime(model_path, tokenized)
+    runtime_cases, runtime_execution = run_current_swift_runtime(model_path, vocab_path, tokenized)
     runtime_expected = {
         case["id"]: float(case["currentSwiftTransform"]["value"])
         for case in golden["cases"]
@@ -1774,7 +1638,7 @@ def verify(model_path: Path, vocab_path: Path) -> dict[str, Any]:
         if item["predictedLabel"] != max(LABELS, key=lambda label: item["rawOutputs"][label]):
             raise ContractError("output-kind", item["id"], "classifier label does not match raw-score argmax")
     stored_report = read_json(RUN_REPORT_PATH)
-    if stored_report["checksums"]["manifestSha256"] != sha256_file(MANIFEST_PATH):
+    if stored_report["checksums"]["manifestSha256"] != sha256_file(MANIFEST_SNAPSHOT_PATH):
         raise ContractError("checksum", "run-report-v1.json", "run report manifest checksum mismatch")
     return {
         "schemaVersion": 1,
@@ -1799,15 +1663,17 @@ def verify(model_path: Path, vocab_path: Path) -> dict[str, Any]:
     }
 
 
-def generate(model_path: Path, vocab_path: Path) -> dict[str, Any]:
+def generate(model_path: Path, vocab_path: Path, corpus_path: Path | None = None) -> dict[str, Any]:
     if GOLDEN_DIRECTORY.exists():
         raise ContractError(
             "immutability", FIXTURE_VERSION, "refusing to overwrite a published fixture version"
         )
     validate_assets(model_path, vocab_path)
     environment = validate_environment()
-    GOLDEN_ROOT.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{FIXTURE_VERSION}-staging-", dir=GOLDEN_ROOT))
+    if corpus_path is None:
+        raise ContractError("generation", "corpus", "supply the reviewed source with --corpus-path")
+    corpus = load_corpus(corpus_path)
+    staging = Path(tempfile.mkdtemp(prefix=f".{FIXTURE_VERSION}-staging-", dir=GOLDEN_DIRECTORY.parent))
     staged_corpus = staging / "corpus-v1.json"
     staged_golden = staging / "fixture-v1.json"
     staged_calibration = staging / "calibration-v1.json"
@@ -1815,7 +1681,6 @@ def generate(model_path: Path, vocab_path: Path) -> dict[str, Any]:
     staged_manifest = staging / "manifest.json"
     staged_index = staging / "index.json"
     try:
-        corpus = build_corpus()
         write_generated_json(staged_corpus, corpus)
         tokenizer = ReferenceTokenizer(vocab_path)
         tokenization_started = time.monotonic()
@@ -1831,7 +1696,7 @@ def generate(model_path: Path, vocab_path: Path) -> dict[str, Any]:
             "predictedLabel": item["predictedLabel"],
             "rawOutputs": item["rawOutputs"],
         } for item in baseline_raw]
-        calibration = calibrate(model_path, tokenized, reference_baseline, environment)
+        calibration = calibrate(model_path, vocab_path, tokenized, reference_baseline, environment)
         write_generated_json(staged_calibration, calibration)
         manifest = update_manifest(
             calibration, staged_corpus, staged_golden, staged_calibration, write=False
@@ -1913,12 +1778,12 @@ def record_verification_evidence(model_path: Path, vocab_path: Path) -> dict[str
         commands = [
             run_recorded_command("swift build", ["swift", "build"], command_environment),
             run_recorded_command(
-                "swift test --filter CurrentModelContractTests",
-                ["swift", "test", "--filter", "CurrentModelContractTests"],
+                " ".join(CHECK_COMMAND),
+                CHECK_COMMAND,
                 command_environment,
             ),
             run_recorded_command(
-                "python3 Tests/ModelContract/reference_inference.py --verify",
+                "python3 Tools/ModelContract/reference_inference.py --verify",
                 [sys.executable, str(Path(__file__).resolve()), "--verify"],
                 command_environment,
             ),
@@ -1975,8 +1840,8 @@ def verify_committed_evidence() -> dict[str, Any]:
         raise ContractError("attestation", "verification-v1.json", "unsupported or failing evidence")
     expected_commands = [
         "swift build",
-        "swift test --filter CurrentModelContractTests",
-        "python3 Tests/ModelContract/reference_inference.py --verify",
+        " ".join(CHECK_COMMAND),
+        "python3 Tools/ModelContract/reference_inference.py --verify",
     ]
     commands = evidence.get("commands", [])
     if [item.get("command") for item in commands] != expected_commands or not all(
@@ -2066,6 +1931,7 @@ def main() -> int:
     operation.add_argument("--schema-self-test", action="store_true", help=argparse.SUPPRESS)
     operation.add_argument("--comparator-self-test", action="store_true", help=argparse.SUPPRESS)
     operation.add_argument("--probe-error", choices=PROBE_ERRORS, help=argparse.SUPPRESS)
+    parser.add_argument("--corpus-path", type=Path, help="reviewed input for --generate only")
     parser.add_argument("--model-path", help=argparse.SUPPRESS)
     parser.add_argument("--vocab-path", help=argparse.SUPPRESS)
     arguments = parser.parse_args()
@@ -2087,7 +1953,10 @@ def main() -> int:
         if arguments.record_verification_evidence:
             result = record_verification_evidence(model_path, vocab_path)
         else:
-            result = verify(model_path, vocab_path) if arguments.verify else generate(model_path, vocab_path)
+            if arguments.verify:
+                result = verify(model_path, vocab_path)
+            else:
+                result = generate(model_path, vocab_path, arguments.corpus_path)
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         return 0
     except ContractError as error:

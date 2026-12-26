@@ -4,13 +4,13 @@ import QualiaTesting
 
 final class AnalysisRuntimeTests: XCTestCase {
     func testUnsupportedPrimaryIsSkippedAndFallbackIdentityIsPreserved() async throws {
-        let russian = language("ru")
+        let spanish = language("es")
         let english = language("en")
         let primaryIdentity = identity("com.example.primary")
         let fallbackIdentity = identity("com.example.fallback")
         let primary = TestAnalyzer(
-            capabilities: capabilities(languages: [russian]),
-            behavior: .succeed(identity: primaryIdentity, language: russian)
+            capabilities: capabilities(languages: [spanish]),
+            behavior: .succeed(identity: primaryIdentity, language: spanish)
         )
         let fallback = TestAnalyzer(
             capabilities: capabilities(languages: [english]),
@@ -235,10 +235,10 @@ final class AnalysisRuntimeTests: XCTestCase {
     }
 
     func testFallbackUnionsLanguagesAndCombinesExecutionModes() throws {
-        let russian = language("ru")
+        let spanish = language("es")
         let english = language("en")
         let primary = TestAnalyzer(
-            capabilities: capabilities(languages: [russian], execution: .onDevice),
+            capabilities: capabilities(languages: [spanish], execution: .onDevice),
             behavior: .waitForCancellation
         )
         let fallback = TestAnalyzer(
@@ -252,7 +252,7 @@ final class AnalysisRuntimeTests: XCTestCase {
             causes: [.unsupportedLanguage]
         )
 
-        XCTAssertEqual(analyzer.capabilities.languages, [russian, english])
+        XCTAssertEqual(analyzer.capabilities.languages, [spanish, english])
         XCTAssertEqual(analyzer.capabilities.dimensions, [.valence])
         XCTAssertEqual(analyzer.capabilities.signals, [])
         XCTAssertFalse(analyzer.capabilities.acceptsContext)
@@ -260,10 +260,10 @@ final class AnalysisRuntimeTests: XCTestCase {
     }
 
     func testFallbackDoesNotAdvertiseFallbackOnlyLanguagesWithoutUnsupportedLanguageCause() throws {
-        let russian = language("ru")
+        let spanish = language("es")
         let english = language("en")
         let primary = TestAnalyzer(
-            capabilities: capabilities(languages: [russian]),
+            capabilities: capabilities(languages: [spanish]),
             behavior: .waitForCancellation
         )
         let fallback = TestAnalyzer(
@@ -277,7 +277,7 @@ final class AnalysisRuntimeTests: XCTestCase {
             causes: [.analyzerUnavailable]
         )
 
-        XCTAssertEqual(analyzer.capabilities.languages, [russian])
+        XCTAssertEqual(analyzer.capabilities.languages, [spanish])
     }
 
     func testFallbackWithEmptyCausesKeepsPrimaryExecutionMode() throws {
@@ -392,11 +392,11 @@ final class AnalysisRuntimeTests: XCTestCase {
 
     func testOutputLanguageAndDimensionsMustBeAdvertised() async throws {
         let english = language("en")
-        let russian = language("ru")
+        let spanish = language("es")
         let analyzerIdentity = identity("com.example.primary")
         let unexpectedLanguage = QualiaObservation(
             inputID: inputID("input"),
-            language: russian,
+            language: spanish,
             analyzer: analyzerIdentity
         )
         let undeclaredDimension = QualiaObservation(
@@ -432,15 +432,15 @@ final class AnalysisRuntimeTests: XCTestCase {
 
     func testObservationLanguageMustMatchExplicitInputLanguage() async throws {
         let english = language("en")
-        let russian = language("ru")
+        let spanish = language("es")
         let analyzerIdentity = identity("com.example.primary")
         let observation = QualiaObservation(
             inputID: inputID("input"),
-            language: russian,
+            language: spanish,
             analyzer: analyzerIdentity
         )
         let analyzer = TestAnalyzer(
-            capabilities: capabilities(languages: [english, russian], dimensions: []),
+            capabilities: capabilities(languages: [english, spanish], dimensions: []),
             behavior: .returnObservation(observation)
         )
 

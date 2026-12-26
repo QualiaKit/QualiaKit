@@ -6,8 +6,8 @@ final class ContextAndLanguageTests: XCTestCase {
     func testRequireExplicitPreservesLanguageAndDoesNotDetect() throws {
         let detector = FixtureDetector(result: try detection("en", 1))
         let resolver = try resolver(.requireExplicit, detector: detector)
-        let result = try resolver.resolve(for: input(language: "ru"))
-        XCTAssertEqual(result.language, try language("ru"))
+        let result = try resolver.resolve(for: input(language: "es"))
+        XCTAssertEqual(result.language, try language("es"))
         XCTAssertEqual(result.source, .explicit)
         XCTAssertNil(result.confidence)
         XCTAssertEqual(detector.calls.value.count, 0)
@@ -25,19 +25,19 @@ final class ContextAndLanguageTests: XCTestCase {
     func testPreferredExplicitLanguageWinsWithoutDetectorConfidence() throws {
         let detector = FixtureDetector(result: try detection("en", 0.1))
         let resolver = try resolver(
-            .preferExplicitThenDetect(allowed: [language("ru"), language("en")]),
+            .preferExplicitThenDetect(allowed: [language("es"), language("en")]),
             detector: detector
         )
-        let result = try resolver.resolve(for: input(language: "ru"))
-        XCTAssertEqual(result.language, try language("ru"))
+        let result = try resolver.resolve(for: input(language: "es"))
+        XCTAssertEqual(result.language, try language("es"))
         XCTAssertEqual(result.source, .explicit)
         XCTAssertNil(result.confidence)
         XCTAssertTrue(detector.calls.value.isEmpty)
     }
 
     func testDisallowedExplicitLanguageDoesNotFallThroughToDetection() throws {
-        let detector = FixtureDetector(result: try detection("ru", 1))
-        let resolver = try resolver(.preferExplicitThenDetect(allowed: [language("ru")]), detector: detector)
+        let detector = FixtureDetector(result: try detection("es", 1))
+        let resolver = try resolver(.preferExplicitThenDetect(allowed: [language("es")]), detector: detector)
         assertError(try .unsupportedLanguage(language("en"))) {
             try resolver.resolve(for: input(language: "en"))
         }
@@ -45,22 +45,22 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 
     func testPreferExplicitDetectsWhenLanguageIsAbsent() throws {
-        let detector = FixtureDetector(result: try detection("ru", 0.9))
-        let resolver = try resolver(.preferExplicitThenDetect(allowed: [language("ru")]), detector: detector)
+        let detector = FixtureDetector(result: try detection("es", 0.9))
+        let resolver = try resolver(.preferExplicitThenDetect(allowed: [language("es")]), detector: detector)
         let result = try resolver.resolve(for: input())
-        XCTAssertEqual(result.language, try language("ru"))
+        XCTAssertEqual(result.language, try language("es"))
         XCTAssertEqual(result.source, .detected)
         XCTAssertEqual(result.confidence, 0.9)
         XCTAssertEqual(detector.calls.value.count, 1)
     }
 
     func testDetectPolicyUsesOnlyCurrentTextEvenWithExplicitHintAndHistory() throws {
-        let detector = FixtureDetector(result: try detection("ru", 0.9))
-        let resolver = try resolver(.detect(allowed: [language("ru")]), detector: detector)
-        let result = try resolver.resolve(for: input(text: "текущий", context: ["old history"], language: "en"))
-        XCTAssertEqual(result.language, try language("ru"))
+        let detector = FixtureDetector(result: try detection("es", 0.9))
+        let resolver = try resolver(.detect(allowed: [language("es")]), detector: detector)
+        let result = try resolver.resolve(for: input(text: "actual", context: ["old history"], language: "en"))
+        XCTAssertEqual(result.language, try language("es"))
         XCTAssertEqual(result.source, .detected)
-        XCTAssertEqual(detector.calls.value, ["текущий"])
+        XCTAssertEqual(detector.calls.value, ["actual"])
     }
 
     func testUnknownDetectionNeverBecomesEnglish() throws {
@@ -125,8 +125,8 @@ final class ContextAndLanguageTests: XCTestCase {
     func testAppleDetectorHasNoStateAcrossLanguagesAndNoEmptyTextFallback() throws {
         let detector = AppleLanguageDetector()
         let english = "The reader opened the book and started reading a long story about a quiet village in the mountains."
-        let russian = "Читатель открыл книгу и начал читать длинную историю о тихой деревне, которая находилась высоко в горах."
-        for (text, code) in [(english, "en"), (russian, "ru"), (english, "en")] {
+        let spanish = "La lectora abrió el libro y empezó a leer una larga historia sobre un pueblo tranquilo en las montañas."
+        for (text, code) in [(english, "en"), (spanish, "es"), (english, "en")] {
             let result = try XCTUnwrap(detector.detectLanguage(in: text))
             XCTAssertEqual(result.language, try language(code))
             XCTAssertTrue((0...1).contains(result.confidence))
@@ -141,7 +141,7 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 
     func testFragmentLimitRetainsNewestSuffixAndPreservesIDs() throws {
-        let original = try input(text: "current", context: ["oldest", "middle", "newest"], language: "ru")
+        let original = try input(text: "current", context: ["oldest", "middle", "newest"], language: "es")
         let result = try window(fragments: 2).window(original)
         XCTAssertEqual(result.context.map(\.text), ["middle", "newest"])
         XCTAssertEqual(result.context.map(\.id), Array(original.context.suffix(2)).map(\.id))
@@ -176,7 +176,7 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 
     func testUnicodeCurrentTextIsWholeAndByteExactAtTheLimit() throws {
-        for text in ["e\u{0301}", "👩‍👩‍👧‍👦", "🇷🇺", "я"] {
+        for text in ["e\u{0301}", "👩‍👩‍👧‍👦", "🇪🇸", "ñ"] {
             XCTAssertEqual(text.count, 1)
             let result = try window(characters: 1, bytes: text.utf8.count)
                 .window(input(text: text, context: ["old"]))
@@ -201,12 +201,12 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 
     func testAllBoundsApplyTogetherAndByteBoundCanBeDisabled() throws {
-        let original = try input(text: "я", context: ["a", "b", "é"])
+        let original = try input(text: "ñ", context: ["a", "b", "é"])
         XCTAssertEqual(try window(fragments: 2, characters: 3, bytes: 5).window(original).context.map(\.text), ["b", "é"])
         XCTAssertEqual(try window(fragments: 2, characters: 3, bytes: 4).window(original).context.map(\.text), ["é"])
         XCTAssertEqual(try window(fragments: 2, characters: 2, bytes: 5).window(original).context.map(\.text), ["é"])
         XCTAssertEqual(try window(fragments: 1, characters: 3, bytes: 5).window(original).context.map(\.text), ["é"])
-        let withoutByteBound = try window(characters: 2).window(input(text: "я", context: ["👩‍👩‍👧‍👦"]))
+        let withoutByteBound = try window(characters: 2).window(input(text: "ñ", context: ["👩‍👩‍👧‍👦"]))
         XCTAssertEqual(withoutByteBound.context.count, 1)
     }
 
@@ -229,7 +229,7 @@ final class ContextAndLanguageTests: XCTestCase {
                 try window(characters: 1).window(input(text: "XX", context: context))
             }
             assertError(.currentTextExceedsContextBounds) {
-                try window(bytes: 1).window(input(text: "я", context: context))
+                try window(bytes: 1).window(input(text: "ñ", context: context))
             }
         }
         XCTAssertEqual(try window(fragments: Int.max, characters: Int.max, bytes: Int.max)
@@ -239,7 +239,7 @@ final class ContextAndLanguageTests: XCTestCase {
     func testWindowDiagnosticsReportExactCountsAndTruncation() throws {
         let events = Locked<[QualiaPreparationDiagnostic]>([])
         let window = try window(fragments: 1, diagnostics: { event in events.mutate { $0.append(event) } })
-        _ = try window.window(input(text: "я", context: ["ab", "é"]))
+        _ = try window.window(input(text: "ñ", context: ["ab", "é"]))
         guard case let .context(before, after, outcome) = try XCTUnwrap(events.value.first) else {
             return XCTFail("Expected context metadata")
         }
@@ -275,8 +275,8 @@ final class ContextAndLanguageTests: XCTestCase {
         _ = try explicit.resolve(for: input(language: "en"))
         assertError(.languageUndetermined) { try explicit.resolve(for: input()) }
         let preferred = try QualiaLanguageResolver(policy: .preferExplicitThenDetect(allowed: allowed), minimumConfidence: 0.75, diagnostics: sink)
-        assertError(try .unsupportedLanguage(language("ru"))) { try preferred.resolve(for: input(language: "ru")) }
-        for hypothesis in try [nil, detection("en", 0.2), detection("en", 0.9), detection("ru", 0.9)] {
+        assertError(try .unsupportedLanguage(language("es"))) { try preferred.resolve(for: input(language: "es")) }
+        for hypothesis in try [nil, detection("en", 0.2), detection("en", 0.9), detection("es", 0.9)] {
             let resolver = try QualiaLanguageResolver(
                 policy: .detect(allowed: allowed), minimumConfidence: 0.75,
                 detector: FixtureDetector(result: hypothesis), diagnostics: sink
@@ -295,33 +295,33 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 
     func testFixtureAnalyzerReceivesResolvedBoundedInputAndReturnsObservation() async throws {
-        let fixture = try FixtureAnalyzer(languages: [language("ru")])
-        let detector = FixtureDetector(result: try detection("ru", 0.9))
+        let fixture = try FixtureAnalyzer(languages: [language("es")])
+        let detector = FixtureDetector(result: try detection("es", 0.9))
         let preparer = try preparer(
-            policy: .preferExplicitThenDetect(allowed: [language("ru")]),
+            policy: .preferExplicitThenDetect(allowed: [language("es")]),
             detector: detector, fragments: 2, characters: 10, bytes: 20
         )
-        let original = try input(text: "сейчас", context: ["old", "a", "b", "c"])
+        let original = try input(text: "ahora", context: ["old", "a", "b", "c"])
         let observation = try await analyze(original, preparer: preparer, fixture: fixture)
         let recordedInputs = await fixture.inputs
         let received = try XCTUnwrap(recordedInputs.first)
         XCTAssertEqual(received.context.map(\.text), ["b", "c"])
-        XCTAssertEqual(received.language, try language("ru"))
+        XCTAssertEqual(received.language, try language("es"))
         XCTAssertEqual(Data(received.text.utf8), Data(original.text.utf8))
         XCTAssertEqual(observation.inputID, original.id)
-        XCTAssertEqual(observation.language, try language("ru"))
+        XCTAssertEqual(observation.language, try language("es"))
         XCTAssertEqual(observation.analyzer, fixture.identity)
         XCTAssertEqual(observation.dimensions.valence?.value, 0.6)
-        XCTAssertEqual(detector.calls.value, ["сейчас"])
+        XCTAssertEqual(detector.calls.value, ["ahora"])
     }
 
-    func testExplicitEnglishIsRejectedBeforeRussianFixtureOrDetectionForEveryPolicy() async throws {
+    func testUnsupportedExplicitLanguageIsRejectedBeforeAnalysisOrDetectionForEveryPolicy() async throws {
         let english = try language("en")
-        let russian = try language("ru")
-        for policy: QualiaLanguagePolicy in [.requireExplicit, .detect(allowed: [russian]),
-                                             .preferExplicitThenDetect(allowed: [english, russian])] {
-            let fixture = try FixtureAnalyzer(languages: [russian])
-            let detector = FixtureDetector(result: try detection("ru", 1))
+        let spanish = try language("es")
+        for policy: QualiaLanguagePolicy in [.requireExplicit, .detect(allowed: [spanish]),
+                                             .preferExplicitThenDetect(allowed: [english, spanish])] {
+            let fixture = try FixtureAnalyzer(languages: [spanish])
+            let detector = FixtureDetector(result: try detection("es", 1))
             let preparer = try preparer(policy: policy, detector: detector)
             do {
                 _ = try await analyze(input(language: "en"), preparer: preparer, fixture: fixture)
@@ -337,9 +337,9 @@ final class ContextAndLanguageTests: XCTestCase {
 
     func testUndeterminedAndDetectedUnsupportedLanguageNeverReachFixture() async throws {
         for hypothesis in try [nil, detection("en", 0.1), detection("en", 0.9)] {
-            let fixture = try FixtureAnalyzer(languages: [language("ru")])
+            let fixture = try FixtureAnalyzer(languages: [language("es")])
             let preparer = try preparer(
-                policy: .detect(allowed: [language("en"), language("ru")]),
+                policy: .detect(allowed: [language("en"), language("es")]),
                 detector: FixtureDetector(result: hypothesis)
             )
             do {
@@ -478,7 +478,7 @@ final class ContextAndLanguageTests: XCTestCase {
         let fixture = try FixtureAnalyzer(languages: [language(secrets[3])])
         let request = try input(id: secrets[2], text: secrets[0], context: [secrets[1]], language: secrets[3])
         _ = try await analyze(request, preparer: preparer, fixture: fixture)
-        let unsupportedFixture = try FixtureAnalyzer(languages: [language("ru")])
+        let unsupportedFixture = try FixtureAnalyzer(languages: [language("es")])
         do {
             _ = try await preparer.prepare(request, for: unsupportedFixture.capabilities)
             XCTFail("Expected language rejection")

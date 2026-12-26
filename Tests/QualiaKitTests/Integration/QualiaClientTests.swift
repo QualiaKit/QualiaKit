@@ -1,5 +1,4 @@
 import NaturalLanguage
-import QualiaBert
 import XCTest
 
 @testable import Qualia
@@ -14,36 +13,30 @@ final class QualiaClientRuleTests: XCTestCase {
 
     private let client = QualiaClient(provider: UnexpectedProvider(), config: .testing)
 
-    func testIntenseKeywordDetection() async {
-        let (emotion, score) = await client.analyzeAndFeel("кровь")
-        XCTAssertEqual(emotion, .intense)
-        XCTAssertEqual(score, 0.9)
-    }
-
     func testMysteriousKeywordDetection() async {
-        let (emotion, score) = await client.analyzeAndFeel("тайна")
+        let (emotion, score) = await client.analyzeAndFeel("mystery")
         XCTAssertEqual(emotion, .mysterious)
         XCTAssertEqual(score, 0.7)
     }
 
-    func testEnglishIntenseKeyword() async {
+    func testIntenseKeywordDetection() async {
         let (emotion, score) = await client.analyzeAndFeel("blood and death")
         XCTAssertEqual(emotion, .intense)
         XCTAssertEqual(score, 0.9)
     }
 
     func testCustomIntenseKeywords() async {
-        let config = QualiaConfiguration(autoPlayHaptics: false, intenseKeywords: ["опасность"])
+        let config = QualiaConfiguration(autoPlayHaptics: false, intenseKeywords: ["danger"])
         let customClient = QualiaClient(provider: UnexpectedProvider(), config: config)
-        let (emotion, score) = await customClient.analyzeAndFeel("опасность")
+        let (emotion, score) = await customClient.analyzeAndFeel("danger")
         XCTAssertEqual(emotion, .intense)
         XCTAssertEqual(score, 0.9)
     }
 
     func testCustomMysteriousKeywords() async {
-        let config = QualiaConfiguration(autoPlayHaptics: false, mysteriousKeywords: ["загадка"])
+        let config = QualiaConfiguration(autoPlayHaptics: false, mysteriousKeywords: ["riddle"])
         let customClient = QualiaClient(provider: UnexpectedProvider(), config: config)
-        let (emotion, score) = await customClient.analyzeAndFeel("загадка")
+        let (emotion, score) = await customClient.analyzeAndFeel("riddle")
         XCTAssertEqual(emotion, .mysterious)
         XCTAssertEqual(score, 0.7)
     }
@@ -69,54 +62,5 @@ final class QualiaClientRuleTests: XCTestCase {
         let sentence = "The cats are sleeping on the sofa."
         XCTAssertTrue(client.textContainsConcept(sentence, keyword: "cat"))
         XCTAssertFalse(client.textContainsConcept(sentence, keyword: "dog"))
-    }
-}
-
-final class QualiaClientIntegrationTests: XCTestCase {
-    private var client: QualiaClient!
-
-    override func setUpWithError() throws {
-        let environment = ProcessInfo.processInfo.environment
-        guard let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"],
-              let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"] else {
-            throw XCTSkip("Set QUALIAKIT_TEST_MODEL_PATH and QUALIAKIT_TEST_VOCAB_PATH for BERT integration tests")
-        }
-
-        let provider = try BertProvider(
-            vocabURL: URL(fileURLWithPath: vocabPath),
-            modelURL: URL(fileURLWithPath: modelPath)
-        )
-        client = QualiaClient(provider: provider, config: .testing)
-    }
-
-    override func tearDownWithError() throws {
-        client = nil
-    }
-
-    func testPositiveSentiment() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("Это прекрасный день!")
-
-        // Should analyze sentiment since no keywords match
-        XCTAssertNotEqual(score, 0.0, "Should return non-zero score from ML")
-
-        // Depending on the model training, we might get positive
-        // But we can't assert exact emotion without knowing model behavior
-        XCTAssertTrue(
-            [.positive, .neutral, .negative].contains(emotion), "Should return valid emotion")
-    }
-
-    func testNegativeSentiment() async throws {
-        let (emotion, score) = await client.analyzeAndFeel("Это ужасно и плохо")
-
-        XCTAssertNotEqual(score, 0.0, "Should return non-zero score from ML")
-        XCTAssertTrue(
-            [.positive, .neutral, .negative].contains(emotion), "Should return valid emotion")
-    }
-
-    func testNeutralSentiment() async throws {
-        let (_, score) = await client.analyzeAndFeel("Сегодня среда")
-
-        // Neutral text should have low absolute score
-        XCTAssertLessThan(abs(score), 0.5, "Neutral text should have low absolute score")
     }
 }

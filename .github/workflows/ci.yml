@@ -32,11 +32,13 @@ jobs:
           python-version: '3.11'
       - name: Verify test fixtures
         run: |
-          python3 Tests/CoreMLFixtures/verify.py
-          python3 Tests/TestingFixtures/generate.py
-          python3 Tests/ModelContract/reference_inference.py --schema-self-test
-          python3 Tests/ModelContract/reference_inference.py --comparator-self-test
-          python3 -m unittest discover -s Tests/ModelContract -p 'test_*.py'
+          python3 Tools/CoreMLFixtures/verify.py
+          python3 Tools/TestingFixtures/generate.py
+          python3 Tools/ModelContract/reference_inference.py --schema-self-test
+          python3 Tools/ModelContract/reference_inference.py --comparator-self-test
+          python3 -m unittest discover -s Tools/ModelContract -p 'test_*.py'
+      - name: Check legacy model metadata and build the verifier
+        run: swift test --package-path Tools/ModelContract
       - name: Build library products with strict concurrency
         run: |
           swift build -c release

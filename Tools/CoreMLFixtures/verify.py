@@ -9,7 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('model_contract_reference', ROOT / 'Tests/ModelContract/reference_inference.py')
+spec = importlib.util.spec_from_file_location('model_contract_reference', ROOT / 'Tools/ModelContract/reference_inference.py')
 validator = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = validator
 spec.loader.exec_module(validator)

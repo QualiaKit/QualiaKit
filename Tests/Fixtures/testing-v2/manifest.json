@@ -1,0 +1,14 @@
+{
+  "files": {
+    "session.json": "1557ccaecbfdd721acc50dc2d66ab41c34e440704a423f8b8a43dade58aacf18",
+    "tokenizer.json": "cc363cbe197e729aa98750997a177b548064a8ea471930ab689bdd61a8eff587",
+    "vocab.txt": "c0610dc9863cfd5906ae0eeea69fe11157479f3d968ee265f621dfa7464ff24d"
+  },
+  "generatorSHA256": "aa36f3e082820940d40914ce6310ab65b9a5805a91ec8322d6578398967c4500",
+  "license": "MIT",
+  "regenerationCommand": "python3 Tools/TestingFixtures/generate.py --write",
+  "schemaVersion": 1,
+  "seed": null,
+  "verificationCommand": "python3 Tools/TestingFixtures/generate.py",
+  "version": "testing-v2"
+}

@@ -5,7 +5,7 @@ import QualiaKit
 final class DomainModelTests: XCTestCase {
     func testMissingSignalDiffersFromZero() throws {
         let inputID = try QualiaInputID(rawValue: "fragment-1")
-        let language = try QualiaLanguage(rawValue: "ru")
+        let language = try QualiaLanguage(rawValue: "es")
         let suspense = try QualiaSignal(rawValue: "suspense")
         let analyzer = try QualiaAnalyzerIdentity(
             identifier: "com.example.fixture-analyzer",
@@ -81,17 +81,17 @@ final class DomainModelTests: XCTestCase {
         let namespaced = try QualiaSignal(rawValue: "  com.Example.Signal  ")
         let upper = try QualiaSignal(rawValue: "Signal")
         let lower = try QualiaSignal(rawValue: "signal")
-        let language = try QualiaLanguage(rawValue: "RU-latn")
-        let upperLanguage = try QualiaLanguage(rawValue: "RU")
-        let lowerLanguage = try QualiaLanguage(rawValue: "ru")
+        let language = try QualiaLanguage(rawValue: "ES-latn")
+        let upperLanguage = try QualiaLanguage(rawValue: "ES")
+        let lowerLanguage = try QualiaLanguage(rawValue: "es")
 
         XCTAssertEqual(inputID.rawValue, "  Event-A  ")
         XCTAssertEqual(namespaced.rawValue, "  com.Example.Signal  ")
-        XCTAssertEqual(language.rawValue, "RU-latn")
+        XCTAssertEqual(language.rawValue, "ES-latn")
         XCTAssertNotEqual(upper, lower)
         XCTAssertEqual(Set([upper, lower]).count, 2)
         XCTAssertNotEqual(upperLanguage, lowerLanguage)
-        XCTAssertEqual(upperLanguage.rawValue, "RU")
+        XCTAssertEqual(upperLanguage.rawValue, "ES")
         XCTAssertEqual(Set([upperLanguage, lowerLanguage]).count, 2)
     }
 
@@ -128,17 +128,17 @@ final class DomainModelTests: XCTestCase {
     }
 
     func testCapabilitiesUseTheApprovedMinimalShape() throws {
-        let russian = try QualiaLanguage(rawValue: "ru")
+        let spanish = try QualiaLanguage(rawValue: "es")
         let customSignal = try QualiaSignal(rawValue: "com.example.signal")
         let capabilities = QualiaAnalyzerCapabilities(
-            languages: [russian],
+            languages: [spanish],
             dimensions: [.valence],
             signals: [customSignal],
             acceptsContext: false,
             execution: .onDevice
         )
 
-        XCTAssertEqual(capabilities.languages, [russian])
+        XCTAssertEqual(capabilities.languages, [spanish])
         XCTAssertEqual(capabilities.dimensions, [.valence])
         XCTAssertEqual(capabilities.signals, [customSignal])
         XCTAssertFalse(capabilities.acceptsContext)
@@ -147,7 +147,7 @@ final class DomainModelTests: XCTestCase {
 
     func testObservationCarriesOnlyDomainValuesAndProvenance() throws {
         let inputID = try QualiaInputID(rawValue: "fragment-1")
-        let language = try QualiaLanguage(rawValue: "ru")
+        let language = try QualiaLanguage(rawValue: "es")
         let analyzer = try QualiaAnalyzerIdentity(
             identifier: "com.example.fixture-analyzer",
             version: "1"

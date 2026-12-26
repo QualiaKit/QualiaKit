@@ -185,7 +185,8 @@ Respect Reduce Motion and limit the duration of continuous effects.
 [**Documentation**](https://qualiakit.github.io/QualiaDocs/) ·
 [Changelog](CHANGELOG.md) ·
 [Contributing](CONTRIBUTING.md) ·
-[Tests](Tests/README.md) ·
+[Tests](Tests) ·
+[Tools](Tools/README.md) ·
 [Support](SUPPORT.md) ·
 [Security](SECURITY.md) ·
 [MIT License](LICENSE)

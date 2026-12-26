@@ -12,7 +12,7 @@ final class TestingAndEvaluationTests: XCTestCase {
     }
 
     private func fixture<T: Decodable>(_ name: String, as type: T.Type) throws -> T {
-        try JSONDecoder().decode(type, from: Data(contentsOf: root.appendingPathComponent("Tests/Fixtures/testing-v1/" + name)))
+        try JSONDecoder().decode(type, from: Data(contentsOf: root.appendingPathComponent("Tests/Fixtures/testing-v2/" + name)))
     }
 
     // AC-0013-001: a public oracle runs even when the licensed model is absent.
@@ -23,7 +23,7 @@ final class TestingAndEvaluationTests: XCTestCase {
             let cases: [Sample]
         }
         let corpus = try fixture("tokenizer.json", as: Corpus.self)
-        let vocabulary = root.appendingPathComponent("Tests/Fixtures/testing-v1/vocab.txt")
+        let vocabulary = root.appendingPathComponent("Tests/Fixtures/testing-v2/vocab.txt")
         let tokens = try String(contentsOf: vocabulary, encoding: .utf8).components(separatedBy: "\n")
         let tokenizer = try BertTokenizer(vocabURL: vocabulary, maxSequenceLength: corpus.sequenceLength)
         XCTAssertEqual(corpus.cases.count, 10)
@@ -58,7 +58,7 @@ final class TestingAndEvaluationTests: XCTestCase {
     // expectations are never produced by the policy or pattern factory.
     func testDeterministicEndToEndCommandsMatchVersionedStory() async throws {
         let story = try fixture("session.json", as: Story.self)
-        let identity = try QualiaAnalyzerIdentity(identifier: "synthetic-story", version: "testing-v1")
+        let identity = try QualiaAnalyzerIdentity(identifier: "synthetic-story", version: "testing-v2")
         let language = try QualiaLanguage(rawValue: "en")
         let observations = try story.inputs.map { sample -> QualiaObservation in
             var signals: [QualiaSignal: QualiaScore] = [.suspense: try .init(value: sample.suspense, confidence: 1)]
