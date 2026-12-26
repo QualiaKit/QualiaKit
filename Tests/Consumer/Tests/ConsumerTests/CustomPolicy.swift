@@ -1,7 +1,6 @@
 // snippet:start custom-policy
 import QualiaKit
 
-/// A host-specific one-shot rule; the session applies safety and ownership.
 public struct AuthoredAccentPolicy: QualiaReactionPolicy {
     private let pattern: HapticPattern
     public init() throws {

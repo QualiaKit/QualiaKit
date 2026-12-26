@@ -82,7 +82,6 @@ final class SwiftUIIntegrationTests: XCTestCase {
             _ = try await first.value
             XCTFail("Superseded draft should be cancelled")
         } catch is CancellationError {
-            // Expected: even a cancellation-ignoring clock cannot submit stale text.
         }
         let secondResponse = try await second.value
         XCTAssertNotNil(secondResponse)
@@ -275,7 +274,6 @@ final class SwiftUIIntegrationTests: XCTestCase {
             _ = try await task.value
             XCTFail("Cancelled view task must not produce a response")
         } catch is CancellationError {
-            // Cancellation is intentionally distinct from a runtime failure.
         }
         let cancelledSnapshot = await session.snapshot
         XCTAssertEqual(cancelledSnapshot.scene.revision, 0)
@@ -375,8 +373,6 @@ private final class SwiftUIDebounceClock: QualiaClock, @unchecked Sendable {
     var now: Duration { .zero }
 
     func sleep(for duration: Duration) async throws {
-        // The gate deliberately ignores task cancellation. The coordinator's
-        // generation check must still reject a superseded draft.
         await gate.sleep(for: duration)
     }
 }

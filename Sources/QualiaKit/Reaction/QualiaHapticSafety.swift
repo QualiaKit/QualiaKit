@@ -1,6 +1,3 @@
-/// Final safety boundary for built-in and host policies. Built-ins scale their
-/// mapping proportionally; this boundary also caps custom descriptors at the
-/// user's intensity ceiling and bounds long-lived physical playback.
 enum QualiaHapticSafety {
     struct Result {
         let plan: QualiaReactionPlan
@@ -70,7 +67,6 @@ enum QualiaHapticSafety {
                 commands.append(command)
                 limits.removeValue(forKey: id)
             case .stopAll, .stopChannel:
-                // Ownership validation rejects these before reaching safety.
                 throw HapticError.ownershipConflict
             }
         }

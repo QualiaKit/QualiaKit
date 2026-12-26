@@ -37,9 +37,9 @@ public class BertModelWrapper {
         if let probs = output.featureValue(for: "classLabel_probs")?.dictionaryValue
             as? [String: Double]
         {
-            let l0 = probs["LABEL_0"] ?? 0.0  // Negative
-            let l1 = probs["LABEL_1"] ?? 0.0  // Neutral
-            let l2 = probs["LABEL_2"] ?? 0.0  // Positive
+            let l0 = probs["LABEL_0"] ?? 0.0
+            let l1 = probs["LABEL_1"] ?? 0.0
+            let l2 = probs["LABEL_2"] ?? 0.0
             let l3 = probs["LABEL_3"] ?? 0.0
             let l4 = probs["LABEL_4"] ?? 0.0
 

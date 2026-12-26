@@ -1,6 +1,3 @@
-/// Redacted preparation metadata. Payloads cannot carry text, IDs, language
-/// strings, model tokens, or arbitrary error descriptions. Nothing is logged
-/// unless the caller supplies a sink. Sinks may be called concurrently.
 public enum QualiaPreparationDiagnostic: Hashable, Sendable {
     public enum LanguagePolicy: Hashable, Sendable {
         case requireExplicit, detect, preferExplicitThenDetect
@@ -23,7 +20,6 @@ public enum QualiaPreparationDiagnostic: Hashable, Sendable {
     }
 
     public struct Counts: Hashable, Sendable {
-        /// Historical fragments only. Characters and bytes include current text.
         public let fragments: Int
         public let characters: Int
         public let utf8Bytes: Int

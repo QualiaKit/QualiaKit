@@ -1,6 +1,5 @@
 import Foundation
 
-/// The default deterministic implementation of temporal scene reduction.
 public struct QualiaSceneReducer: QualiaSceneReducing, Sendable {
     public let configuration: QualiaSceneReducerConfiguration
 
@@ -29,9 +28,6 @@ public struct QualiaSceneReducer: QualiaSceneReducing, Sendable {
             elapsed: elapsed
         )
 
-        // Rebuild the bounded state vocabulary from configured continuous
-        // signals. This also prevents restored event or unknown values from
-        // becoming accidentally sticky after a configuration change.
         var signals: [QualiaSignal: Float] = [:]
         var trends: [QualiaSignal: QualiaTrend] = [:]
         var evidence: [QualiaSignal: QualiaScore] = [:]
@@ -66,8 +62,6 @@ public struct QualiaSceneReducer: QualiaSceneReducing, Sendable {
                 }
 
             case .event:
-                // Event-like evidence has independent, immediate decay: it is
-                // emitted only for this transition and never copied into state.
                 signals.removeValue(forKey: signal)
                 trends.removeValue(forKey: signal)
                 if let score = observedScore {
@@ -118,8 +112,6 @@ public struct QualiaSceneReducer: QualiaSceneReducing, Sendable {
         }
 
         return QualiaDimensions(
-            // Analyzer confidence describes fresh evidence, not a smoothed or
-            // decayed state value. Never attach it to accumulated state.
             valence: validatedScore(value: value)
         )
     }

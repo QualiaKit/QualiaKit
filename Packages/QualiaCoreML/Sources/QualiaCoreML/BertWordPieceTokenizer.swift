@@ -7,8 +7,6 @@ struct BertPreparedText: Sendable, Equatable {
     let tokenCount: Int
 }
 
-/// Standard BERT BasicTokenizer + greedy WordPiece. Settings and special IDs
-/// come from the external model contract, never from a particular application.
 struct BertWordPieceTokenizer: Sendable {
     let configuration: BertTokenizerConfiguration
     private let vocabulary: [Data: Int]
@@ -60,8 +58,6 @@ struct BertWordPieceTokenizer: Sendable {
     }
 
     func encode(_ text: String) throws -> [Int] {
-        // Added special tokens are recognized before normalization, including
-        // adjacent tokens. Matching scalar bytes avoids canonical equivalence.
         let scalars = Array(text.unicodeScalars)
         var plain: [Unicode.Scalar] = []
         var result: [Int] = []
@@ -98,8 +94,6 @@ struct BertWordPieceTokenizer: Sendable {
         }
         var normalized = String(String.UnicodeScalarView(cleaned))
         if configuration.lowercase {
-            // Hugging Face's BERT normalizer lowercases each scalar; whole-string
-            // lowercasing can instead apply contextual Greek final-sigma rules.
             normalized = normalized.unicodeScalars.map { String($0).lowercased() }.joined()
         }
         if configuration.stripAccents {

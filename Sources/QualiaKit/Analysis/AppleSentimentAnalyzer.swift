@@ -1,11 +1,5 @@
 import NaturalLanguage
 
-/// A stateless on-device English valence baseline backed by Apple Natural Language.
-///
-/// This analyzer accepts only explicit `"en"` input without context and exactly
-/// one nonempty system-segmented paragraph. Multiple sentences in that paragraph
-/// are allowed. It maps Apple's `-1...1` sentiment score to `0...1` valence and
-/// does not emit signals or confidence.
 public struct AppleSentimentAnalyzer: QualiaAnalyzing {
     public static let identifier = "com.qualiakit.apple-sentiment"
     public static let version = "1"

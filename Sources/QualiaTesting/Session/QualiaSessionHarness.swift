@@ -1,7 +1,5 @@
 import QualiaKit
 
-/// Exercises the public session with a shared deterministic clock and recording
-/// renderer. Every harness owns independent state; no XCTest dependency.
 @MainActor
 public struct QualiaSessionHarness {
     public let clock: TestQualiaClock

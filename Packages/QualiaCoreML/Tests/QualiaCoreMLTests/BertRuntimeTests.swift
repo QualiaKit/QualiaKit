@@ -168,8 +168,6 @@ final class BertRuntimeTests: XCTestCase {
         }
     }
 
-    /// Optional local acceptance uses the same public API. No private model,
-    /// vocabulary or text is required by, or copied into, the repository tests.
     func testOptionalPrivateModelAcceptance() async throws {
         guard let path = ProcessInfo.processInfo.environment["QUALIA_BERT_PRIVATE_DIRECTORY"] else {
             throw XCTSkip("Set QUALIA_BERT_PRIVATE_DIRECTORY to an external prepared model with validation.json")

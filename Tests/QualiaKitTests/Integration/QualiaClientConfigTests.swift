@@ -3,7 +3,6 @@ import XCTest
 
 @testable import Qualia
 
-/// Tests for QualiaConfiguration and its integration with QualiaClient
 @available(macOS 11.0, iOS 14.0, *)
 final class QualiaClientConfigTests: XCTestCase {
 
@@ -11,39 +10,30 @@ final class QualiaClientConfigTests: XCTestCase {
     var mockModelURL: URL!
 
     override func setUpWithError() throws {
-        // Create temporary vocab file for testing
         vocabURL = try createTestVocabFile()
 
-        // Create temporary model URL (won't be used for happy path config tests)
         let tempDir = FileManager.default.temporaryDirectory
         mockModelURL = tempDir.appendingPathComponent("mock_model.mlpackage")
     }
 
     override func tearDownWithError() throws {
-        // Clean up temp files
         if FileManager.default.fileExists(atPath: vocabURL.path) {
             try? FileManager.default.removeItem(at: vocabURL)
         }
     }
 
-    // MARK: - Configuration Preset Tests
-
     func testConfigurationPresets() {
-        // Test standard configuration
         let standard = QualiaConfiguration.standard
         XCTAssertTrue(standard.autoPlayHaptics, "Standard should enable auto-haptics")
         XCTAssertEqual(standard.hapticIntensity, 1.0, "Standard should use full intensity")
         XCTAssertEqual(standard.hapticDelay, 0.0, "Standard should have no delay")
 
-        // Test silent configuration
         let silent = QualiaConfiguration.silent
         XCTAssertFalse(silent.autoPlayHaptics, "Silent should disable auto-haptics")
 
-        // Test testing configuration
         let testing = QualiaConfiguration.testing
         XCTAssertFalse(testing.autoPlayHaptics, "Testing should disable auto-haptics")
 
-        // Test accessibility configuration
         let accessibility = QualiaConfiguration.accessibility
         XCTAssertEqual(
             accessibility.hapticIntensity, 0.5, "Accessibility should use reduced intensity")
@@ -63,10 +53,7 @@ final class QualiaClientConfigTests: XCTestCase {
         XCTAssertEqual(config.hapticDelay, 0.5)
     }
 
-    // MARK: - Client Configuration Tests
-
     func testClientInitWithDefaultConfig() throws {
-        // Test with default lightweight NLTagger provider
         let client = QualiaClient()
         XCTAssertNotNil(client, "Client creates with default NLTagger provider")
     }
@@ -77,13 +64,9 @@ final class QualiaClientConfigTests: XCTestCase {
         XCTAssertNotNil(client, "Client accepts custom configuration")
     }
 
-    // MARK: - API Method Tests
-
     func testAnalyzeMethodExists() throws {
-        // Verify the new analyze() method exists and is callable
         let client = QualiaClient(config: .testing)
 
-        // This test just verifies the method signature exists
         Task {
             _ = await client.analyze("test")
         }
@@ -91,17 +74,13 @@ final class QualiaClientConfigTests: XCTestCase {
     }
 
     func testFeelMethodExists() throws {
-        // Verify the new feel() method exists and is callable
         let client = QualiaClient(config: .testing)
 
-        // This test just verifies the method signature exists
         Task { @MainActor in
             client.feel(.positive)
         }
         XCTAssertTrue(true, "feel() method exists")
     }
-
-    // MARK: - Helper Methods
 
     private func createTestVocabFile() throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory

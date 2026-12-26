@@ -1,9 +1,6 @@
 import Foundation
 import QualiaKit
 
-/// Test-only analyzer whose invocations can be completed in any order. Request
-/// numbers distinguish repeated input IDs, including across shared sessions.
-/// Retains synthetic inputs in memory until `clearHistory()` is called.
 public actor ControlledAnalyzer: QualiaAnalyzing {
     public enum CancellationBehavior: Sendable { case respect, ignore }
 
@@ -43,8 +40,6 @@ public actor ControlledAnalyzer: QualiaAnalyzing {
         return observation
     }
 
-    /// A scheduling barrier, independent of wall time. Numbers are one-based
-    /// and remain monotonic after history is cleared. Cancellation releases it.
     public func waitForRequest(number: UInt64) async throws -> Request {
         guard number > 0 else { throw QualiaTestingError.invalidWaitCount }
         let id = UUID()
@@ -58,8 +53,6 @@ public actor ControlledAnalyzer: QualiaAnalyzing {
         }
     }
 
-    /// Raw completion also permits deliberately invalid observations for
-    /// analyzer-contract tests. Unknown or already completed requests throw.
     public func complete(_ number: UInt64, with result: Result<QualiaObservation, Error>) throws {
         guard let entry = pending.removeValue(forKey: number) else {
             throw QualiaTestingError.unknownRequest(number)
@@ -77,7 +70,6 @@ public actor ControlledAnalyzer: QualiaAnalyzing {
         )))
     }
 
-    /// Explicit teardown releases all continuations, even in `.ignore` mode.
     public func cancelAll() {
         let calls = Array(pending.values)
         let observers = Array(waiters.values)

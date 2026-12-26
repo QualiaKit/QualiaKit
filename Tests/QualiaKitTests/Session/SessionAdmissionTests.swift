@@ -76,13 +76,9 @@ extension SessionOrchestrationTests {
             try await waitForSessionEvent(fixture.invocation("b"))
             try await fixture.complete("b", suspense: 0)
             try await waitForSessionEvent(barrier.arrival(2))
-            // The actor still has A; only the gate's receipt knows B is accepted.
-            // Do not read snapshot here: it would absorb that receipt.
             do { _ = try await session.process(sessionInput("b")); XCTFail("Expected committed duplicate") }
             catch { XCTAssertEqual(error as? QualiaSessionError, .duplicateInput) }
 
-            // A has left the bounded window. Admission must use B's receipt,
-            // not merge in the actor's stale last ID or retained context.
             clock.set(.seconds(10))
             let reused = try await accept("a", session: session, fixture: fixture, invocation: 2)
             XCTAssertEqual(reused.transition.previous.revision, 2)
@@ -121,7 +117,6 @@ extension SessionOrchestrationTests {
             let snapshot = await session.snapshot
             XCTAssertEqual(snapshot.scene, response.transition.current)
             XCTAssertEqual(snapshot.retainedFragments, 1)
-            // A finished cancellation handler cannot poison the next request.
             let next = try await accept("b", session: session, fixture: fixture)
             XCTAssertEqual(next.transition.current.revision, 2)
             try await session.reset()
@@ -149,8 +144,6 @@ private final class CancellingSessionRenderer: HapticRendering {
     private func cancelProcess() {
         guard let task = processTask else { return }
         processTask = nil
-        // Swift may invoke process's onCancel synchronously inside this call.
-        // The callback must return while the gate still owns the command batch.
         task.cancel()
         cancellationReturned = true
     }

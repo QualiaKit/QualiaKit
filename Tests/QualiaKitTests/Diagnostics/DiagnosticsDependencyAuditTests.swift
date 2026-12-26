@@ -3,9 +3,6 @@ import XCTest
 @testable import QualiaKit
 
 extension DiagnosticsAndPrivacyTests {
-    /// Architecture regression check: linking the products introduces neither
-    /// a remote package dependency nor a networking/logging implementation.
-    /// Host-defined adapters and sinks are outside this source-level guarantee.
     func testNoBundledTelemetryOrNetworkImplementation() throws {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<4 { root.deleteLastPathComponent() }
@@ -21,7 +18,6 @@ extension DiagnosticsAndPrivacyTests {
                                                                     includingPropertiesForKeys: nil))
             for case let file as URL in files where file.pathExtension == "swift" {
                 let source = try String(contentsOf: file, encoding: .utf8)
-                // Ignore comments; audit executable source rather than doc examples.
                 let code = source.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
                 for token in prohibited {
                     let pattern = "\\b" + NSRegularExpression.escapedPattern(for: token)

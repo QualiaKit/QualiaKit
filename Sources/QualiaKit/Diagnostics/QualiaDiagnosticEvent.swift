@@ -1,8 +1,6 @@
 import CryptoKit
 import Foundation
 
-/// SHA-256 of installation metadata, never of input text. Hosts can compare
-/// against the same identity/version without exposing arbitrary adapter strings.
 public struct QualiaDiagnosticFingerprint: Hashable, Sendable {
     public let bytes: [UInt8]
     public init(metadata: String) { bytes = Array(SHA256.hash(data: Data(metadata.utf8))) }
@@ -17,8 +15,6 @@ public struct QualiaDiagnosticIdentity: Hashable, Sendable {
     }
 }
 
-/// Schema v1 has no free-form strings, input IDs, tensors, or signal scores.
-/// Runtime-generated UUIDs correlate sessions; generations correlate requests.
 public enum QualiaDiagnosticEvent: Hashable, Sendable {
     public enum Stage: Hashable, Sendable { case preparation, analysis, dispatch }
     public enum LifecycleEvent: Hashable, Sendable { case created, reset, suspended, resumed, cleanupFailed }
@@ -65,13 +61,9 @@ public enum QualiaDiagnosticEvent: Hashable, Sendable {
     }
 }
 
-/// Compatibility spelling for clients of spec 0010.
 public typealias QualiaSessionDiagnostic = QualiaDiagnosticEvent
 
 public protocol QualiaDiagnosticsSink: Sendable {
-    /// Must return promptly, support concurrent calls, and never perform
-    /// synchronous transport. Buffering must be bounded with an explicit drop
-    /// policy. Core cannot enforce a host implementation's I/O behavior.
     var isEnabled: Bool { get }
     func record(_ event: QualiaDiagnosticEvent)
 }
@@ -89,7 +81,6 @@ public extension QualiaDiagnosticsSink {
     }
 }
 
-/// Construction always removes arbitrary language/adapter identity strings.
 public struct QualiaDiagnosticFailure: Hashable, Sendable {
     public let error: QualiaError
     public static func redacted(_ error: any Error, stage: QualiaDiagnosticEvent.Stage) -> Self {

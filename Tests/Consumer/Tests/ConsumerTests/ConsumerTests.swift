@@ -15,7 +15,6 @@ final class LivingStoryIntegrationTests: XCTestCase {
         _ = try await harness.process(LivingStory.input("impact"), advancingBy: .seconds(1))
         try await harness.reset()
 
-        // Independent literal descriptors: no policy or pattern factory is the oracle.
         let id = try HapticEffectID(rawValue: "qualia.horror-narrative.heartbeat", scope: .owned(harness.session.owner))
         let initial = try HapticPattern(duration: .seconds(2.0 / 3), events: [
             .transient(at: .zero, intensity: HapticValue(0.4), sharpness: HapticValue(0.2)),

@@ -1,9 +1,5 @@
 public struct QualiaAnalyzerIdentity: Hashable, Sendable {
-    /// Exact, case-sensitive implementation identifier preserved without
-    /// trimming, case folding, or Unicode normalization.
     public let identifier: String
-    /// Exact, case-sensitive implementation version preserved without
-    /// trimming, case folding, or Unicode normalization.
     public let version: String
 
     public init(identifier: String, version: String) throws {
@@ -51,11 +47,6 @@ public struct QualiaAnalyzerCapabilities: Hashable, Sendable {
     }
 }
 
-/// An asynchronous analyzer that maps one validated input to one observation.
-///
-/// Implementations must keep `capabilities` stable for their lifetime, preserve
-/// cancellation, and return an observation whose input ID and outputs conform
-/// to the request and advertised capabilities.
 public protocol QualiaAnalyzing: Sendable {
     var capabilities: QualiaAnalyzerCapabilities { get }
     var diagnosticIdentity: QualiaDiagnosticIdentity? { get }
@@ -63,7 +54,6 @@ public protocol QualiaAnalyzing: Sendable {
     func analyze(_ input: QualiaInput) async throws -> QualiaObservation
 }
 
-/// A typed condition that may permit an explicitly configured fallback.
 public enum QualiaFallbackCause: Hashable, Sendable {
     case languageUndetermined
     case unsupportedLanguage

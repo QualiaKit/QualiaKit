@@ -2,7 +2,6 @@
 import QualiaKit
 import QualiaTesting
 
-/// Scripted inputs demonstrate orchestration; no text meaning is inferred.
 public enum LivingStory {
     public static func analyzer() throws -> FixtureAnalyzer {
         let english = try QualiaLanguage(rawValue: "en")

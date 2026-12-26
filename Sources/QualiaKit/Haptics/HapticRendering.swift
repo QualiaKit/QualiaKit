@@ -29,27 +29,16 @@ public struct HapticCapabilities: Hashable, Sendable {
 @MainActor
 public protocol HapticRendering: AnyObject {
     var capabilities: HapticCapabilities { get }
-    /// The renderer's post-command long-lived state.
-    ///
-    /// Callers use this snapshot to reconcile policy state when `execute(_:)`
-    /// throws after partially changing physical playback.
     var activeEffects: [HapticEffectID: HapticActiveEffect] { get }
     func prepare() throws
     func execute(_ command: HapticCommand) throws
-    /// Session envelope. One-shots must retain this owner through completion
-    /// and failed rollback so stopEffects(ownedBy:) can clean up every player.
     func execute(_ command: HapticCommand, ownedBy owner: HapticOwnerID) throws
-    /// Stops this owner's active effects and any players retained after failed
-    /// rollback, even if they are absent from activeEffects. Must throw while
-    /// any owned cleanup remains incomplete; must not stop another owner.
     func stopEffects(ownedBy owner: HapticOwnerID) throws
     func suspend() async
     func resume() async throws
 }
 
 public extension HapticRendering {
-    /// Older custom renderers remain usable for owned ambient commands. They
-    /// must implement the envelope before accepting session-owned one-shots.
     func execute(_ command: HapticCommand, ownedBy owner: HapticOwnerID) throws {
         try HapticCommandSemantics.validateOwnership(command, owner: owner)
         if case .play = command { throw HapticError.ownershipConflict }
@@ -57,8 +46,6 @@ public extension HapticRendering {
     }
 }
 
-/// An explicitly selected no-op renderer. It advertises no physical support
-/// and performs no fallback vibration.
 @MainActor
 public final class NoOpHapticRenderer: HapticRendering {
     public let capabilities: HapticCapabilities = .unavailable

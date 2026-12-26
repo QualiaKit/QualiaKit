@@ -1,13 +1,8 @@
-/// An explicit degradation for narrative planning. The degraded mode only
-/// consumes transition-local impact/shock evidence and never invents narrative
-/// state from valence or another unrelated signal.
 public enum HorrorNarrativeCompatibilityMode: String, Hashable, Sendable {
     case strict
     case transientAccentsOnly = "transient-accents-only"
 }
 
-/// Built-in narrative policy for accumulated suspense/threat/urgency and
-/// transition-local impact/shock accents.
 public struct HorrorNarrativePolicy: QualiaReactionPolicy, Sendable {
     public var diagnosticIdentity: QualiaDiagnosticIdentity? {
         .init(identifier: Self.identifier, version: Self.version)
@@ -23,9 +18,6 @@ public struct HorrorNarrativePolicy: QualiaReactionPolicy, Sendable {
 }
 
 public extension HorrorNarrativePolicy {
-    /// Validates capabilities once when a policy is installed in a session.
-    /// Planning repeats compatible runtime checks because capabilities may be
-    /// swapped by a host between otherwise deterministic evaluations.
     func validate(
         analyzerCapabilities: QualiaAnalyzerCapabilities,
         hapticCapabilities: HapticCapabilities
