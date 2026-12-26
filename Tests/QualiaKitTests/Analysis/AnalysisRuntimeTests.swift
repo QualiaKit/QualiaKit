@@ -92,7 +92,6 @@ final class AnalysisRuntimeTests: XCTestCase {
             _ = try await task.value
             XCTFail("Expected cancellation")
         } catch is CancellationError {
-            // Expected.
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
@@ -477,7 +476,6 @@ final class AnalysisRuntimeTests: XCTestCase {
             _ = try await task.value
             XCTFail("Expected cancellation")
         } catch is CancellationError {
-            // Expected.
         } catch {
             XCTFail("Unexpected error: \(error)")
         }

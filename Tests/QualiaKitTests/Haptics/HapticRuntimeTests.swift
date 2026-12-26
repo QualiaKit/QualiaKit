@@ -446,7 +446,6 @@ final class HapticRuntimeTests: XCTestCase {
             try await resumption.value
             XCTFail("A cancelled resume must throw CancellationError")
         } catch is CancellationError {
-            // Expected.
         } catch {
             XCTFail("Unexpected cancellation error: \(error)")
         }

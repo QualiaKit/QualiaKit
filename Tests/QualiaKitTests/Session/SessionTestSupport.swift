@@ -48,8 +48,6 @@ actor SessionFixtureAnalyzer: QualiaAnalyzing {
         }
     }
 
-    // Keep dictionary mutation in a synchronous actor method: Swift 5.9
-    // otherwise diagnoses its inout access inside the continuation closure.
     private func install(_ input: QualiaInput, continuation: CheckedContinuation<QualiaObservation, Error>) {
         let id = input.id.rawValue
         if !ignoresCancellation && (Task.isCancelled || cancellations.contains(id)) {

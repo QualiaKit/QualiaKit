@@ -52,13 +52,10 @@ MODEL_COMPONENTS = {
     "Data/com.apple.CoreML/weights/weight.bin": "26c028484b4df267933afbfa3ef9ca421dc7450d48bd02c720146bd4444da2f2",
 }
 VOCAB_SHA256 = "78106a3d3ae8600d1ba573b967b9bb731d2c2282957cbc6e26ab20935c3da02b"
-# Keep version names in the model metadata. The published snapshot and its
-# index independently constrain both versions during verification.
 _MANIFEST = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 CONTRACT_VERSION = _MANIFEST["contractVersion"]
 FIXTURE_VERSION = _MANIFEST["fixture"]["version"]
 GOLDEN_DIRECTORY = ROOT / "Models/current/Golden"
-# The published model evidence retains its original paths and file identities.
 PUBLISHED_MANIFEST_SHA256 = "43f507fd7a27c177bdd38da736aaa6826b3bcce25f905f8cb55815e87e435656"
 CORPUS_SHA256 = "41f3626cc3b8963712ec2b9a797908974c9bc8eb8f53245a9976cb7effcc840e"
 CORPUS_PATH = GOLDEN_DIRECTORY / "corpus-v1.json"
@@ -914,8 +911,6 @@ def validate_fixture_index() -> None:
     expected = fixture_index()
     if index != expected:
         raise ContractError("checksum", "index.json", "versioned fixture index differs from its files")
-    # The archived report identifies the exact pre-move snapshot. Only its
-    # fixture path changed in the live manifest.
     snapshot = read_json(MANIFEST_SNAPSHOT_PATH)
     if sha256_file(MANIFEST_SNAPSHOT_PATH) == PUBLISHED_MANIFEST_SHA256:
         snapshot["fixture"]["directory"] = str(GOLDEN_DIRECTORY.relative_to(ROOT))

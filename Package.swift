@@ -1,5 +1,4 @@
 // swift-tools-version: 5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
@@ -10,7 +9,6 @@ let package = Package(
         .macOS(.v14),
     ],
     products: [
-        // Text feedback and advanced model-agnostic sessions
         .library(
             name: "QualiaKit",
             targets: ["QualiaKit"]
@@ -23,20 +21,16 @@ let package = Package(
             name: "QualiaCoreML",
             targets: ["QualiaCoreML"]
         ),
-        // Qualia (Core): Lightweight, zero-dependency sentiment analysis with NLTagger
         .library(
             name: "Qualia",
             targets: ["Qualia"]
         ),
-        // QualiaBert (Add-on): High-accuracy Russian sentiment via CoreML
         .library(
             name: "QualiaBert",
             targets: ["QualiaBert"]
         ),
     ],
     targets: [
-        // Domain, analyzer, and injected haptic runtime.
-        // It has no Core ML or external package dependencies.
         .target(
             name: "QualiaKit",
             path: "Sources/QualiaKit"
@@ -51,18 +45,15 @@ let package = Package(
             dependencies: ["QualiaKit"],
             path: "Packages/QualiaCoreML/Sources/QualiaCoreML"
         ),
-        // Core target with haptics, NLTagger, and SwiftUI integration
         .target(
             name: "Qualia",
             path: "Sources/Qualia"
         ),
-        // BERT-based sentiment provider (depends on Qualia)
         .target(
             name: "QualiaBert",
             dependencies: ["Qualia"],
             path: "Sources/QualiaBert"
         ),
-        // Tests
         .testTarget(
             name: "QualiaKitTests",
             dependencies: ["QualiaKit", "QualiaTesting", "Qualia", "QualiaBert"],

@@ -1,16 +1,10 @@
 import Foundation
 
-/// One accepted-fragment sequence. Latest request wins; previous analysis is
-/// cancelled and also guarded against cancellation-ignoring implementations.
-/// Call reset/suspend explicitly when leaving a room; deinit is not lifecycle.
 public actor QualiaSession {
     public nonisolated let diagnosticID = UUID()
     public nonisolated let owner: HapticOwnerID
-    /// Stable analyzer capabilities available to UI before processing starts.
     public nonisolated let analyzerCapabilities: QualiaAnalyzerCapabilities
-    /// Privacy-safe analyzer identity suitable for capability/debug UI.
     public nonisolated let analyzerDiagnosticIdentity: QualiaDiagnosticIdentity?
-    /// Physical arbitration chosen when the session was constructed.
     public nonisolated let rendererArbitration: QualiaRendererArbitration
     private let dependencies: QualiaSessionDependencies
     private let renderer: QualiaSessionRenderer
@@ -48,7 +42,6 @@ public actor QualiaSession {
         } catch {
             dependencies.diagnostics.emit(.correlated(session: diagnosticID, generation: 0,
                 event: .failure(stage: .dispatch, error: .redacted(error, stage: .dispatch))))
-            // Preserve closed configuration categories for existing policy clients.
             if let error = error as? QualiaReactionConfigurationError {
                 if case .missingAnalyzerSignal = error { throw QualiaError.invalidConfiguration(reason: .configuration) }
                 throw error
@@ -117,8 +110,6 @@ public actor QualiaSession {
                     attemptedCommands: response.execution.commands.count, rendererFailure: response.execution.failure),
                     generation: generation)
                 recordResponse(response, generation: generation)
-                // Cancellation after the atomic commit cannot undo accepted
-                // state/playback; return the committed response in that case.
                 return response
             } catch {
                 absorb(gate.takeReceipt())
@@ -145,9 +136,6 @@ public actor QualiaSession {
         }
     }
 
-    /// Clears semantic state/context immediately, before waiting for MainActor.
-    /// Throws until owned cleanup succeeds. A newer lifecycle request supersedes
-    /// this one with CancellationError; caller cancellation cannot skip cleanup.
     public func reset() async throws {
         let generation = beginLifecycle()
         scene = .initial(at: dependencies.clock.now)
@@ -162,8 +150,6 @@ public actor QualiaSession {
         } catch { try failLifecycle(generation, error: error) }
     }
 
-    /// Retains bounded semantic context, stops all owned playback, and rejects
-    /// processing until resume. It never globally suspends a shared renderer.
     public func suspend() async throws {
         let generation = beginLifecycle()
         suspended = true
@@ -175,7 +161,6 @@ public actor QualiaSession {
         } catch { try failLifecycle(generation, error: error) }
     }
 
-    /// Retries owned cleanup/preparation and permits fresh input, without replay.
     public func resume() async throws {
         if !suspended, !cleanupRequired, !transitioning { return }
         let generation = beginLifecycle()
@@ -215,10 +200,6 @@ public actor QualiaSession {
         throw redactedRuntimeError(error, stage: .dispatch)
     }
 
-    /// Applies an immutable snapshot and invalidates pending analysis. Any change
-    /// stops owned playback immediately; fresh input is needed to start again.
-    /// Semantic state/history and suspension are preserved. Failed cleanup blocks
-    /// processing until an explicit lifecycle recovery succeeds.
     public func updateHapticPreferences(_ preferences: QualiaHapticPreferences) async throws {
         let generation = beginLifecycle()
         do {

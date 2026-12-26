@@ -84,9 +84,8 @@ final class HeartbeatEffectTests: XCTestCase {
 
     func testHysteresisAndInsignificantChangesDoNotRecreatePlayer() throws {
         var state = try plan(0.91).nextState
-        // First meaningful drop updates once; threshold chatter then stays stable.
         let update = try plan(0.82, at: .seconds(1), state: state)
-        XCTAssertEqual(update.hapticCommands.count, 0) // smoothstep delta is below 4 BPM
+        XCTAssertEqual(update.hapticCommands.count, 0)
         state = update.nextState
         let applied = try plan(0.79, at: .seconds(2), state: state)
         state = applied.nextState

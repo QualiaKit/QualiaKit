@@ -1,5 +1,3 @@
-/// A deliberately named baseline preview of the standard valence dimension.
-/// It is not a narrative or emotion policy.
 public struct SentimentPulsePolicy: QualiaReactionPolicy, Sendable {
     public var diagnosticIdentity: QualiaDiagnosticIdentity? {
         .init(identifier: Self.identifier, version: Self.version)

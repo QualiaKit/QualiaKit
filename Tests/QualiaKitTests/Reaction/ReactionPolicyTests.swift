@@ -1,4 +1,3 @@
-// The focused spec matrix is intentionally kept together for reviewability.
 // swiftlint:disable file_length
 import XCTest
 import QualiaKit

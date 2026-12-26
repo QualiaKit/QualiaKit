@@ -1,7 +1,6 @@
 import Foundation
 import QualiaKit
 
-/// Execution errors deliberately contain no paths, input text, tokens or framework errors.
 public enum CoreMLRuntimeError: Error, Equatable, Sendable {
     case invalidManifest
     case unsupportedSchemaVersion(Int)
@@ -24,8 +23,6 @@ public enum CoreMLRuntimeError: Error, Equatable, Sendable {
     case invalidNumericOutput
 }
 
-/// Read-only decoding projection of the v1 audit document plus its optional `runtime` extension.
-/// Decoding alone does not establish execution readiness; the analyzer validates it.
 public struct QualiaModelManifest: Decodable, Sendable {
     public let schemaVersion: Int
     public let contractVersion: String
@@ -50,7 +47,6 @@ public struct QualiaModelManifest: Decodable, Sendable {
         }
     }
 
-    /// Evidence payloads outside the execution profile retain their JSON shape.
     public enum JSONValue: Codable, Sendable {
         case string(String), number(Double), bool(Bool), array([JSONValue]), object([String: JSONValue]), null
         public init(from decoder: Decoder) throws {
@@ -112,12 +108,10 @@ public struct QualiaModelManifest: Decodable, Sendable {
     public struct Tensor: Codable, Sendable {
         public let dataType: String
         public let shape: [Int]
-        /// Required by this model, rather than whether the runtime should emit it.
         public let required: Bool
     }
 
     public struct Output: Codable, Sendable {
-        /// Type of the class label, preserving the meaning of this v1 field.
         public let classLabel: String
         public let scores: String
         public let scoresType: String
@@ -144,7 +138,6 @@ public struct QualiaModelManifest: Decodable, Sendable {
         public let version: Int
         public let model: Asset
         public let compiledFrom: CompiledOrigin?
-        /// Feature name -> tokenIDs, attentionMask or tokenTypeIDs.
         public let inputRoles: [String: String]
         public let classLabelFeature: String
         public let classification: String
@@ -191,7 +184,6 @@ public struct QualiaModelManifest: Decodable, Sendable {
         guard let runtime, runtime.version == 1 else {
             throw CoreMLRuntimeError.unsupportedExecutionContract
         }
-        // A self-reported open gate cannot replace evidence in the document.
         let provenanceFields = ["source", "dataset", "domain", "classBalance", "trainingConfiguration"]
         for field in provenanceFields {
             guard let state = provenance[field] else { throw CoreMLRuntimeError.unresolvedEvidence }

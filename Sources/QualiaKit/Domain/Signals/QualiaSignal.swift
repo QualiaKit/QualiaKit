@@ -1,11 +1,4 @@
 public struct QualiaSignal: Hashable, Codable, Sendable, ExpressibleByStringLiteral {
-    /// The exact signal identifier supplied by the caller.
-    ///
-    /// Equality and hashing are case-sensitive. Custom analyzers should use
-    /// reverse-DNS namespacing, but QualiaKit does not enforce a naming scheme.
-    /// Model adapters must map raw model labels to semantic identifiers before
-    /// constructing product-facing observations; this generic type cannot infer
-    /// whether an arbitrary identifier originated as a model label.
     public let rawValue: String
 
     public init(rawValue: String) throws {

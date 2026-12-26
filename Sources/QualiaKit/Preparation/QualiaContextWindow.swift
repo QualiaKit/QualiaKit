@@ -1,10 +1,6 @@
 public struct QualiaContextConfiguration: Hashable, Sendable {
-    /// Maximum historical fragments, excluding current text. Zero disables history.
     public let maximumFragments: Int
-    /// Sum of Swift Character (extended grapheme cluster) counts across current
-    /// text and retained fragments, counted separately without joining them.
     public let maximumCharacters: Int
-    /// Sum of exact UTF-8 byte counts, including current text. Nil disables this bound.
     public let maximumUTF8Bytes: Int?
 
     public init(maximumFragments: Int, maximumCharacters: Int, maximumUTF8Bytes: Int? = nil) throws {
@@ -19,12 +15,9 @@ public struct QualiaContextConfiguration: Hashable, Sendable {
 }
 
 public protocol QualiaContextWindowing: Sendable {
-    /// Context must be supplied oldest to newest. Preserve current text and IDs.
     func window(_ input: QualiaInput) throws -> QualiaInput
 }
 
-/// Stateless, whole-fragment eviction. Retains a contiguous newest suffix of
-/// history, never normalizes/slices text, and never approximates model tokens.
 public struct QualiaContextWindow: QualiaContextWindowing {
     public let configuration: QualiaContextConfiguration
     private let diagnostics: (@Sendable (QualiaPreparationDiagnostic) -> Void)?
@@ -37,7 +30,6 @@ public struct QualiaContextWindow: QualiaContextWindowing {
         self.diagnostics = diagnostics
     }
 
-    /// Session adds its sink without discarding a caller's existing callback.
     func recordingDiagnostics(_ additional: (@Sendable (QualiaPreparationDiagnostic) -> Void)?) -> Self {
         guard let additional else { return self }
         return Self(configuration: configuration, diagnostics: { event in
@@ -61,8 +53,6 @@ public struct QualiaContextWindow: QualiaContextWindowing {
             fragments: input.context.count, characters: characters, utf8Bytes: bytes
         )
         guard fits(characters: currentCharacters, bytes: currentBytes) else {
-            // No prepared input is produced; report unchanged counts, not a
-            // fictitious successful window containing an oversized current text.
             diagnostics?(.context(before: before, after: before, outcome: .currentTextTooLarge))
             throw QualiaError.currentTextExceedsContextBounds
         }

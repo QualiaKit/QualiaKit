@@ -22,8 +22,6 @@ final class CoreMLRuntimeTests: XCTestCase {
     }
 
     func resourceSubdirectory(_ name: String = "exclusive-logits-v2") -> String {
-        // SwiftPM's flat bundle and Xcode's Contents/Resources bundle resolve
-        // the copied Resources directory at different depths.
         let root = Bundle.module.resourceURL ?? Bundle.module.bundleURL
         let direct = "CoreML/" + name
         if FileManager.default.fileExists(atPath: root.appendingPathComponent(direct + "/manifest.json").path) {
@@ -65,7 +63,6 @@ final class CoreMLRuntimeTests: XCTestCase {
         } catch { XCTAssertEqual(error as? CoreMLRuntimeError, expected, file: file, line: line) }
     }
 
-    // AC-0004-003/004: three actual model/manifest replacements, no domain/session/haptic changes.
     func testPublicModelsProduceReferenceObservationsEndToEnd() async throws {
         for name in fixtures {
             let analyzer = try await CoreMLQualiaAnalyzer(source: FileQualiaModelSource(directory: directory(name)))
@@ -114,7 +111,6 @@ final class CoreMLRuntimeTests: XCTestCase {
         }
     }
 
-    // References are stdlib arithmetic, not another invocation of the production transform.
     func testActualCoreMLOutputsMatchIndependentArithmeticReference() throws {
         for name in fixtures {
             let contract = try contract(name)
@@ -134,7 +130,6 @@ final class CoreMLRuntimeTests: XCTestCase {
         }
     }
 
-    // AC-0004-001: no user text is needed to discover a missing output.
     func testIncompatibleFeatureContractsFailAtInitialization() async throws {
         let mutations: [(inout [String: Any]) -> Void] = [
             { document in var outputs = document["outputs"] as! [String: Any]; outputs["scores"] = "missing"; document["outputs"] = outputs },
@@ -244,7 +239,6 @@ final class CoreMLRuntimeTests: XCTestCase {
         await assertSetupError(.invalidVocabulary, at: fixture)
     }
 
-    // AC-0004-002: unchanged probabilities, including endpoints and nonuniform distributions.
     func testTransformsAndInvalidOutputs() throws {
         let probabilities = try contract("exclusive-probabilities-v2")
         for vector: [Double] in [[0, 0.25, 0.75], [1, 0, 0]] {

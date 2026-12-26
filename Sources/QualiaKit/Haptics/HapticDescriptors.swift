@@ -1,4 +1,3 @@
-/// Typed construction and execution failures for the haptic subsystem.
 public enum HapticError: Error, Hashable, Sendable {
     case invalidHapticValue
     case invalidHapticIdentifier
@@ -24,7 +23,6 @@ public enum HapticFeature: Hashable, Sendable {
     case parameterCurves
 }
 
-/// A finite normalized haptic parameter in the closed range `0...1`.
 public struct HapticValue: Hashable, Codable, Sendable {
     public let rawValue: Float
 
@@ -46,7 +44,6 @@ public struct HapticValue: Hashable, Codable, Sendable {
     }
 }
 
-/// An event on a validated haptic timeline.
 public enum HapticEvent: Hashable, Sendable {
     case transient(
         at: Duration,
@@ -84,7 +81,6 @@ public enum HapticEvent: Hashable, Sendable {
     }
 }
 
-/// A dynamic parameter controlled by a curve over the pattern timeline.
 public enum HapticCurveParameter: Hashable, Sendable {
     case intensity
     case sharpness
@@ -125,13 +121,11 @@ public enum HapticLooping: Hashable, Sendable {
     case loop(period: Duration)
 }
 
-/// A complete, bounded and validated haptic timeline.
 public struct HapticPattern: Hashable, Sendable {
     public let duration: Duration
     public let events: [HapticEvent]
     public let curves: [HapticParameterCurve]
     public let looping: HapticLooping
-    /// Upper bound for physical playback, independent of future commands.
     public let playbackDuration: Duration?
 
     public init(

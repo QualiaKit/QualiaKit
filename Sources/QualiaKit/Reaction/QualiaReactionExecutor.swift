@@ -1,9 +1,5 @@
 import Foundation
 
-/// A scoped execution boundary used by QualiaSession and by hosts that provide
-/// their own orchestration. Capture a request token before asynchronous
-/// analysis, then submit its successful transition. Lifecycle invalidation
-/// and command dispatch are serialized on MainActor without suspension points.
 @MainActor
 public final class QualiaReactionExecutor {
     public struct Request: Hashable, Sendable {
@@ -32,15 +28,11 @@ public final class QualiaReactionExecutor {
         self.preferences = preferences
     }
 
-    /// A newer request invalidates older analysis results. An analyzer failure
-    /// does not submit a transition and therefore leaves reaction state intact.
     public func beginRequest() -> Request {
         invalidateRequests()
         return Request(executor: identity, generation: generation)
     }
 
-    /// Returns nil for a stale, consumed, foreign, or suspended request.
-    /// The injected instant must be monotonic and sampled at dispatch time.
     @discardableResult
     public func execute(
         for transition: QualiaSceneTransition,
@@ -55,8 +47,6 @@ public final class QualiaReactionExecutor {
         return result.plan
     }
 
-    /// Session uses the same planning/reconciliation path while retaining a
-    /// semantic response when a renderer command fails.
     package func executeRecording(
         for transition: QualiaSceneTransition,
         policy: any QualiaReactionPolicy,
@@ -71,9 +61,6 @@ public final class QualiaReactionExecutor {
               !isSuspended else { return nil }
         guard !cleanupRequired else { throw HapticError.invalidLifecycleState }
         invalidateRequests()
-        // Detect interruption or natural completion before planning. The
-        // policy deadline handles natural expiry; unexpected loss latches
-        // suppression instead of replaying an effect after renderer recovery.
         for (id, heartbeat) in state.heartbeats {
             if state.activeEffects.contains(id), renderer.activeEffects[id] == nil,
                instant < heartbeat.deadline {
@@ -81,10 +68,6 @@ public final class QualiaReactionExecutor {
                 state.heartbeats[id]?.phase = .failed
             }
         }
-        // A custom policy may only track applied ambient state, with no
-        // heartbeat lifecycle. Remove a physically completed segment before
-        // planning, while its deadline still distinguishes expiry from loss.
-        // Heartbeat expiry/cooldown remains owned by its specialized policy.
         for (id, deadline) in effectDeadlines {
             if renderer.activeEffects[id] == nil, state.heartbeats[id] == nil,
                instant >= deadline {
@@ -102,7 +85,6 @@ public final class QualiaReactionExecutor {
             effectScope: .owned(owner),
             state: state
         ))
-        // This executor is scoped even when given a custom policy.
         guard proposed.hapticCommands.allSatisfy(isOwned),
               proposed.nextState.activeEffects.allSatisfy({ $0.scope == .owned(owner) }) else {
             throw HapticError.ownershipConflict
@@ -145,8 +127,6 @@ public final class QualiaReactionExecutor {
         return (plan, summary(entries), nil)
     }
 
-    /// Invalidates queued work and stops only this owner's effects. Call for
-    /// scene reset and renderer interruption/reset, before accepting new work.
     public func reset() throws {
         invalidateRequests()
         do {
@@ -163,24 +143,19 @@ public final class QualiaReactionExecutor {
         effectDeadlines.removeAll(keepingCapacity: true)
     }
 
-    /// Host background/interruption hook. Other owners may share the renderer.
     public func suspend() throws {
         isSuspended = true
         try reset()
     }
 
-    /// Explicit host recovery; it does not restart any previous effect.
     public func resume() {
         invalidateRequests()
         isSuspended = false
     }
 
-    /// Disabling effects takes effect without requiring another observation.
     public func updatePreferences(_ preferences: QualiaHapticPreferences) throws {
         self.preferences = preferences
         invalidateRequests()
-        // Stop on every update, including intensity/duration reductions. Leaving
-        // an already-playing descriptor unchanged would violate the new snapshot.
         try reset()
     }
 

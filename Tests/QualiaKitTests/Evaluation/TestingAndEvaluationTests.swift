@@ -15,7 +15,6 @@ final class TestingAndEvaluationTests: XCTestCase {
         try JSONDecoder().decode(type, from: Data(contentsOf: root.appendingPathComponent("Tests/Fixtures/testing-v2/" + name)))
     }
 
-    // AC-0013-001: a public oracle runs even when the licensed model is absent.
     func testIndependentTokenizerOracleMatchesEveryTokenIDAndMask() throws {
         struct Corpus: Decodable {
             struct Sample: Decodable { let id: String; let text: String; let tokens: [String]; let ids: [Int]; let mask: [Int] }
@@ -31,8 +30,6 @@ final class TestingAndEvaluationTests: XCTestCase {
             let actual = tokenizer.tokenize(text: sample.text)
             XCTAssertEqual(actual.inputIds, sample.ids, sample.id)
             XCTAssertEqual(actual.attentionMask, sample.mask, sample.id)
-            // Vocabulary entries are unique, so decoding IDs preserves exact
-            // output token identity; BertTokenizer does not expose strings.
             let decoded = try actual.inputIds.map { id -> String in
                 try XCTUnwrap(tokens.indices.contains(id) ? tokens[id] : nil, "Unknown token ID \(id)")
             }
@@ -54,8 +51,6 @@ final class TestingAndEvaluationTests: XCTestCase {
         let expectedCommands: [Command]
     }
 
-    // AC-0013-002: compare complete descriptors, ownership, clocks and state;
-    // expectations are never produced by the policy or pattern factory.
     func testDeterministicEndToEndCommandsMatchVersionedStory() async throws {
         let story = try fixture("session.json", as: Story.self)
         let identity = try QualiaAnalyzerIdentity(identifier: "synthetic-story", version: "testing-v2")

@@ -23,9 +23,6 @@ private struct SentimentFeedbackModifier: ViewModifier {
 }
 
 public extension View {
-    /// Owns screen/app lifecycle for one `SentimentFeedback` instance. Leaving
-    /// cancels analysis and stops playback; returning never replays old text.
-    /// Attach once to the screen, outside conditionally displayed result views.
     func sentimentFeedback(_ feedback: SentimentFeedback) -> some View {
         modifier(SentimentFeedbackModifier(feedback: feedback))
     }

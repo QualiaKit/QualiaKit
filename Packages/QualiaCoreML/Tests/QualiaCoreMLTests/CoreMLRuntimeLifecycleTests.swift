@@ -106,7 +106,6 @@ extension CoreMLRuntimeTests {
         try FileManager.default.removeItem(at: firstURL)
         await assertSetupError(.checksumMismatch, at: fixture)
         try FileManager.default.removeItem(at: fixture)
-        // Core ML retains its private verified snapshot, even after all source files disappear.
         let afterRemoval = try await analyzer.analyze(input())
         XCTAssertEqual(afterRemoval.signals, original.signals)
     }
@@ -126,7 +125,6 @@ private struct CancelledModelSource: QualiaModelSource {
     func resolve() async throws -> QualiaResolvedModel { throw CancellationError() }
 }
 
-/// Lock protects test instrumentation only. The production model still calls the real Core ML API.
 private final class RuntimeProbe: @unchecked Sendable {
     struct Snapshot {
         var active = 0

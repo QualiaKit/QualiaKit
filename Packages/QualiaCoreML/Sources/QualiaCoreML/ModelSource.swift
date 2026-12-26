@@ -5,7 +5,6 @@ public protocol QualiaModelSource: Sendable {
     func resolve() async throws -> QualiaResolvedModel
 }
 
-/// Local source locations. Validation and I/O occur on the runtime worker.
 public struct QualiaResolvedModel: Sendable {
     public let directory: URL
     public let manifestName: String
@@ -20,8 +19,6 @@ public struct QualiaResolvedModel: Sendable {
     }
 }
 
-/// Resolves local assets relative to a manifest. The selected analyzer validates
-/// the supported model formats and execution contract.
 public struct FileQualiaModelSource: QualiaModelSource {
     private let resolved: QualiaResolvedModel
 
@@ -56,7 +53,6 @@ enum LocalAssets {
         try? FileManager.default.removeItem(at: url)
     }
 
-    /// Component checks and symlink rejection also apply to intermediate directories.
     static func child(_ relative: String, of root: URL) throws -> URL {
         guard root.isFileURL, !relative.isEmpty, !relative.contains("\\"), !relative.contains(":"),
               !relative.utf8.contains(0) else { throw CoreMLRuntimeError.invalidAssetPath }
@@ -99,7 +95,6 @@ enum LocalAssets {
         value.utf8.count == 64 && value.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
     }
 
-    /// Snapshot verified bytes before Core ML uses them. No unverified original path is loaded.
     static func snapshotModel(_ contract: ValidatedContract, root: URL, into snapshot: URL) throws -> URL {
         let asset = contract.execution.model
         switch asset.format {
@@ -112,8 +107,6 @@ enum LocalAssets {
                   !origin.compiler.isBlank, !origin.evidence.isBlank else {
                 throw CoreMLRuntimeError.invalidManifest
             }
-            // Verify the source artifact as well. This records a declared compiler relationship;
-            // it does not claim cross-toolchain reproducibility or cryptographic build provenance.
             _ = try snapshotFile(origin.source, root: root, into: snapshot, contract: contract)
             let source = try child(asset.path, of: root)
             guard source.pathExtension == "mlmodelc" else { throw CoreMLRuntimeError.invalidAssetPath }
