@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — breaking changes
+
+- All products now require iOS 17 or macOS 14. Apps targeting iOS 16 or
+  macOS 13 can stay on [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0).
+- `SentimentFeedback` adopts Observation. Use `@State` in SwiftUI and switch on
+  `feedback.state` to handle setup, analysis, and cleanup. A completed analysis
+  includes the score, full response, and playback outcome even if the pulse failed.
+  The previous properties and Combine publishers are removed.
+  See [Migrating SentimentFeedback from 4.x](README.md#migrating-sentimentfeedback-from-4x).
+
 ## [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0) — 2026-12-24
 
 This is the first stable release of the new `QualiaKit` API.

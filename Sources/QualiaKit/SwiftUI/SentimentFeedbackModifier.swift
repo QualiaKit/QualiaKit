@@ -12,7 +12,7 @@ private struct SentimentFeedbackModifier: ViewModifier {
                 isVisible = true
                 feedback.setActive(scenePhase == .active)
             }
-            .onChange(of: scenePhase) { phase in
+            .onChange(of: scenePhase) { _, phase in
                 if isVisible { feedback.setActive(phase == .active) }
             }
             .onDisappear {

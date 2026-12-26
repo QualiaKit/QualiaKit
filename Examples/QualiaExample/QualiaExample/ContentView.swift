@@ -3,7 +3,7 @@ import QualiaKit
 
 @MainActor
 struct ContentView: View {
-    @StateObject private var feedback = SentimentFeedback()
+    @State private var feedback = SentimentFeedback()
     @State private var text = "This is a wonderful, joyful day!"
 
     var body: some View {
@@ -15,16 +15,34 @@ struct ContentView: View {
                     Button("Analyze and feel") {
                         Task { await feedback.analyze(text) }
                     }
-                    .disabled(!feedback.isReady || feedback.isProcessing || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(!feedback.state.canAnalyze || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 Section("Result") {
-                    if let error = feedback.error {
-                        Text("Could not finish: \(String(describing: error)). Tap Reset to retry.")
-                    } else if let score = feedback.score {
-                        Text("Sentiment: \(Int((score * 100).rounded()))/100")
-                        Text(feedback.playedHaptic ? "Pulse played." : "No pulse for this text.")
-                    } else {
-                        Text(feedback.isReady ? "Enter one English paragraph." : "Preparing…")
+                    switch feedback.state {
+                    case .inactive:
+                        Text("Feedback is inactive.")
+                    case .preparing:
+                        ProgressView("Preparing…")
+                    case .ready:
+                        Text("Enter one English paragraph.")
+                    case .analyzing:
+                        ProgressView("Analyzing…")
+                    case .completed(let analysis):
+                        Text("Sentiment: \(Int((analysis.score * 100).rounded()))/100")
+                        switch analysis.playback {
+                        case .played:
+                            Text("Pulse played.")
+                        case .notPlayed:
+                            Text("No pulse for this text.")
+                        case .failed(let error):
+                            Text("Pulse failed: \(String(describing: error)). Tap Reset to retry.")
+                        }
+                    case .analysisFailed(let error):
+                        Text("Analysis failed: \(String(describing: error)). Check the text and try again.")
+                    case .setupFailed(let error):
+                        Text("Setup failed: \(String(describing: error)). Tap Reset to retry.")
+                    case .cleanupFailed(let error):
+                        Text("Could not stop playback: \(String(describing: error)). Tap Reset to retry.")
                     }
                     Button("Reset") { feedback.reset() }
                 }

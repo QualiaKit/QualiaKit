@@ -3,7 +3,7 @@ import QualiaKit
 
 @MainActor
 struct FeedbackView: View {
-    @StateObject private var feedback = SentimentFeedback()
+    @State private var feedback = SentimentFeedback()
     @State private var text = "This is a wonderful, joyful day!"
 
     var body: some View {
@@ -12,14 +12,28 @@ struct FeedbackView: View {
             Button("Analyze and feel") {
                 Task { await feedback.analyze(text) }
             }
-            .disabled(!feedback.isReady || feedback.isProcessing)
+            .disabled(!feedback.state.canAnalyze)
 
-            if let score = feedback.score {
-                Text("Sentiment: \(Int((score * 100).rounded()))/100")
-                Text(feedback.playedHaptic ? "Pulse played." : "No pulse.")
-            }
-            if let error = feedback.error {
-                Text("Could not finish: \(String(describing: error))")
+            switch feedback.state {
+            case .inactive, .ready:
+                EmptyView()
+            case .preparing:
+                ProgressView("Preparing…")
+            case .analyzing:
+                ProgressView("Analyzing…")
+            case .completed(let analysis):
+                Text("Sentiment: \(Int((analysis.score * 100).rounded()))/100")
+                switch analysis.playback {
+                case .played: Text("Pulse played.")
+                case .notPlayed: Text("No pulse.")
+                case .failed(let error):
+                    Text("Pulse failed: \(String(describing: error))")
+                    Button("Retry setup") { feedback.reset() }
+                }
+            case .analysisFailed(let error):
+                Text("Analysis failed: \(String(describing: error))")
+            case .setupFailed(let error), .cleanupFailed(let error):
+                Text("Feedback unavailable: \(String(describing: error))")
                 Button("Retry setup") { feedback.reset() }
             }
             if !feedback.supportsHaptics {

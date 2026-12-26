@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "QualiaConsumerTests",
-    platforms: [.iOS(.v16), .macOS(.v13)],
+    platforms: [.iOS(.v17), .macOS(.v14)],
     dependencies: [.package(name: "QualiaKit", path: "../..")],
     targets: [
         .testTarget(name: "ConsumerTests", dependencies: [
