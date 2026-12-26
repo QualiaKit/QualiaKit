@@ -13,7 +13,7 @@ The manifest's single calibration/holdout process counts refer to the fixture ve
 Normal CI needs only Swift/Core ML and Python stdlib:
 
 ```sh
-python3 Tests/CoreMLFixtures/verify.py
+python3 Tools/CoreMLFixtures/verify.py
 swift test --package-path Packages/QualiaCoreML --filter CoreMLRuntimeTests
 ```
 

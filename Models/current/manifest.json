@@ -9,7 +9,7 @@
     "calibrationSha256": "4fad118b02b00da41536fe9ff832e8032051512dfc8712d4cdfab64b204a01ea",
     "caseCount": 109,
     "corpusSha256": "41f3626cc3b8963712ec2b9a797908974c9bc8eb8f53245a9976cb7effcc840e",
-    "directory": "Tests/Golden/current/current-russian-fixture-v1",
+    "directory": "Models/current/Golden",
     "goldenSha256": "4a62cf8f46dba89e3e3217cfdaf625213280c222b667a4afca39fbd107af88da",
     "immutable": true,
     "version": "current-russian-fixture-v1"

@@ -32,7 +32,7 @@ jobs:
             echo "::error::Protected parity unavailable: model/vocabulary assets are missing."
             exit 2
           fi
-      - name: Verify pinned toolchain, checksums, raw and transformed parity
-        run: python3.14 Tests/ModelContract/reference_inference.py --verify
-      - name: Run protected Swift tokenizer and production adapter parity
-        run: swift test --filter CurrentModelContractTests
+      - name: Verify toolchain, checksums, tokenizer and prediction parity
+        run: python3.14 Tools/ModelContract/reference_inference.py --verify
+      - name: Check model metadata and the production score transform
+        run: swift test --package-path Tools/ModelContract

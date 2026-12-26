@@ -81,5 +81,5 @@
     "sanitization": "synthetic-no-personal-data",
     "source": "repository-authored synthetic scenario"
   },
-  "version": "testing-v1"
+  "version": "testing-v2"
 }

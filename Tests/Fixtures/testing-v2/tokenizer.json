@@ -171,7 +171,7 @@
       ]
     },
     {
-      "id": "cyrillic",
+      "id": "accented-uppercase",
       "ids": [
         2,
         8,
@@ -192,12 +192,12 @@
         0,
         0
       ],
-      "text": "ЁЖ не тень",
+      "text": "CAFÉ by sea",
       "tokens": [
         "[CLS]",
-        "ёж",
-        "не",
-        "тень",
+        "café",
+        "by",
+        "sea",
         "[SEP]",
         "[PAD]",
         "[PAD]",
@@ -205,7 +205,7 @@
       ]
     },
     {
-      "id": "yo-is-not-e",
+      "id": "missing-accent",
       "ids": [
         2,
         1,
@@ -226,7 +226,7 @@
         0,
         0
       ],
-      "text": "еж",
+      "text": "cafe",
       "tokens": [
         "[CLS]",
         "[UNK]",
@@ -344,5 +344,5 @@
   "oracle": "reviewed literal token vectors, independent of Swift and protected assets",
   "profile": "legacy-bert-public-vocabulary",
   "sequenceLength": 8,
-  "version": "testing-v1"
+  "version": "testing-v2"
 }

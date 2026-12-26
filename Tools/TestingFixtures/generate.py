@@ -9,8 +9,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DIRECTORY = ROOT / "Tests/Fixtures/testing-v1"
-VOCAB = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "quiet", "storm", "rise", "##s", "ёж", "не", "тень", "🙂"]
+DIRECTORY = ROOT / "Tests/Fixtures/testing-v2"
+VOCAB = ["[PAD]", "[UNK]", "[CLS]", "[SEP]", "quiet", "storm", "rise", "##s", "café", "by", "sea", "🙂"]
 # Independently specified whole vectors, including padding and special tokens.
 TOKEN_CASES = [
     ("empty", "", [2, 3, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0, 0, 0]),
@@ -18,8 +18,8 @@ TOKEN_CASES = [
     ("wordpiece", "rises", [2, 6, 7, 3, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]),
     ("punctuation", "quiet—storm…", [2, 4, 5, 3, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]),
     ("unknown-whole-word", "rising", [2, 1, 3, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]),
-    ("cyrillic", "ЁЖ не тень", [2, 8, 9, 10, 3, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0]),
-    ("yo-is-not-e", "еж", [2, 1, 3, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]),
+    ("accented-uppercase", "CAFÉ by sea", [2, 8, 9, 10, 3, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0]),
+    ("missing-accent", "cafe", [2, 1, 3, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]),
     ("emoji-whitespace", "\t🙂\nquiet", [2, 11, 4, 3, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]),
     ("boundary", "quiet storm quiet storm quiet storm", [2, 4, 5, 4, 5, 4, 5, 3], [1] * 8),
     ("truncation", "quiet storm quiet storm quiet storm rises", [2, 4, 5, 4, 5, 4, 5, 3], [1] * 8),
@@ -32,13 +32,13 @@ def json_bytes(value):
 
 def artifacts():
     tokenizer = {
-        "version": "testing-v1", "profile": "legacy-bert-public-vocabulary", "sequenceLength": 8,
+        "version": "testing-v2", "profile": "legacy-bert-public-vocabulary", "sequenceLength": 8,
         "oracle": "reviewed literal token vectors, independent of Swift and protected assets",
         "cases": [dict(id=name, text=text, tokens=[VOCAB[i] for i in ids], ids=ids, mask=mask)
                   for name, text, ids, mask in TOKEN_CASES],
     }
     session = {
-        "version": "testing-v1", "oracle": "hand-calculated binary-exact scene values 0.5 then 0.75",
+        "version": "testing-v2", "oracle": "hand-calculated binary-exact scene values 0.5 then 0.75",
         "provenance": {"source": "repository-authored synthetic scenario", "rights": "MIT",
                        "sanitization": "synthetic-no-personal-data", "removalPolicy": "remove in a new corpus version; retain Git audit"},
         "inputs": [
@@ -59,7 +59,7 @@ def artifacts():
     files = {"vocab.txt": ("\n".join(VOCAB) + "\n").encode(),
              "tokenizer.json": json_bytes(tokenizer), "session.json": json_bytes(session)}
     files["manifest.json"] = json_bytes({
-        "schemaVersion": 1, "version": "testing-v1", "license": "MIT", "seed": None,
+        "schemaVersion": 1, "version": "testing-v2", "license": "MIT", "seed": None,
         "regenerationCommand": "python3 Tools/TestingFixtures/generate.py --write",
         "verificationCommand": "python3 Tools/TestingFixtures/generate.py",
         "generatorSHA256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -81,7 +81,7 @@ def main():
             path.write_bytes(data)
         elif not path.is_file() or path.read_bytes() != data:
             raise SystemExit(f"Fixture drift: {name}. Create a new version and obtain explicit review.")
-    print("testing-v1: exact regeneration and SHA-256 passed")
+    print("testing-v2: exact regeneration and SHA-256 passed")
 
 
 if __name__ == "__main__":

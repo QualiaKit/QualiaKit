@@ -30,7 +30,7 @@ actor SessionFixtureAnalyzer: QualiaAnalyzing {
     private var cancelExpectations: [String: XCTestExpectation] = [:]
 
     init(ignoresCancellation: Bool = true, acceptsContext: Bool = true,
-         languages: Set<QualiaLanguage> = [try! .init(rawValue: "en"), try! .init(rawValue: "ru")],
+         languages: Set<QualiaLanguage> = [try! .init(rawValue: "en"), try! .init(rawValue: "es")],
          signals: Set<QualiaSignal> = [.suspense, .threat, .impact]) {
         self.ignoresCancellation = ignoresCancellation
         capabilities = .init(languages: languages, dimensions: [], signals: signals,

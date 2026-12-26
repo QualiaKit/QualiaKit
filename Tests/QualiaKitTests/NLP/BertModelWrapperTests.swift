@@ -8,7 +8,5 @@ final class BertModelWrapperTests: XCTestCase {
     }
 }
 
-// Output correctness is covered by independent raw/transformed public-model
-// fixtures in CoreMLRuntimeTests and protected committed-golden parity in
-// CurrentModelContractTests. A local reimplementation of softmax and a
-// range-only model smoke test cannot establish production correctness.
+// CoreMLRuntimeTests covers the public fixtures. The protected production
+// comparison runs separately through Tools/ModelContract.

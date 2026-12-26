@@ -13,12 +13,10 @@ final class KeywordConfigurationTests: XCTestCase {
         // Verify fallback keywords are loaded
         XCTAssertFalse(keywords.intense.isEmpty, "Fallback intense keywords should not be empty")
         XCTAssertTrue(keywords.intense.contains("blood"), "Should contain English intense keyword")
-        XCTAssertTrue(keywords.intense.contains("кровь"), "Should contain Russian intense keyword")
         
         // Verify mysterious keywords are loaded
         XCTAssertFalse(keywords.mysterious.isEmpty, "Fallback mysterious keywords should not be empty")
         XCTAssertTrue(keywords.mysterious.contains("mystery"), "Should contain English mysterious keyword")
-        XCTAssertTrue(keywords.mysterious.contains("тайна"), "Should contain Russian mysterious keyword")
     }
     
     func testStandardConfigurationLoadsKeywords() {
@@ -157,20 +155,6 @@ final class KeywordConfigurationTests: XCTestCase {
         // "attack" should match "attacked", "attacking", etc.
         let (emotion, _) = await client.analyze("They attacked us")
         XCTAssertEqual(emotion, .intense, "Should match keyword as substring")
-    }
-    
-    func testMultilingualKeywords() async {
-        // Test that both Russian and English keywords work
-        let config = QualiaConfiguration.standard
-        let client = QualiaClient(config: config)
-        
-        // Russian intense keyword
-        let (emotion1, _) = await client.analyze("кровь")
-        XCTAssertEqual(emotion1, .intense, "Should detect Russian intense keyword")
-        
-        // Russian mysterious keyword
-        let (emotion2, _) = await client.analyze("тайна")
-        XCTAssertEqual(emotion2, .mysterious, "Should detect Russian mysterious keyword")
     }
     
     // MARK: - Fallback Behavior Tests

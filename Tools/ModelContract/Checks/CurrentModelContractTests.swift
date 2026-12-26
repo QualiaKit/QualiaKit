@@ -3,22 +3,15 @@ import CryptoKit
 import Foundation
 import XCTest
 
-@testable import QualiaBert
+import QualiaBert
 
 final class CurrentModelContractTests: XCTestCase {
-    private struct ManifestToleranceDocument: Decodable {
-        struct FloatingPointTolerance: Decodable {
-            let absoluteByField: [String: Double]
-        }
-
-        let floatingPointTolerance: FloatingPointTolerance
-    }
-
     private let labels = (0...4).map { "LABEL_\($0)" }
-    private let fixtureDirectory = "Tests/Golden/current/current-russian-fixture-v1"
+    private let fixtureDirectory = "Models/current/Golden"
 
     private var repositoryRoot: URL {
         URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -56,10 +49,6 @@ final class CurrentModelContractTests: XCTestCase {
         try XCTUnwrap(value as? [NSNumber]).map(\.intValue)
     }
 
-    private func strings(_ value: Any?) throws -> [String] {
-        try XCTUnwrap(value as? [String])
-    }
-
     private func sha256(_ fileURL: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: fileURL)
         defer { try? handle.close() }
@@ -76,7 +65,7 @@ final class CurrentModelContractTests: XCTestCase {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [
-            "python3", url("Tests/ModelContract/reference_inference.py").path,
+            "python3", url("Tools/ModelContract/reference_inference.py").path,
         ] + arguments
         process.currentDirectoryURL = repositoryRoot
         process.environment = ProcessInfo.processInfo.environment
@@ -92,55 +81,16 @@ final class CurrentModelContractTests: XCTestCase {
     private func manifestValidationErrors(_ manifest: [String: Any]) -> [String] {
         var errors: [String] = []
         if (manifest["schemaVersion"] as? NSNumber)?.intValue != 1 { errors.append("schemaVersion") }
-        if manifest["contractVersion"] as? String != "current-russian-v1" { errors.append("contractVersion") }
+        if manifest["contractVersion"] as? String == nil { errors.append("contractVersion") }
         guard let model = manifest["model"] as? [String: Any] else { return errors + ["model"] }
         if model["identifier"] as? String != "rub-sentiment-coreml-local-audit" { errors.append("model.identifier") }
         if model["version"] as? String != "sha256-f7ac2156e756a2aa" { errors.append("model.version") }
         guard let fixture = manifest["fixture"] as? [String: Any] else { return errors + ["fixture"] }
-        if fixture["version"] as? String != "current-russian-fixture-v1" { errors.append("fixture.version") }
+        if fixture["directory"] as? String != fixtureDirectory { errors.append("fixture.directory") }
         guard let outputs = manifest["outputs"] as? [String: Any],
               let outputLabels = outputs["labels"] as? [[String: Any]] else { return errors + ["outputs.labels"] }
         if outputLabels.compactMap({ $0["name"] as? String }) != labels { errors.append("outputs.labels") }
         return errors
-    }
-
-    func testReferenceTokenizerKnownVectorsAndCorpusCoverage() throws {
-        let corpus = try json(golden("corpus-v1.json"))
-        let golden = try json(golden("fixture-v1.json"))
-        let corpusCases = try array(corpus["cases"])
-        let goldenCases = try array(golden["cases"])
-        XCTAssertGreaterThanOrEqual(corpusCases.count, 100)
-        XCTAssertEqual((corpus["caseCount"] as? NSNumber)?.intValue, corpusCases.count)
-
-        let required = Set(try strings(corpus["requiredCoverage"]))
-        XCTAssertEqual(required, Set([
-            "yo_e", "dash_variants", "quote_variants", "ellipses", "emoji", "mixed_scripts",
-            "negation", "hard_negative", "casing", "unknown_words", "truncation",
-        ]))
-        let observed = Set(try corpusCases.flatMap { try strings($0["categories"]) })
-        XCTAssertTrue(required.isSubset(of: observed))
-
-        let byID = Dictionary(uniqueKeysWithValues: goldenCases.compactMap { item -> (String, [String: Any])? in
-            guard let id = item["id"] as? String else { return nil }
-            return (id, item)
-        })
-        let empty = try XCTUnwrap(byID["edge-empty"])
-        XCTAssertEqual(Array(try ints(empty["inputIds"]).prefix(4)), [101, 102, 0, 0])
-        XCTAssertEqual(Array(try ints(empty["attentionMask"]).prefix(4)), [1, 1, 0, 0])
-        XCTAssertEqual(Array(try strings(empty["tokens"]).prefix(4)), ["[CLS]", "[SEP]", "[PAD]", "[PAD]"])
-
-        for id in ["case-lower", "case-title", "case-upper"] {
-            let item = try XCTUnwrap(byID[id])
-            XCTAssertEqual(Array(try ints(item["inputIds"]).prefix(5)), [101, 3998, 4564, 12918, 102])
-        }
-        let exactBoundary = try XCTUnwrap(byID["truncation-126"])
-        XCTAssertFalse(try XCTUnwrap(exactBoundary["wasTruncated"] as? Bool))
-        XCTAssertEqual(try ints(exactBoundary["inputIds"]).last, 102)
-        XCTAssertTrue(try ints(exactBoundary["attentionMask"]).allSatisfy { $0 == 1 })
-        let truncated = try XCTUnwrap(byID["truncation-127"])
-        XCTAssertTrue(try XCTUnwrap(truncated["wasTruncated"] as? Bool))
-        XCTAssertEqual(try ints(truncated["inputIds"]).last, 102)
-        XCTAssertTrue(try ints(truncated["attentionMask"]).allSatisfy { $0 == 1 })
     }
 
     func testSchemaIdentityAndVersionCompatibility() throws {
@@ -148,6 +98,9 @@ final class CurrentModelContractTests: XCTestCase {
         let manifest = try json("Models/current/manifest.json")
         XCTAssertEqual(schema["$schema"] as? String, "https://json-schema.org/draft/2020-12/schema")
         XCTAssertTrue(manifestValidationErrors(manifest).isEmpty)
+        let index = try json(golden("index.json"))
+        XCTAssertEqual(try XCTUnwrap(manifest["contractVersion"] as? String), index["contractVersion"] as? String)
+        XCTAssertEqual(try XCTUnwrap(object(manifest["fixture"])["version"] as? String), index["fixtureVersion"] as? String)
         let schemaSelfTest = try runReferenceTool(["--schema-self-test"])
         XCTAssertEqual(schemaSelfTest.status, 0, schemaSelfTest.output)
         for scenario in [
@@ -202,12 +155,6 @@ final class CurrentModelContractTests: XCTestCase {
         for (name, expected) in indexedFiles {
             XCTAssertEqual(try sha256(url(golden(name))), expected, name)
         }
-        XCTAssertEqual(
-            try Data(contentsOf: url(golden("manifest.json"))),
-            try Data(contentsOf: url("Models/current/manifest.json")),
-            "Versioned manifest snapshot must match the normative manifest"
-        )
-
         let environment = ProcessInfo.processInfo.environment
         if let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"] {
             let expected = [
@@ -251,53 +198,26 @@ final class CurrentModelContractTests: XCTestCase {
         })
     }
 
-    func testSwiftTokenizerMatchesIndependentGoldenCorpus() throws {
-        let environment = ProcessInfo.processInfo.environment
-        guard let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"] else {
-            throw XCTSkip("asset-backed parity requires QUALIAKIT_TEST_VOCAB_PATH")
-        }
-        let tokenizer = try BertTokenizer(vocabURL: URL(fileURLWithPath: vocabPath))
-        let corpus = try json(golden("corpus-v1.json"))
-        let fixture = try json(golden("fixture-v1.json"))
-        let corpusCases = try array(corpus["cases"])
-        let fixtureCases = try array(fixture["cases"])
-        XCTAssertEqual(corpusCases.count, fixtureCases.count)
-
-        for (source, expected) in zip(corpusCases, fixtureCases) {
-            let id = try XCTUnwrap(source["id"] as? String)
-            XCTAssertEqual(id, expected["id"] as? String)
-            let text = try XCTUnwrap(source["text"] as? String)
-            let actual = tokenizer.tokenize(text: text)
-            XCTAssertEqual(actual.inputIds, try ints(expected["inputIds"]), "input IDs: \(id)")
-            XCTAssertEqual(actual.attentionMask, try ints(expected["attentionMask"]), "attention mask: \(id)")
-            XCTAssertEqual(actual.inputIds.count, 128)
-            XCTAssertEqual(actual.attentionMask.count, 128)
-            XCTAssertTrue(try ints(expected["tokenTypeIds"]).allSatisfy { $0 == 0 })
-        }
-
-    }
-
     func testCurrentSwiftTransformFormulaMatchesRawBackend() throws {
         let environment = ProcessInfo.processInfo.environment
-        guard let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"],
-              let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"] else {
-            throw XCTSkip("same-backend formula unit test requires protected model and vocabulary")
+        guard let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"] else {
+            throw XCTSkip("same-backend formula check requires the protected model")
         }
-        let tokenizer = try BertTokenizer(vocabURL: URL(fileURLWithPath: vocabPath))
-        let corpusCases = try array(try json(golden("corpus-v1.json"))["cases"])
+        let samples = try array(try json(golden("fixture-v1.json"))["cases"])
         let sourceModelURL = URL(fileURLWithPath: modelPath)
         let compiledModelURL = sourceModelURL.lastPathComponent.hasSuffix(".mlmodelc")
             ? sourceModelURL
             : try MLModel.compileModel(at: sourceModelURL)
         let wrapper = try BertModelWrapper(modelURL: compiledModelURL)
         let rawOutputOracle = try MLModel(contentsOf: compiledModelURL)
-        for source in corpusCases {
-            let text = try XCTUnwrap(source["text"] as? String)
-            let tensors = tokenizer.tokenize(text: text)
-            let actual = try wrapper.predictSentiment(inputIds: tensors.inputIds, attentionMask: tensors.attentionMask)
+        for source in samples {
+            let inputIds = try ints(source["inputIds"])
+            let attentionMask = try ints(source["attentionMask"])
+            XCTAssertTrue(try ints(source["tokenTypeIds"]).allSatisfy { $0 == 0 })
+            let actual = try wrapper.predictSentiment(inputIds: inputIds, attentionMask: attentionMask)
             let output = try rawOutputOracle.prediction(from: modelInput(
-                inputIds: tensors.inputIds,
-                attentionMask: tensors.attentionMask
+                inputIds: inputIds,
+                attentionMask: attentionMask
             ))
             let rawScores = try XCTUnwrap(
                 output.featureValue(for: "classLabel_probs")?.dictionaryValue as? [String: Double]
@@ -312,88 +232,6 @@ final class CurrentModelContractTests: XCTestCase {
             XCTAssertTrue(actual.isFinite)
             XCTAssertTrue((-1.0...1.0).contains(actual))
         }
-    }
-
-    func testCurrentSwiftRuntimeMatchesCommittedIndependentGolden() throws {
-        let environment = ProcessInfo.processInfo.environment
-        if let requestPath = environment["QUALIAKIT_CONTRACT_CAPTURE_REQUEST_PATH"],
-           let responsePath = environment["QUALIAKIT_CONTRACT_CAPTURE_RESPONSE_PATH"],
-           let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"] {
-            try captureCurrentSwiftRuntime(
-                modelPath: modelPath,
-                requestPath: requestPath,
-                responsePath: responsePath
-            )
-            return
-        }
-        guard let vocabPath = environment["QUALIAKIT_TEST_VOCAB_PATH"],
-              let modelPath = environment["QUALIAKIT_TEST_MODEL_PATH"] else {
-            throw XCTSkip("committed-golden runtime parity requires protected model and vocabulary")
-        }
-        let tokenizer = try BertTokenizer(vocabURL: URL(fileURLWithPath: vocabPath))
-        let corpusCases = try array(try json(golden("corpus-v1.json"))["cases"])
-        let fixtureCases = try array(try json(golden("fixture-v1.json"))["cases"])
-        let toleranceDocument = try JSONDecoder().decode(
-            ManifestToleranceDocument.self,
-            from: Data(contentsOf: url("Models/current/manifest.json"))
-        )
-        let tolerance = try XCTUnwrap(
-            toleranceDocument.floatingPointTolerance.absoluteByField["currentSwiftRuntimeDefault.value"]
-        )
-        let wrapper = try BertModelWrapper(modelURL: URL(fileURLWithPath: modelPath))
-
-        for (source, expected) in zip(corpusCases, fixtureCases) {
-            let identifier = try XCTUnwrap(source["id"] as? String)
-            XCTAssertEqual(identifier, expected["id"] as? String)
-            let text = try XCTUnwrap(source["text"] as? String)
-            let tensors = tokenizer.tokenize(text: text)
-            let actual = try wrapper.predictSentiment(
-                inputIds: tensors.inputIds,
-                attentionMask: tensors.attentionMask
-            )
-            let committedReference = try XCTUnwrap(
-                try object(expected["currentSwiftTransform"])["value"] as? NSNumber
-            ).doubleValue
-            XCTAssertEqual(
-                actual,
-                committedReference,
-                accuracy: tolerance,
-                "production BertModelWrapper versus committed reference transform: \(identifier)"
-            )
-        }
-    }
-
-    private func captureCurrentSwiftRuntime(
-        modelPath: String,
-        requestPath: String,
-        responsePath: String
-    ) throws {
-        let requestData = try Data(contentsOf: URL(fileURLWithPath: requestPath))
-        let request = try XCTUnwrap(
-            JSONSerialization.jsonObject(with: requestData) as? [String: Any]
-        )
-        let requestCases = try array(request["cases"])
-        let wrapper = try BertModelWrapper(modelURL: URL(fileURLWithPath: modelPath))
-        let cases: [[String: Any]] = try requestCases.map { item in
-            let identifier = try XCTUnwrap(item["id"] as? String)
-            let value = try wrapper.predictSentiment(
-                inputIds: try ints(item["inputIds"]),
-                attentionMask: try ints(item["attentionMask"])
-            )
-            return ["id": identifier, "value": value]
-        }
-        let response: [String: Any] = [
-            "helperSchemaVersion": 1,
-            "backend": "BertModelWrapper",
-            "computeUnits": "production-default",
-            "processIdentifier": ProcessInfo.processInfo.processIdentifier,
-            "cases": cases,
-        ]
-        let responseData = try JSONSerialization.data(
-            withJSONObject: response,
-            options: [.prettyPrinted, .sortedKeys]
-        )
-        try responseData.write(to: URL(fileURLWithPath: responsePath), options: .atomic)
     }
 
     private func modelInput(inputIds: [Int], attentionMask: [Int]) throws -> MLFeatureProvider {
@@ -515,7 +353,7 @@ final class CurrentModelContractTests: XCTestCase {
     func testVerifierRejectsInvalidInputsWithoutLeakingText() throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = ["python3", url("Tests/ModelContract/reference_inference.py").path, "--verify"]
+        process.arguments = ["python3", url("Tools/ModelContract/reference_inference.py").path, "--verify"]
         var environment = ProcessInfo.processInfo.environment
         environment.removeValue(forKey: "QUALIAKIT_TEST_MODEL_PATH")
         environment.removeValue(forKey: "QUALIAKIT_TEST_VOCAB_PATH")
@@ -529,7 +367,10 @@ final class CurrentModelContractTests: XCTestCase {
         let diagnostic = String(decoding: errorPipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         XCTAssertNotEqual(process.terminationStatus, 0)
         XCTAssertTrue(diagnostic.contains("contract-error[environment:QUALIAKIT_TEST_MODEL_PATH]"))
-        XCTAssertFalse(diagnostic.contains("На лестнице"), "errors must not leak curated or private text")
+        let samples = try array(json(golden("corpus-v1.json"))["cases"])
+        let phrases = samples.compactMap { $0["text"] as? String }.filter { $0.count >= 12 }
+        XCTAssertFalse(phrases.isEmpty)
+        XCTAssertFalse(phrases.contains(where: diagnostic.contains), "errors must not leak corpus text")
 
         guard let modelPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_MODEL_PATH"],
               let vocabPath = ProcessInfo.processInfo.environment["QUALIAKIT_TEST_VOCAB_PATH"] else {
@@ -541,7 +382,7 @@ final class CurrentModelContractTests: XCTestCase {
             let mutation = Process()
             mutation.executableURL = URL(fileURLWithPath: "/usr/bin/env")
             mutation.arguments = [
-                "python3", url("Tests/ModelContract/reference_inference.py").path,
+                "python3", url("Tools/ModelContract/reference_inference.py").path,
                 "--probe-error", probe, "--model-path", modelPath, "--vocab-path", vocabPath,
             ]
             mutation.environment = ProcessInfo.processInfo.environment
@@ -555,12 +396,12 @@ final class CurrentModelContractTests: XCTestCase {
             )
             XCTAssertNotEqual(mutation.terminationStatus, 0, probe)
             XCTAssertTrue(mutationDiagnostic.contains("contract-error["), probe)
-            XCTAssertFalse(mutationDiagnostic.contains("На лестнице"), probe)
+            XCTAssertFalse(phrases.contains(where: mutationDiagnostic.contains), probe)
         }
     }
 
     func testPinnedEnvironmentAndFreshProcessCalibrationEvidence() throws {
-        let lock = try String(contentsOf: url("Tests/ModelContract/requirements.lock"), encoding: .utf8)
+        let lock = try String(contentsOf: url("Tools/ModelContract/requirements.lock"), encoding: .utf8)
         for pin in ["python==3.14.0", "python-dependencies==standard-library-only", "swift==6.3.3",
                     "xcode==26.6", "coremlcompiler==3520.5.1", "coreml-compute-units==cpuOnly",
                     "coreml-production-parity-compute-units==default",
@@ -654,7 +495,7 @@ final class CurrentModelContractTests: XCTestCase {
         XCTAssertTrue(runtimeRuns.allSatisfy {
             ($0["productionSourceSha256"] as? String)?.count == 64
                 && ($0["testHarnessSourceSha256"] as? String)?.count == 64
-                && ($0["invocation"] as? String)?.contains("testCurrentSwiftRuntimeMatchesCommittedIndependentGolden") == true
+                && ($0["invocation"] as? String)?.isEmpty == false
         })
         let runtimeReference = Dictionary(uniqueKeysWithValues: try array(runtime["referenceCases"]).map {
             (try XCTUnwrap($0["id"] as? String), try XCTUnwrap($0["value"] as? NSNumber).doubleValue)

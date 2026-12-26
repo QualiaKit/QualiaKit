@@ -11,9 +11,10 @@ swift build
 swift test
 swift test --package-path Tests/Consumer
 swift test --package-path Packages/QualiaCoreML
-python3 Tests/CoreMLFixtures/verify.py
-python3 Tests/TestingFixtures/generate.py
-python3 -m unittest discover -s Tests/ModelContract -p 'test_*.py'
+swift test --package-path Tools/ModelContract
+python3 Tools/CoreMLFixtures/verify.py
+python3 Tools/TestingFixtures/generate.py
+python3 -m unittest discover -s Tools/ModelContract -p 'test_*.py'
 xcodebuild build -project Examples/QualiaExample/QualiaExample.xcodeproj \
   -scheme QualiaExample -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO
@@ -22,7 +23,7 @@ xcodebuild build -project Examples/QualiaExample/QualiaExample.xcodeproj \
 CI runs on Xcode 16.4 and 26.6. Keep strict concurrency checks passing. Tests for
 the ready-made feedback component run with a recording renderer, without a device.
 The `Tests/Consumer` package checks public imports without `@testable` access.
-See [test fixtures](Tests/README.md) for generators and protected model checks.
+See [Tools](Tools/README.md) for fixture generators and protected model checks.
 
 Add regression tests for behavior changes and update README or source comments
 when the API changes. Preserve meaningful error handling, cancellation, owned

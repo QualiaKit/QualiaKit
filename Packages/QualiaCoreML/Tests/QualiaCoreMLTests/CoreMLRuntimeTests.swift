@@ -284,10 +284,10 @@ final class CoreMLRuntimeTests: XCTestCase {
         let analyzer = try await CoreMLQualiaAnalyzer(source: source)
         let requests = [
             try QualiaInput(id: .init(rawValue: "undetermined"), text: "quiet"),
-            try QualiaInput(id: .init(rawValue: "language"), text: "quiet", language: .init(rawValue: "ru")),
+            try QualiaInput(id: .init(rawValue: "language"), text: "quiet", language: .init(rawValue: "es")),
             try QualiaInput(id: .init(rawValue: "context"), text: "quiet", context: [.init(id: .init(rawValue: "before"), text: "storm")], language: .init(rawValue: "en")),
         ]
-        let errors: [QualiaError] = [.languageUndetermined, .unsupportedLanguage(try .init(rawValue: "ru")), .unsupportedContext]
+        let errors: [QualiaError] = [.languageUndetermined, .unsupportedLanguage(try .init(rawValue: "es")), .unsupportedContext]
         for (request, expected) in zip(requests, errors) {
             do { _ = try await analyzer.analyze(request); XCTFail("Expected unsupported input") }
             catch { XCTAssertEqual(error as? QualiaError, expected) }
