@@ -15,9 +15,11 @@ swift test --package-path Tools/ModelContract
 python3 Tools/CoreMLFixtures/verify.py
 python3 Tools/TestingFixtures/generate.py
 python3 -m unittest discover -s Tools/ModelContract -p 'test_*.py'
-xcodebuild build -project Examples/QualiaExample/QualiaExample.xcodeproj \
-  -scheme QualiaExample -destination 'generic/platform=iOS Simulator' \
-  CODE_SIGNING_ALLOWED=NO
+swift test --package-path Examples
+for app in Signal Postmark; do
+  xcodebuild build -project "Examples/$app/$app.xcodeproj" -scheme "$app" -configuration Release \
+    -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+done
 ```
 
 Pushes and pull requests run CI on Intel Macs with Xcode 16.4 and 26.6.
