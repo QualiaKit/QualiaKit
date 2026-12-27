@@ -2,19 +2,14 @@
 import Foundation
 import SwiftUI
 
-/// Receives a session result on the main actor so callers can update UI state
-/// without creating another actor hop.
 public typealias QualiaReactionResultHandler =
     @MainActor @Sendable (Result<QualiaResponse, any Error>) -> Void
 
-/// Invalid values are rejected before a live-reaction modifier is installed.
 public enum QualiaLiveReactionConfigurationError: Error, Hashable, Sendable {
     case negativeDebounce
     case negativeMinimumCharacters
 }
 
-/// Immutable typing-preview behavior. A live preview still requires its own
-/// explicitly constructed `QualiaSession`; this value never creates one.
 public struct QualiaLiveReactionConfiguration: Hashable, Sendable {
     public let debounce: Duration
     public let minimumCharacters: Int
@@ -105,11 +100,6 @@ private struct QualiaLiveReactionModifier: ViewModifier {
 }
 
 extension View {
-    /// Processes one host-accepted event. Recomputing the view with the same
-    /// stable identity does not submit the input again.
-    ///
-    /// The host owns `session` and remains responsible for calling
-    /// `suspend()`, `resume()`, or `reset()` at its screen/room boundary.
     public func qualiaReaction<EventID: Hashable & Sendable>(
         eventID: EventID,
         input: QualiaInput,
@@ -124,12 +114,6 @@ extension View {
         ))
     }
 
-    /// Debounces draft text before submitting it to an explicitly injected
-    /// session. Pass a session dedicated to preview if draft analysis must not
-    /// advance production scene state.
-    ///
-    /// The preview input has no explicit language, so the injected session's
-    /// language resolver must support detection when language is absent.
     public func qualiaLiveReaction(
         text: Binding<String>,
         configuration: QualiaLiveReactionConfiguration,
@@ -144,8 +128,6 @@ extension View {
         ))
     }
 
-    /// Convenience spelling for the common live-preview controls.
-    /// Invalid arguments fail immediately while constructing the modifier.
     public func qualiaLiveReaction(
         text: Binding<String>,
         debounce: Duration = .milliseconds(350),
@@ -171,8 +153,6 @@ extension View {
     }
 }
 
-/// Actor isolation makes the secondary duplicate check atomic even if a host
-/// temporarily installs the same modifier task more than once.
 actor QualiaEventReactionCoordinator<EventID: Hashable & Sendable> {
     private var lastEventID: EventID?
 
@@ -187,8 +167,6 @@ actor QualiaEventReactionCoordinator<EventID: Hashable & Sendable> {
     }
 }
 
-/// Testable debounce adapter. Its generation check also protects against a
-/// custom clock whose `sleep` implementation returns after cancellation.
 actor QualiaLiveReactionCoordinator {
     private let clock: any QualiaClock
     private var generation: UInt64 = 0

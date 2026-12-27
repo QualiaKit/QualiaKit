@@ -1,7 +1,6 @@
 // snippet:start custom-analyzer
 import QualiaKit
 
-/// The host supplies reviewed annotations. This adapter does not classify text.
 public struct AnnotatedSceneAnalyzer: QualiaAnalyzing {
     public let capabilities: QualiaAnalyzerCapabilities
     private let identity: QualiaAnalyzerIdentity

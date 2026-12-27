@@ -1,8 +1,6 @@
 import QualiaKit
 
 extension ReactionPolicyTests {
-    // Preserve the spec-0007 low-threshold scenarios explicitly. Production
-    // candidate defaults are exercised in HeartbeatEffectTests.
     func narrativePolicy() -> HorrorNarrativePolicy {
         do {
             return HorrorNarrativePolicy(configuration: try .init(heartbeat: .init(

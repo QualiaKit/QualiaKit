@@ -1,9 +1,5 @@
 import Foundation
 
-/// A redaction-safe key/value used to explain a reaction decision.
-///
-/// Built-in policies only record identifiers, normalized numeric values, and
-/// configuration metadata. They never receive or include raw input text.
 public struct QualiaDiagnosticFact: Hashable, Sendable {
     public let key: String
     public let value: String
@@ -14,7 +10,6 @@ public struct QualiaDiagnosticFact: Hashable, Sendable {
     }
 }
 
-/// Local user preferences applied after semantic analysis.
 public struct QualiaHapticPreferences: Hashable, Sendable {
     public let enabled: Bool
     public let continuousEffectsEnabled: Bool
@@ -57,18 +52,12 @@ public struct QualiaHapticPreferences: Hashable, Sendable {
     }()
 }
 
-/// Validation failures for externally restored reaction state.
 public enum QualiaReactionStateError: Error, Hashable, Sendable {
     case invalidNormalizedValue
     case invalidIntensityScale
     case mismatchedEffectID
 }
 
-/// The last ambient descriptor successfully applied by a renderer.
-///
-/// `normalizedValue` is the policy-owned experience value used to create the
-/// pattern. It remains separate from semantic scene state so a failed replace
-/// can be reconciled against the last physical state.
 public struct QualiaAppliedAmbientState: Hashable, Sendable {
     public let effectID: HapticEffectID
     public let normalizedValue: Float
@@ -107,12 +96,6 @@ public struct QualiaAppliedAmbientState: Hashable, Sendable {
     }
 }
 
-/// Session-owned physical reaction state threaded through pure evaluations.
-///
-/// A policy never mutates this value. After all renderer commands succeed, the
-/// caller commits the plan's `nextState`. If execution throws, the caller uses
-/// `QualiaReactionPlan.reconciledStateAfterFailure` with the renderer's
-/// post-command `activeEffects` instead of assuming execution was atomic.
 public struct QualiaReactionState: Hashable, Sendable {
     public let activeAmbientEffects: [HapticEffectID: QualiaAppliedAmbientState]
     var heartbeats: [HapticEffectID: HeartbeatState] = [:]
@@ -159,7 +142,6 @@ public struct QualiaReactionState: Hashable, Sendable {
     }
 }
 
-/// Immutable inputs supplied by a session for one policy decision.
 public struct QualiaReactionContext: Hashable, Sendable {
     public let analyzerCapabilities: QualiaAnalyzerCapabilities
     public let hapticCapabilities: HapticCapabilities
@@ -185,7 +167,6 @@ public struct QualiaReactionContext: Hashable, Sendable {
     }
 }
 
-/// A deterministic and redacted explanation of one policy rule result.
 public struct QualiaReactionRationale: Hashable, Sendable {
     public let policyIdentifier: String
     public let policyVersion: String
@@ -205,8 +186,6 @@ public struct QualiaReactionRationale: Hashable, Sendable {
     }
 }
 
-/// Ordered declarative commands plus the state to commit after successful
-/// planning/execution reconciliation by the owning session.
 public struct QualiaReactionPlan: Hashable, Sendable {
     public let hapticCommands: [HapticCommand]
     public let rationale: QualiaReactionRationale?
@@ -222,8 +201,6 @@ public struct QualiaReactionPlan: Hashable, Sendable {
         self.nextState = nextState
     }
 
-    /// Convenience for stateless/accent-only custom policies that explicitly
-    /// preserve all applied ambient state from the current context.
     public static func preservingState(
         hapticCommands: [HapticCommand],
         rationale: QualiaReactionRationale?,
@@ -236,14 +213,6 @@ public struct QualiaReactionPlan: Hashable, Sendable {
         )
     }
 
-    /// Reconciles the previous and proposed reaction snapshots with physical
-    /// renderer state after any command throws.
-    ///
-    /// A command may fail before changing playback, after successfully
-    /// applying a state change, or midway through a destructive replacement.
-    /// Only a descriptor that exactly matches the renderer is retained. The
-    /// method never adopts effects outside the previous/next policy state, so
-    /// effects owned by other sessions remain isolated.
     public func reconciledStateAfterFailure(
         from previousState: QualiaReactionState,
         rendererActiveEffects: [HapticEffectID: HapticActiveEffect]
@@ -272,9 +241,6 @@ public struct QualiaReactionPlan: Hashable, Sendable {
             heartbeats[id] = previous
         }
         for id in heartbeats.keys {
-            // An unrelated accent failure after a successful ambient command
-            // preserves the proposed lifecycle. A missing/unchanged failed
-            // ambient command suppresses retries until the owner resets.
             let proposed = nextState.activeAmbientEffects[id]
             let applied = reconciled[id]
             if proposed != applied || (proposed == nil && heartbeats[id]?.phase == .running) {
@@ -285,12 +251,8 @@ public struct QualiaReactionPlan: Hashable, Sendable {
     }
 }
 
-/// A pure mapping from a validated scene transition to declarative reactions.
-/// Implementations must not retain or invoke a haptic renderer.
 public protocol QualiaReactionPolicy: Sendable {
     var diagnosticIdentity: QualiaDiagnosticIdentity? { get }
-    /// Validates installation-time analyzer and renderer compatibility.
-    /// Policies without required capabilities may use the default no-op.
     func validate(
         analyzerCapabilities: QualiaAnalyzerCapabilities,
         hapticCapabilities: HapticCapabilities
@@ -313,7 +275,6 @@ public extension QualiaReactionPolicy {
     }
 }
 
-/// Typed setup failures for reaction policies and preferences.
 public enum QualiaReactionConfigurationError: Error, Hashable, Sendable {
     case invalidThresholds
     case invalidRange

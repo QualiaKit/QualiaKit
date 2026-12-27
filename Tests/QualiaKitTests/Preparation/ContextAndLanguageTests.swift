@@ -391,7 +391,6 @@ final class ContextAndLanguageTests: XCTestCase {
         let received = await fixture.inputs
         XCTAssertEqual(received[0].context.count, 1)
         XCTAssertTrue(received[1].context.isEmpty)
-        // This is stateless preparation, not evidence for QualiaSession.reset().
     }
 
     func testSharedPreparationIsSafeAcrossConcurrentRequests() async throws {
@@ -443,7 +442,6 @@ final class ContextAndLanguageTests: XCTestCase {
             _ = try await task.value
             XCTFail("Expected cancellation")
         } catch is CancellationError {
-            // Expected; no prepared input escapes.
         }
         XCTAssertEqual(workerWasMain.value, false)
         let count = await fixture.inputs.count
@@ -463,7 +461,6 @@ final class ContextAndLanguageTests: XCTestCase {
             _ = try await task.value
             XCTFail("Expected cancellation")
         } catch is CancellationError {
-            // Expected.
         }
         XCTAssertTrue(detector.calls.value.isEmpty)
     }
@@ -494,8 +491,6 @@ final class ContextAndLanguageTests: XCTestCase {
     }
 }
 
-// Private fixtures exercise the public preparation/analyzer contracts. Public
-// QualiaTesting fixture infrastructure and session orchestration belong elsewhere.
 private actor FixtureAnalyzer: QualiaAnalyzing {
     nonisolated let capabilities: QualiaAnalyzerCapabilities
     nonisolated let identity: QualiaAnalyzerIdentity

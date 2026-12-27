@@ -9,7 +9,6 @@ import SwiftUI
         private var hapticEngine: CHHapticEngine?
         private var loopingPlayer: CHHapticAdvancedPatternPlayer?
 
-        // Fallback generator for devices without CoreHaptics
         private let impactMedium = UIImpactFeedbackGenerator(style: .medium)
 
         public init() {}
@@ -22,13 +21,11 @@ import SwiftUI
         public func play(pattern: HapticPattern, baseIntensity: CGFloat) {
             guard CHHapticEngine.capabilitiesForHardware().supportsHaptics,
                   let engine = hapticEngine else {
-                // Fallback: a single medium impact
                 impactMedium.impactOccurred(intensity: baseIntensity)
                 return
             }
 
             do {
-                // Stop any previous looping pattern
                 try loopingPlayer?.stop(atTime: CHHapticTimeImmediate)
                 loopingPlayer = nil
 
@@ -70,8 +67,6 @@ import SwiftUI
             }
             loopingPlayer = nil
         }
-
-        // MARK: - Private Methods
 
         private func setupEngine() {
             guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }

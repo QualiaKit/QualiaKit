@@ -1,4 +1,3 @@
-/// An owner for session-scoped long-lived effects.
 public struct HapticOwnerID: Hashable, Codable, Sendable {
     public let rawValue: String
 
@@ -19,14 +18,11 @@ public struct HapticOwnerID: Hashable, Codable, Sendable {
     }
 }
 
-/// Mandatory ownership scope for a long-lived effect.
 public enum HapticEffectScope: Hashable, Codable, Sendable {
     case owned(HapticOwnerID)
     case global
 }
 
-/// Stable identity for a long-lived effect. Callers must deliberately choose
-/// either a session/coordinator owner or the explicit global scope.
 public struct HapticEffectID: Hashable, Codable, Sendable {
     public let rawValue: String
     public let scope: HapticEffectScope
@@ -67,7 +63,6 @@ public enum HapticChannel: Hashable, Codable, Sendable {
     case accent
 }
 
-/// Declarative physical playback commands with no semantic signal knowledge.
 public enum HapticCommand: Hashable, Sendable {
     case play(pattern: HapticPattern, channel: HapticChannel)
     case start(id: HapticEffectID, pattern: HapticPattern, channel: HapticChannel)
@@ -77,7 +72,6 @@ public enum HapticCommand: Hashable, Sendable {
     case stopAll
 }
 
-/// One currently active long-lived effect.
 public struct HapticActiveEffect: Hashable, Sendable {
     public let id: HapticEffectID
     public let pattern: HapticPattern

@@ -1,4 +1,3 @@
-/// Observable lifecycle for the Core Haptics renderer.
 public enum HapticRendererLifecycleState: Hashable, Sendable {
     case idle
     case preparing
@@ -8,9 +7,6 @@ public enum HapticRendererLifecycleState: Hashable, Sendable {
     case recovering
 }
 
-/// Core Haptics-backed renderer with independent long-lived and one-shot
-/// player ownership. It is injected like any other renderer and has no global
-/// singleton or semantic signal mapping.
 @MainActor
 public final class CoreHapticRenderer: HapticRendering {
     public let capabilities: HapticCapabilities
@@ -166,8 +162,6 @@ public final class CoreHapticRenderer: HapticRendering {
     }
 
     public func stopEffects(ownedBy owner: HapticOwnerID) throws {
-        // activeEffects is an applied-state snapshot, not a complete inventory
-        // of physical players. Pending rollback players retain their owner.
         let ids = Set(activePlayers.keys).union(activeEffects.keys)
             .filter { $0.scope == .owned(owner) }
             .sorted { $0.orderingKey < $1.orderingKey }
@@ -220,9 +214,6 @@ public final class CoreHapticRenderer: HapticRendering {
                 }
             }
 
-            // Completion means the explicit engine stop has finished. Every
-            // old player is invalid at this boundary, including players whose
-            // individual or deferred cleanup stop reported an error.
             clearPlayerState()
             if let stopFailure {
                 lastLifecycleError = stopFailure
@@ -324,8 +315,6 @@ public final class CoreHapticRenderer: HapticRendering {
             do {
                 try stopPendingCleanupPlayers()
             } catch {
-                // Failed cleanup players remain in pendingCleanupPlayers and
-                // are retried by stopAll/suspend or invalidated by engine stop.
             }
             lifecycleState = .idle
             lastLifecycleError = recoveryError

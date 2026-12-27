@@ -1,6 +1,3 @@
-/// Composes generic preparation before a host calls `QualiaAnalyzing.analyze`.
-/// Owns no history or session lifecycle. Work runs off MainActor; cancellation
-/// is checked around each synchronous stage. Diagnostics run on that worker.
 public struct QualiaInputPreparer: Sendable {
     private let languageResolver: any QualiaLanguageResolving
     private let contextWindow: any QualiaContextWindowing
@@ -43,8 +40,6 @@ public struct QualiaInputPreparer: Sendable {
         for capabilities: QualiaAnalyzerCapabilities
     ) throws -> QualiaInput {
         try Task.checkCancellation()
-        // Reject an incompatible explicit hint even under detect policy, before
-        // any detector or analyzer work can silently replace that language.
         if let language = input.language, !capabilities.languages.contains(language) {
             diagnostics?(.analyzerRejected(.unsupportedLanguage))
             throw QualiaError.unsupportedLanguage(language)

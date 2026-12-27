@@ -21,5 +21,4 @@ be inspected before sharing.
 See the [installation requirements](README.md#installation) for supported
 platforms. Analysis works on macOS and in Simulator. To feel a pulse, use a
 compatible iPhone. If you use your own model, check the
-[Core ML requirements](Packages/QualiaCoreML/README.md). For apps using the
-legacy products, see the [migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/).
+[Core ML requirements](Packages/QualiaCoreML/README.md).

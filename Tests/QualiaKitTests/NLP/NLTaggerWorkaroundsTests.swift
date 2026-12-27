@@ -2,15 +2,11 @@ import NaturalLanguage
 import Qualia
 import XCTest
 
-/// Tests for NLTagger workarounds (stop-words, double negations, short text)
-///
-/// These tests verify the critical bug fixes for Apple's NLTagger
 final class NLTaggerWorkaroundsTests: XCTestCase {
 
     var client: QualiaClient!
 
     override func setUpWithError() throws {
-        // Use default NLTagger provider
         client = QualiaClient()
     }
 
@@ -18,10 +14,6 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
         client = nil
     }
 
-    // MARK: - Short Text Preprocessing Tests
-
-    // Some macOS hosts have no numeric English sentiment result. Probe the
-    // system directly so an adapter failure cannot be mistaken for missing data.
     private func assertSentiment(
         _ text: String, prepared: String, emotion: SenseEmotion,
         file: StaticString = #filePath, line: UInt = #line
@@ -49,8 +41,6 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
         let (emotion, _) = await client.analyze("This is a longer sentence that should work fine")
         XCTAssertTrue([.positive, .negative, .neutral].contains(emotion))
     }
-
-    // MARK: - Stop-Word Filter Tests
 
     func testStopWordArticles() async throws {
         let articles = ["the", "a", "an"]
@@ -85,8 +75,6 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
         }
     }
 
-    // MARK: - Double Negation Filter Tests
-
     func testDoubleNegationNotBad() async throws {
         let (emotion, score) = await client.analyze("not bad")
 
@@ -115,8 +103,6 @@ final class NLTaggerWorkaroundsTests: XCTestCase {
             XCTAssertEqual(emotion, .positive, "'\(phrase)' should be positive (double negation)")
         }
     }
-
-    // MARK: - Combined Workarounds Test
 
     func testNormalPositiveText() async {
         await assertSentiment("I am happy", prepared: "I am happy.", emotion: .positive)

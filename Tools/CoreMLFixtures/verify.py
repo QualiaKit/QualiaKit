@@ -57,7 +57,6 @@ def verify():
                 else:
                     assert observed[field] == oracle[field], (folder.name, field)
         print(f'{folder.name}: base v1 + execution schema, pinned assets, {len(actual)} reference cases OK')
-    # A structurally valid audit with unknown evidence remains valid, but has no runtime extension.
     current = read(ROOT / 'Models/current/manifest.json')
     validator.validate_manifest_document(current, base)
     assert 'runtime' not in current and current['runtimeRefactorGate']['status'] == 'blocked'

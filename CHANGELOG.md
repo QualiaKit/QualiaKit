@@ -1,19 +1,30 @@
 # Changelog
 
-## Unreleased — breaking changes
+## 5.0.0
 
-- All products now require iOS 17 or macOS 14. Apps targeting iOS 16 or
-  macOS 13 can stay on [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0).
-- `SentimentFeedback` adopts Observation. Use `@State` in SwiftUI and switch on
-  `feedback.state` to handle setup, analysis, and cleanup. A completed analysis
+### Breaking changes
+
+- All products now require iOS 17 or macOS 14.
+- `SentimentFeedback` uses Observation and exposes a single `state` enum.
+  It distinguishes setup, analysis, and cleanup failures. A completed analysis
   includes the score, full response, and playback outcome even if the pulse failed.
-  The previous properties and Combine publishers are removed.
-  See [Migrating SentimentFeedback from 4.x](README.md#migrating-sentimentfeedback-from-4x).
+  The separate feedback properties and Combine publishers were removed.
+
+### Other changes
+
+- The README and example app show how to display a score when only playback
+  fails and when to retry setup. The public consumer tests compile the Quick Start.
+- Removed source documentation comments, including the descriptions shown
+  in Xcode Quick Help.
+- Moved fixture generators and legacy model verification to [Tools](Tools/README.md).
+
+Haptic comfort on a physical iPhone and output parity with the pinned legacy
+model remain unverified.
 
 ## [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0) — 2026-12-24
 
 This is the first stable release of the new `QualiaKit` API.
-[Install with Swift Package Manager](README.md#installation) or follow the
+[See the 4.0.0 Quick Start](https://github.com/QualiaKit/QualiaKit/blob/4.0.0/README.md#quick-start) or follow the
 [migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/)
 for existing `Qualia` and `QualiaBert` apps. Both legacy products remain available.
 
@@ -40,7 +51,7 @@ physical iPhone and output parity with the pinned legacy model remain unverified
 ## 0.1.0-dev.1 — 2026-10-28
 
 To reproduce an integration with this development snapshot, pin `0.1.0-dev.1`
-exactly. For new integrations, use [4.0.0](README.md#installation).
+exactly. For new integrations, see the [installation guide](README.md#installation).
 
 - Export `QualiaCoreML` from the root repository package, alongside `QualiaKit`,
   so applications can resolve both products from one tagged dependency.

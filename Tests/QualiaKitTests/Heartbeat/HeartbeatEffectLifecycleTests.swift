@@ -82,7 +82,7 @@ extension HeartbeatEffectTests {
         try submit(0.91, to: executor)
         let state = executor.state
         let stale = executor.beginRequest()
-        _ = executor.beginRequest() // failed analysis produces no transition
+        _ = executor.beginRequest()
         XCTAssertEqual(executor.state, state)
         XCTAssertNil(try executor.execute(for: transition(0.1), policy: policy, analyzerCapabilities: capabilities,
                                           at: .seconds(1), request: stale))

@@ -46,9 +46,6 @@ public enum HapticRecordingLifecycleEvent: Hashable, Sendable {
     case engineReset(HapticResetRecoveryResult)
 }
 
-/// A deterministic renderer for policy/session tests. It implements the same
-/// command and capability semantics as the production renderer without using
-/// Core Haptics or a physical device.
 @MainActor
 public final class RecordingHapticRenderer: HapticRendering {
     public let capabilities: HapticCapabilities
@@ -244,8 +241,6 @@ public final class RecordingHapticRenderer: HapticRendering {
         lifecycleHistory.append(.engineReset(.failure(failure)))
     }
 
-    /// Advances deterministic physical completion using the injected clock,
-    /// without manufacturing a policy command or a new observation.
     public func expireEffects() {
         let instant = now()
         for (id, deadline) in deadlines where instant >= deadline {

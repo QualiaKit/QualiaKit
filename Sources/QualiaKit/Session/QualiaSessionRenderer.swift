@@ -1,9 +1,5 @@
-/// Share one coordinator when sessions target the same physical renderer.
-/// Independent owners may coexist; this is not a guarantee of perceptual mixing.
 public enum QualiaRendererArbitration: Hashable, Sendable {
     case independentOwners
-    /// Reject a new ambient start/replace while another owner/global effect is
-    /// active. Never preempt the other session or invoke global stop.
     case exclusiveAmbient
 }
 
@@ -24,8 +20,6 @@ public final class QualiaSessionRenderer {
         afterDispatch = nil
     }
 
-    // Deterministic scheduling seam: delay after hopping to MainActor, before
-    // acquiring the final gate. Production has no suspension inside dispatch.
     init(renderer: any HapticRendering, arbitration: QualiaRendererArbitration,
          beforeDispatch: (@Sendable (UInt64) async -> Void)? = nil,
          afterDispatch: (@Sendable (UInt64) async -> Void)?,
@@ -111,7 +105,6 @@ public final class QualiaSessionRenderer {
 
     func resume(generation: UInt64, gate: SessionCommitGate, executor: QualiaReactionExecutor) throws {
         try gate.lifecycle(generation) {
-            // Retry incomplete owned cleanup before allowing any new playback.
             try executor.reset()
             try renderer.prepare()
             executor.resume()

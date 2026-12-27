@@ -2,7 +2,6 @@ import XCTest
 import QualiaKit
 import QualiaTesting
 
-// Hosted in the existing test target to preserve the checksum-bound model audit manifest.
 final class TestingPrimitivesTests: XCTestCase {
     func testClockReleasesOnlyDueSleepersAndRejectsBackwardsTime() async throws {
         let clock = TestQualiaClock()

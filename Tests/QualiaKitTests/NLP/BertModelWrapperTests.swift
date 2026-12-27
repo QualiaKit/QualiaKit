@@ -7,6 +7,3 @@ final class BertModelWrapperTests: XCTestCase {
         XCTAssertThrowsError(try BertModelWrapper(modelURL: invalidURL))
     }
 }
-
-// CoreMLRuntimeTests covers the public fixtures. The protected production
-// comparison runs separately through Tools/ModelContract.

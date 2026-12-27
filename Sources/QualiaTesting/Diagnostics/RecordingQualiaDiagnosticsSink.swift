@@ -1,8 +1,6 @@
 import Foundation
 import QualiaKit
 
-/// Explicit test/debug opt-in. Fixed-capacity in-memory storage; drop newest
-/// when full. Sequence numbers include dropped events. No persistence or I/O.
 public final class RecordingQualiaDiagnosticsSink: QualiaDiagnosticsSink, @unchecked Sendable {
     public struct Entry: Sendable {
         public let sequence: UInt64
@@ -30,7 +28,6 @@ public final class RecordingQualiaDiagnosticsSink: QualiaDiagnosticsSink, @unche
         guard storage.count < capacity else { dropped &+= 1; return }
         storage.append(Entry(sequence: sequence, event: event))
     }
-    /// Releases retained events; sequence numbers remain monotonic across drains.
     public func drain() -> [Entry] {
         lock.lock()
         defer { lock.unlock() }

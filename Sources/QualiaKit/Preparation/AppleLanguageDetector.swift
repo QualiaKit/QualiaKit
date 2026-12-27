@@ -1,7 +1,5 @@
 import NaturalLanguage
 
-/// On-device detection with a fresh recognizer per call. Only current text is
-/// examined; no history, hints, or constraints can force an allowed language.
 public struct AppleLanguageDetector: QualiaLanguageDetecting {
     public init() {}
 

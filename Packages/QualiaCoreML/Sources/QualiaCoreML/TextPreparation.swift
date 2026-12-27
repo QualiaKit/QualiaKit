@@ -1,10 +1,8 @@
 import CoreML
 import Foundation
 
-/// Intentionally small, fully specified tokenizer, unrelated to the frozen BERT reconstruction.
 struct RuntimeTokenizer: Sendable {
     let configuration: QualiaModelManifest.Tokenizer
-    // UTF-8 keys preserve the exact scalar identity required by this contract.
     let vocabulary: [Data: Int]
 
     init(configuration: QualiaModelManifest.Tokenizer, data: Data) throws {
@@ -29,7 +27,6 @@ struct RuntimeTokenizer: Sendable {
 
     func prepare(_ text: String) throws -> PreparedText {
         try Task.checkCancellation()
-        // ASCII case folding and whitespace only; all other Unicode scalars are preserved.
         let scalars = text.unicodeScalars.map { scalar -> Unicode.Scalar in
             if configuration.lowercase, (65...90).contains(scalar.value) {
                 return Unicode.Scalar(scalar.value + 32)!
@@ -39,7 +36,6 @@ struct RuntimeTokenizer: Sendable {
         let words = scalars.split { $0.value == 32 || (9...13).contains($0.value) }
             .map { String(String.UnicodeScalarView($0)) }
         let contentLimit = configuration.maxSequenceLength - 2
-        // Validated at initialization; no inferred IDs or fallback special tokens.
         guard let cls = configuration.specialTokens["cls"]?.id,
               let sep = configuration.specialTokens["sep"]?.id,
               let pad = configuration.specialTokens["pad"]?.id,

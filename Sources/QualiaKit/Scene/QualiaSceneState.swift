@@ -1,13 +1,9 @@
-/// The direction of change for one continuous scene signal.
 public enum QualiaTrend: Hashable, Sendable {
     case rising
     case stable
     case falling
 }
 
-/// A deterministic, coarse interpretation of accumulated scene intensity.
-///
-/// A phase is reducer state, not an analyzer or ML prediction.
 public enum QualiaScenePhase: Hashable, Sendable {
     case idle
     case building
@@ -15,7 +11,6 @@ public enum QualiaScenePhase: Hashable, Sendable {
     case resolving
 }
 
-/// Typed validation failures for externally constructed scene values.
 public enum QualiaSceneValidationError: Error, Hashable, Sendable {
     case invalidStateSignal(QualiaSignal)
     case trendWithoutSignal(QualiaSignal)
@@ -25,10 +20,6 @@ public enum QualiaSceneValidationError: Error, Hashable, Sendable {
     case invalidEventEvidence(QualiaSignal)
 }
 
-/// Immutable temporal state accumulated from accepted observations.
-///
-/// `signals` contains only configured continuous signals. Event-like evidence
-/// belongs to `QualiaSceneTransition.events` and is not retained here.
 public struct QualiaSceneState: Equatable, Sendable {
     public let dimensions: QualiaDimensions
     public let signals: [QualiaSignal: Float]
@@ -37,12 +28,6 @@ public struct QualiaSceneState: Equatable, Sendable {
     public let revision: UInt64
     public let updatedAt: Duration
 
-    /// Creates state for a custom reducer or a restored host-owned scene.
-    ///
-    /// Signal values must be finite and normalized to `0...1`, every trend
-    /// must refer to a stored signal, and reducer-derived dimensions must not
-    /// carry analyzer confidence. Invalid restored or custom state is rejected
-    /// with a typed error rather than trapping the host process.
     public init(
         dimensions: QualiaDimensions,
         signals: [QualiaSignal: Float],
@@ -89,7 +74,6 @@ public struct QualiaSceneState: Equatable, Sendable {
         self.updatedAt = updatedAt
     }
 
-    /// The documented empty state used for a new scene or an explicit reset.
     public static func initial(at instant: Duration = .zero) -> Self {
         Self(
             validatedDimensions: .init(),
@@ -102,19 +86,12 @@ public struct QualiaSceneState: Equatable, Sendable {
     }
 }
 
-/// The result of one successful scene reduction.
 public struct QualiaSceneTransition: Equatable, Sendable {
     public let previous: QualiaSceneState
     public let current: QualiaSceneState
-    /// Fresh scores from the current observation for configured signals.
-    /// Missing evidence remains absent, while explicit zero and confidence are
-    /// preserved for downstream reaction policies.
     public let evidence: [QualiaSignal: QualiaScore]
-    /// The transition-local subset of `evidence` configured as event-like.
     public let events: [QualiaSignal: QualiaScore]
 
-    /// Creates a transition from externally constructed state and evidence.
-    /// Revision, monotonic-time, and event-subset invariants are validated.
     public init(
         previous: QualiaSceneState,
         current: QualiaSceneState,
@@ -153,8 +130,6 @@ public struct QualiaSceneTransition: Equatable, Sendable {
     }
 }
 
-/// A pure scene reducer. Time is supplied by the caller so implementations do
-/// not need a clock or any shared mutable state.
 public protocol QualiaSceneReducing: Sendable {
     func reduce(
         state: QualiaSceneState,
@@ -164,8 +139,6 @@ public protocol QualiaSceneReducing: Sendable {
 }
 
 public extension QualiaSceneReducing {
-    /// Produces the same deterministic empty state for session reset without
-    /// inspecting or mutating the reducer.
     func reset(at instant: Duration = .zero) -> QualiaSceneState {
         .initial(at: instant)
     }

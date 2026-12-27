@@ -1,8 +1,6 @@
 import Foundation
 import QualiaBert
 
-// The verifier compares these production outputs with the independent reference.
-// Only the numeric results and case identifiers leave the private workspace.
 private struct Request: Decodable {
     struct Sample: Decodable {
         let id: String

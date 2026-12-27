@@ -6,17 +6,11 @@ struct SessionCommit: Sendable {
     let acceptedID: QualiaInputID
 }
 
-/// Immutable storage makes retained-context lifetime testable without exposing
-/// sensitive text through a public snapshot or diagnostics.
 final class SessionContext: Sendable {
     let fragments: [QualiaContextFragment]
     init(_ fragments: [QualiaContextFragment]) { self.fragments = fragments }
 }
 
-/// A request's cancellation/commit boundary. This lock only protects the signal:
-/// it is never held while invoking renderer code or cancelling another task.
-/// Once commit is claimed, synchronous cancellation from a renderer callback
-/// cannot roll it back or wait for the gate that is executing that callback.
 final class SessionCancellation: @unchecked Sendable {
     private enum State { case pending, cancelled, committing }
     private let lock = NSLock()
@@ -43,12 +37,6 @@ final class SessionCancellation: @unchecked Sendable {
     }
 }
 
-/// Cross-actor admission and state synchronization. The session owns semantic state;
-/// MainActor leaves one committed receipt for the actor to absorb before its
-/// next operation. Admission checks that receipt before invalidating older work,
-/// so a rejected duplicate cannot supersede an unrelated request in flight.
-/// No lock is held across await. Only synchronous pure reduction/policy and one
-/// renderer command batch run inside commit(); diagnostic callbacks run outside.
 final class SessionCommitGate: @unchecked Sendable {
     struct Request: Sendable {
         let generation: UInt64
@@ -70,8 +58,6 @@ final class SessionCommitGate: @unchecked Sendable {
     func begin(accepting id: QualiaInputID, lastAcceptedID: QualiaInputID?, context: SessionContext?) throws -> Request {
         lock.lock()
         defer { lock.unlock() }
-        // An unabsorbed receipt replaces the actor's entire accepted state,
-        // including nil context when the retained window has become empty.
         let acceptedID: QualiaInputID?
         let acceptedContext: SessionContext?
         if let receipt {
@@ -88,7 +74,6 @@ final class SessionCommitGate: @unchecked Sendable {
         return advance()
     }
 
-    /// Called only while holding the gate lock, after successful admission.
     private func advance() -> Request {
         precondition(generation < .max, "Session generation overflow")
         generation += 1

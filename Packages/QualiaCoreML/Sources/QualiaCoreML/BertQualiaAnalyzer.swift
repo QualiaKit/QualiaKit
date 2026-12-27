@@ -2,9 +2,6 @@ import CoreML
 import Foundation
 import QualiaKit
 
-/// A reusable BERT WordPiece sequence-classification adapter. Applications supply
-/// a local manifest, vocabulary and Core ML model; no app-specific Swift adapter
-/// or bundled weights are required. See Packages/QualiaCoreML/README.md.
 public struct BertQualiaAnalyzer: QualiaAnalyzing {
     public let capabilities: QualiaAnalyzerCapabilities
     public let identity: QualiaAnalyzerIdentity
@@ -41,7 +38,6 @@ public struct BertQualiaAnalyzer: QualiaAnalyzing {
     }
 }
 
-/// Synchronous isolated methods serialize model access without actor reentrancy.
 private actor BertWorker {
     let source: QualiaResolvedModel
     let configuration: CoreMLAnalyzerConfiguration

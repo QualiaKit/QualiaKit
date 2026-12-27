@@ -1,8 +1,3 @@
-/// Sequentially invokes one primary analyzer and one explicitly configured fallback.
-///
-/// Only configured `QualiaFallbackCause` values may select the fallback. The
-/// returned observation is not rewritten, so it retains the producing leaf
-/// analyzer's identity.
 public struct FallbackAnalyzer: QualiaAnalyzing {
     public let capabilities: QualiaAnalyzerCapabilities
 

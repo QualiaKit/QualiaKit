@@ -1,30 +1,19 @@
 import Foundation
 import Observation
 
-/// On-device English sentiment with an optional short haptic pulse.
-/// Keep one instance per screen in SwiftUI `@State` and attach `View.sentimentFeedback(_:)`.
-/// UIKit hosts call `setActive(_:)` at their visibility and app-activity boundaries.
 @MainActor
 @Observable
 public final class SentimentFeedback {
-    /// The screen's current activity or the outcome of its latest request.
     public enum State: Sendable {
-        /// A temporary suspension can retain a result without replaying it.
         case inactive(previous: Analysis?)
         case preparing(previous: Analysis?)
         case ready
         case analyzing
-        /// Analysis succeeded. Check `Analysis.playback` for the pulse outcome.
         case completed(Analysis)
-        /// Correct the input or retry directly.
         case analysisFailed(any Error)
-        /// Retry setup with `reset()`.
         case setupFailed(any Error)
-        /// Owned effects must be stopped before a new session can start.
         case cleanupFailed(any Error)
 
-        /// Whether to enable an Analyze button for a fresh request.
-        /// Calling `analyze(_:)` programmatically can also replace work in progress.
         public var canAnalyze: Bool {
             switch self {
             case .ready, .analysisFailed:
@@ -49,9 +38,7 @@ public final class SentimentFeedback {
         }
     }
 
-    /// The score and playback outcome always belong to the same paragraph.
     public struct Analysis: Sendable {
-        /// Content valence from 0 (negative) to 1 (positive), distinct from confidence.
         public let score: Float
         public let playback: Playback
         public let response: QualiaResponse
@@ -72,16 +59,12 @@ public final class SentimentFeedback {
 
     public enum Playback: Sendable, Equatable {
         case played
-        /// Neutral text, disabled feedback, or unsupported hardware.
         case notPlayed
-        /// The score is valid. Call `reset()` to retry setup before analyzing again.
         case failed(HapticError)
     }
 
     public private(set) var state: State = .inactive(previous: nil)
 
-    /// Changing this setting cancels pending work and stops playback before
-    /// allowing further analysis. It never replays the previous text.
     public var hapticsEnabled: Bool {
         didSet {
             if hapticsEnabled != oldValue { transition(to: wantsActive, clearResult: true) }
@@ -111,14 +94,11 @@ public final class SentimentFeedback {
         supportsHaptics = renderer.capabilities.supportsHaptics
     }
 
-    /// Starts or stops this screen's feedback. Lifecycle calls are ordered.
-    /// Await the returned task to inspect the resulting `state`.
     @discardableResult
     public func setActive(_ active: Bool) -> Task<Void, Never> {
         transition(to: active, clearResult: false)
     }
 
-    /// Clears the result and retries failed setup or playback while active.
     @discardableResult
     public func reset() -> Task<Void, Never> {
         transition(to: wantsActive, clearResult: true)
@@ -136,7 +116,6 @@ public final class SentimentFeedback {
         analysisRevision = request
         let previous = lifecycleTask
         let task = Task {
-            // Cleanup must finish even when the view disappears or a newer request arrives.
             await previous?.value
             defer {
                 if request == revision { lifecycleTask = nil }
@@ -173,9 +152,6 @@ public final class SentimentFeedback {
         return task
     }
 
-    /// Analyzes one English paragraph, up to 4,000 characters. Waits for setup
-    /// and replaces any running analysis. Inactive or blocked sessions ignore requests.
-    /// Unsupported hardware and disabled haptics still produce a sentiment score.
     public func analyze(_ text: String) async {
         guard !Task.isCancelled else { return }
         let request = UUID()
@@ -192,8 +168,6 @@ public final class SentimentFeedback {
             state = .analyzing
         }
         let task = Task {
-            // Each paragraph is independent; scene smoothing must not carry a
-            // previous positive/negative score into a neutral text's pulse.
             try await session.reset()
             try Task.checkCancellation()
             return try await session.process(QualiaInput(
