@@ -2,7 +2,7 @@
   "algorithm": "SHA-256",
   "excludesSelf": "Models/current/checksums.json",
   "files": {
-    ".github/workflows/ci.yml": "01fe71460626eea8f62f2e892c7d868e013a57218863741445ae3af774e8000e",
+    ".github/workflows/ci.yml": "5595f75cf52a31ac954e5ee2c9c25d8af2a82d116594bf4acff25d9a443eb0fa",
     "Models/current/Golden/calibration-v1.json": "4fad118b02b00da41536fe9ff832e8032051512dfc8712d4cdfab64b204a01ea",
     "Models/current/Golden/corpus-v1.json": "41f3626cc3b8963712ec2b9a797908974c9bc8eb8f53245a9976cb7effcc840e",
     "Models/current/Golden/fixture-v1.json": "4a62cf8f46dba89e3e3217cfdaf625213280c222b667a4afca39fbd107af88da",
