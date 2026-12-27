@@ -9,8 +9,6 @@ public enum QualiaTestingError: Error, Hashable, Sendable {
     case invalidWaitCount
 }
 
-/// Immutable, explicitly scripted observations. Input IDs select fixtures;
-/// text is never interpreted and no semantic model capability is implied.
 public struct FixtureAnalyzer: QualiaAnalyzing {
     public let capabilities: QualiaAnalyzerCapabilities
     private let observations: [QualiaInputID: QualiaObservation]

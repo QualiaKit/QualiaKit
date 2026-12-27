@@ -1,5 +1,3 @@
-/// Immutable language-resolution values. Detection remains an explicitly
-/// injected dependency of the session factory.
 public struct QualiaLanguageConfiguration: Hashable, Sendable {
     public let policy: QualiaLanguagePolicy
     public let minimumConfidence: Float
@@ -24,8 +22,6 @@ public struct QualiaLanguageConfiguration: Hashable, Sendable {
     }
 }
 
-/// Built-in policy selection. Case names describe the actual semantic
-/// capability they require; custom policies remain explicitly injectable.
 public enum QualiaReactionConfiguration: Sendable {
     case noReaction
     case sentimentPreview(SentimentPulsePolicy.Configuration)
@@ -46,7 +42,6 @@ public enum QualiaReactionConfiguration: Sendable {
     }
 }
 
-/// Physical feedback values are independent from semantic reaction policy.
 public struct QualiaHapticConfiguration: Hashable, Sendable {
     public let preferences: QualiaHapticPreferences
     public let arbitration: QualiaRendererArbitration
@@ -62,8 +57,6 @@ public struct QualiaHapticConfiguration: Hashable, Sendable {
     public static let `default` = QualiaHapticConfiguration()
 }
 
-/// Diagnostics stay opt-in and transport-free. The sink receives only the
-/// redacted schema defined by `QualiaDiagnosticEvent`.
 public struct QualiaDiagnosticsConfiguration: Sendable {
     public let sink: any QualiaDiagnosticsSink
 
@@ -74,9 +67,6 @@ public struct QualiaDiagnosticsConfiguration: Sendable {
     public static let disabled = QualiaDiagnosticsConfiguration()
 }
 
-/// Complete immutable configuration for a programmatic `QualiaSession`.
-/// Analyzer, renderer, language detector, and clock are dependencies rather
-/// than configuration and therefore remain explicit factory arguments.
 public typealias QualiaSceneStateConfiguration = QualiaSceneReducerConfiguration
 
 public struct QualiaSessionConfiguration: Sendable {
@@ -105,9 +95,6 @@ public struct QualiaSessionConfiguration: Sendable {
 }
 
 public extension QualiaSession {
-    /// General factory used by programmatic and SwiftUI hosts. Every dependency
-    /// and configuration family is explicit; construction validates analyzer,
-    /// policy, context, and renderer compatibility before returning.
     @MainActor
     static func configured(
         analyzer: any QualiaAnalyzing,
@@ -142,8 +129,6 @@ public extension QualiaSession {
         )
     }
 
-    /// Valence-only preview. Installation fails unless the analyzer advertises
-    /// `.valence` and the renderer advertises haptic playback.
     @MainActor
     static func sentimentPreview(
         analyzer: any QualiaAnalyzing,
@@ -172,8 +157,6 @@ public extension QualiaSession {
         )
     }
 
-    /// Narrative suspense/threat runtime. Installation fails unless the
-    /// analyzer and renderer satisfy `HorrorNarrativePolicy` capabilities.
     @MainActor
     static func horrorNarrative(
         analyzer: any QualiaAnalyzing,

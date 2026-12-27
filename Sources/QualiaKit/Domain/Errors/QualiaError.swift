@@ -1,7 +1,3 @@
-/// Errors produced by QualiaKit domain validation and analyzer runtime contracts.
-///
-/// Runtime boundaries sanitize legacy host-supplied identifiers. Descriptions
-/// never interpolate associated values or arbitrary framework messages.
 public enum QualiaError: Error, Hashable, Sendable {
     case unsupportedLanguageIdentifier(QualiaDiagnosticFingerprint)
     case modelUnavailable(identifier: QualiaDiagnosticFingerprint)
@@ -41,15 +37,12 @@ enum QualiaDomainValidation {
     }
 }
 
-/// Closed reason vocabulary: never pass localizedDescription or framework dumps.
 public enum QualiaFailureReason: String, Hashable, Sendable {
     case adapterFailure, manifestContract, modelContract, tokenizerContract
     case modelOutput, configuration, pattern, renderer, maximumDuration
 }
 
 extension QualiaError {
-    /// Sanitizes plugin errors at the session boundary. Cancellation is handled
-    /// separately by the caller. Existing validation categories stay recoverable.
     public static func redacted(_ error: any Error, stage: QualiaDiagnosticEvent.Stage) -> QualiaError {
         let candidate = (error as? QualiaErrorConvertible)?.qualiaError ?? (error as? QualiaError)
         guard let error = candidate else {
@@ -71,15 +64,12 @@ extension QualiaError {
     }
 }
 
-/// Adapter errors can opt into a closed, safe public category. The session
-/// sanitizes even this value before exposing it or recording a diagnostic.
 public protocol QualiaErrorConvertible: Error {
     var qualiaError: QualiaError { get }
 }
 
 func redactedRuntimeError(_ error: any Error, stage: QualiaDiagnosticEvent.Stage) -> any Error {
     if error is CancellationError { return CancellationError() }
-    // These enums contain only closed cases/numeric context, no arbitrary text.
     if let error = error as? HapticError { return error }
     if let error = error as? QualiaSessionError { return error }
     return QualiaError.redacted(error, stage: stage)

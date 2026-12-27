@@ -29,8 +29,6 @@ final class HapticEngineTests: XCTestCase {
         mockProvider = nil
     }
 
-    // MARK: - Basic Functionality Tests
-
     func testPrepare() {
         mockProvider.prepare()
         XCTAssertTrue(mockProvider.prepareCalled, "Prepare should be called")
@@ -51,8 +49,6 @@ final class HapticEngineTests: XCTestCase {
         XCTAssertEqual(mockProvider.playedPatterns.count, 3, "Should have three played patterns")
         XCTAssertEqual(mockProvider.playedIntensities, [1.0, 0.5, 0.8], "Should maintain order")
     }
-
-    // MARK: - Looping Tests
 
     func testLoopingFlagSetByPattern() {
         XCTAssertFalse(mockProvider.isLooping, "Should not be looping initially")
@@ -77,8 +73,6 @@ final class HapticEngineTests: XCTestCase {
         XCTAssertFalse(mockProvider.isLooping, "stopLooping() should clear isLooping")
     }
 
-    // MARK: - Reset Tests
-
     func testReset() {
         mockProvider.prepare()
         mockProvider.play(pattern: tapPattern, baseIntensity: 1.0)
@@ -91,8 +85,6 @@ final class HapticEngineTests: XCTestCase {
         XCTAssertFalse(mockProvider.prepareCalled, "Should reset prepare flag")
         XCTAssertFalse(mockProvider.isLooping, "Should clear looping flag")
     }
-
-    // MARK: - Thread Safety Tests
 
     func testConcurrentPlays() {
         let expectation = self.expectation(description: "Concurrent plays complete")

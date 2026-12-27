@@ -1,8 +1,6 @@
 public enum QualiaLanguagePolicy: Hashable, Sendable {
     case requireExplicit
-    /// Detect current text even if the input contains an explicit language.
     case detect(allowed: Set<QualiaLanguage>)
-    /// An explicit but disallowed language fails without running detection.
     case preferExplicitThenDetect(allowed: Set<QualiaLanguage>)
 }
 
@@ -39,8 +37,6 @@ public struct QualiaLanguageDetection: Hashable, Sendable {
 }
 
 public protocol QualiaLanguageDetecting: Sendable {
-    /// Return the best unconstrained hypothesis, or nil for undetermined text.
-    /// Implementations must support concurrent calls and must not log text.
     func detectLanguage(in text: String) -> QualiaLanguageDetection?
 }
 
@@ -48,8 +44,6 @@ public protocol QualiaLanguageResolving: Sendable {
     func resolve(for input: QualiaInput) throws -> QualiaLanguageResolution
 }
 
-/// Immutable policy evaluation. Thresholds and detection allow-lists are explicit;
-/// analyzer capabilities are checked separately by `QualiaInputPreparer`.
 public struct QualiaLanguageResolver: QualiaLanguageResolving {
     public let policy: QualiaLanguagePolicy
     public let minimumConfidence: Float

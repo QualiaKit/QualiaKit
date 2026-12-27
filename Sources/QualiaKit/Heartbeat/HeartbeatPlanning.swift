@@ -64,8 +64,6 @@ private struct HeartbeatPlanner {
                 let completionRule = wasResolving ? "heartbeat-resolved" : "heartbeat-maximum-duration"
                 facts.append(policy.fact("heartbeat-completion", completionRule))
                 if context.instant < heartbeat.cooldownUntil { return finish(completionRule) }
-                // A single observation may arrive after both deadlines. Fall
-                // through to idle and qualify it as a new segment now.
             }
         }
         if heartbeat.phase == .cooldown {
@@ -78,8 +76,6 @@ private struct HeartbeatPlanner {
         if tension <= config.stopThreshold {
             heartbeat.phase = .resolving
             heartbeat.deadline = min(heartbeat.deadline, context.instant + config.resolvingDuration)
-            // A brief, weaker double beat resolves without requiring curves.
-            // It is physically bounded even if no further observation arrives.
             apply(parameters: heartbeatParameters(tension: 0, scale: scale * 0.3), starting: false)
             return finish("heartbeat-resolving")
         }
@@ -98,8 +94,6 @@ private struct HeartbeatPlanner {
 
     private mutating func startIfQualified() -> QualiaReactionPlan {
         guard tension >= config.startThreshold else { return finish("below-threshold") }
-        // Confidence belongs to a currently driving signal, not a stale
-        // dominant state value or unrelated high-confidence observation.
         let weights: [(QualiaSignal, Float)] = [(.suspense, 1), (.threat, 0.8), (.urgency, 0.6)]
         let driver = weights.first { signal, weight in
             guard context.analyzerCapabilities.signals.contains(signal),

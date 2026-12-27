@@ -17,7 +17,6 @@ public struct CoreMLAnalyzerConfiguration: Sendable {
 
     public let computeUnits: ComputeUnits
     public let diagnosticsSink: any QualiaDiagnosticsSink
-    /// Called synchronously on the worker. Keep this callback short; it never receives text or token IDs.
     public let diagnostics: (@Sendable (CoreMLRuntimeEvent) -> Void)?
 
     public init(computeUnits: ComputeUnits = .cpuOnly, diagnostics: (@Sendable (CoreMLRuntimeEvent) -> Void)? = nil,
@@ -44,8 +43,6 @@ public struct CoreMLRuntimeEvent: Sendable {
     public let truncatedTokenCount: Int?
 }
 
-/// A local, manifest-selected text classifier. The first execution profile is documented in
-/// `Packages/QualiaCoreML/README.md`; unsupported contracts fail at initialization.
 public struct CoreMLQualiaAnalyzer: QualiaAnalyzing {
     public var diagnosticIdentity: QualiaDiagnosticIdentity? {
         .init(identifier: identity.identifier, version: identity.version)
@@ -87,9 +84,6 @@ public struct CoreMLQualiaAnalyzer: QualiaAnalyzing {
     }
 }
 
-/// MLModel and all per-call Core ML objects stay on this actor. Both isolated entry points
-/// are synchronous: there is no suspension from preparation through synchronous prediction.
-/// Consequently at most one prediction can execute per instance, even under concurrent callers.
 private actor CoreMLWorker {
     let source: QualiaResolvedModel
     let configuration: CoreMLAnalyzerConfiguration
@@ -182,7 +176,6 @@ private actor CoreMLWorker {
             try Task.checkCancellation()
             let output: any MLFeatureProvider
             do {
-                // Selects the synchronous Core ML API, not the reentrant async overload.
                 output = try state.model.prediction(from: features, options: MLPredictionOptions())
             } catch {
                 try Task.checkCancellation()

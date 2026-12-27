@@ -1,5 +1,4 @@
 public protocol QualiaClock: Sendable {
-    /// Monotonic time relative to a stable origin, not wall-clock time.
     var now: Duration { get }
     func sleep(for duration: Duration) async throws
 }
@@ -43,8 +42,6 @@ public struct QualiaCommandExecution: Hashable, Sendable {
     public let outcome: Outcome
 }
 
-/// Contains attempted commands only, in order. Execution stops at the first
-/// failure; plannedCommandCount also accounts for commands that were not tried.
 public struct QualiaExecutionSummary: Hashable, Sendable {
     public let plannedCommandCount: Int
     public let commands: [QualiaCommandExecution]
@@ -69,7 +66,6 @@ public struct QualiaResponse: Sendable {
 public struct QualiaSessionDependencies: Sendable {
     public let analyzer: any QualiaAnalyzing
     public let languageResolver: any QualiaLanguageResolving
-    /// The concrete generic window exposes the same bounds for retained history.
     public let contextWindow: QualiaContextWindow
     public let stateReducer: any QualiaSceneReducing
     public let reactionPolicy: any QualiaReactionPolicy

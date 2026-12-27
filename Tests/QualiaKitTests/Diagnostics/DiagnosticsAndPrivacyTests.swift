@@ -126,8 +126,6 @@ final class DiagnosticsAndPrivacyTests: XCTestCase {
         let none = try await accept("c", session: session, fixture: fixture)
         XCTAssertTrue(none.execution.commands.isEmpty)
         XCTAssertTrue(renderer.activeEffects.isEmpty)
-        // Custom policy identifiers/facts can contain private strings. Standard
-        // diagnostics retain fingerprints, never the rationale or those strings.
         XCTAssertFalse(String(reflecting: diagnostics.events).contains("PRIVATE_POLICY"))
     }
 
@@ -170,8 +168,6 @@ final class DiagnosticsAndPrivacyTests: XCTestCase {
             XCTAssertEqual(try process().commands.map { $0.command.diagnosticKind }, [.replace, .play])
             XCTAssertEqual(renderer.activeEffects.values.first?.pattern.playbackDuration, .seconds(2))
 
-            // Both the physical player and executor advance against this clock.
-            // Completion happens without a stop command or another observation.
             clock.set(.seconds(completionTime))
             renderer.expireEffects()
             XCTAssertTrue(renderer.activeEffects.isEmpty)
@@ -310,7 +306,6 @@ final class DiagnosticsAndPrivacyTests: XCTestCase {
         XCTAssertEqual(stateAndPolicy.count, 100)
         XCTAssertEqual(dispatch.count, 100)
         let overhead = zip(preparation, stateAndPolicy).map(+).sorted()
-        // Evidence for this local fixture, not a physical-device latency promise.
         print("Diagnostics benchmark: non-model p95=\(overhead[94]), dispatch p95=\(dispatch.sorted()[94])")
         XCTAssertLessThan(overhead[94], .milliseconds(5))
     }

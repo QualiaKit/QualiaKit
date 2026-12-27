@@ -16,7 +16,7 @@ extension SessionOrchestrationTests {
         let suspend = Task { try await session.suspend() }
         for task in [reset, suspend] {
             do { try await task.value }
-            catch is CancellationError { /* A newer lifecycle request superseded this one. */ }
+            catch is CancellationError { }
         }
         let snapshot = await session.snapshot
         XCTAssertEqual(snapshot.lifecycle, .suspended)
@@ -51,7 +51,7 @@ extension SessionOrchestrationTests {
         XCTAssertEqual(bPlayer.stopCount, 0)
 
         backend.nextStartFailsAfterPlaying = true
-        backend.nextStopFailures = 2 // Rollback, then first reset; retry must succeed.
+        backend.nextStopFailures = 2
         let failed = try await accept("a-failed-accent", session: a, fixture: fixture, suspense: 0, impact: 1)
         XCTAssertEqual(failed.execution.failure, .playerStartFailed)
         XCTAssertEqual(renderer.pendingCleanupPlayerCount, 1)

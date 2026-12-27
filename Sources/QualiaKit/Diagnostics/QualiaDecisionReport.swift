@@ -1,26 +1,10 @@
 import Foundation
 
-/// A bounded, local explanation of redacted runtime events.
-///
-/// This value never inspects input, observations, policy facts, or adapter error
-/// descriptions. Identities and language remain fingerprints, and observations
-/// expose counts rather than scores. It performs no logging or transport.
-/// Construction is synchronous and actor-neutral.
 public struct QualiaDecisionReport: Sendable {
-    /// Ordered descriptions of the most recent events, including session/generation correlation.
     public let lines: [String]
-    /// Events excluded by this report's bound; a recording sink may have dropped others earlier.
     public let omittedEventCount: Int
-    /// A plain-text rendering suitable for an explicitly enabled local debug view.
     public var text: String { lines.joined(separator: "\n") }
 
-    /// Formats up to `maximumEvents` from the end of a diagnostic snapshot.
-    ///
-    /// - Parameters:
-    ///   - events: A snapshot of structured events, never raw text or response objects.
-    ///   - maximumEvents: A bound in `1...4096`; defaults to 200.
-    /// - Throws: `QualiaError.invalidConfiguration` for an invalid bound.
-    /// - Note: Output wording is intended for people, not as a persisted parsing schema.
     public init(events: [QualiaDiagnosticEvent], maximumEvents: Int = 200) throws {
         guard (1...4096).contains(maximumEvents) else {
             throw QualiaError.invalidConfiguration(reason: .configuration)

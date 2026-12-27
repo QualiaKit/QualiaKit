@@ -1,4 +1,3 @@
-/// Typed validation failures for scene reducer configuration.
 public enum QualiaSceneConfigurationError: Error, Hashable, Sendable {
     case invalidSmoothingHalfLife
     case invalidDecayHalfLife
@@ -8,17 +7,11 @@ public enum QualiaSceneConfigurationError: Error, Hashable, Sendable {
     case invalidPhaseSignal(QualiaSignal)
 }
 
-/// The meaning of an absent continuous signal in a later observation.
-///
-/// Missing evidence remains distinct from an explicitly observed score of
-/// zero. A missing value can either retain the previous state or decay toward
-/// a configured neutral baseline.
 public enum QualiaMissingDataPolicy: Hashable, Sendable {
     case preserve
     case decay(halfLife: Duration, toward: Float)
 }
 
-/// Time-aware behavior for one continuous scene value.
 public struct QualiaContinuousSignalConfiguration: Hashable, Sendable {
     public let smoothingHalfLife: Duration
     public let missingDataPolicy: QualiaMissingDataPolicy
@@ -50,16 +43,11 @@ public struct QualiaContinuousSignalConfiguration: Hashable, Sendable {
     }
 }
 
-/// Selects whether an observed signal accumulates in scene state or is emitted
-/// only on the current transition.
 public enum QualiaSignalReduction: Hashable, Sendable {
     case continuous(QualiaContinuousSignalConfiguration)
-    /// Preserve every explicitly observed score as transition-local evidence.
-    /// Qualification thresholds belong to reaction policy.
     case event
 }
 
-/// Thresholds and driving signals for deterministic phase calculation.
 public struct QualiaScenePhaseConfiguration: Hashable, Sendable {
     public let signals: Set<QualiaSignal>
     public let idleThreshold: Float
@@ -86,10 +74,6 @@ public struct QualiaScenePhaseConfiguration: Hashable, Sendable {
     }
 }
 
-/// Immutable, validated configuration for `QualiaSceneReducer`.
-///
-/// Signals absent from `signals` use the neutral default: they are ignored and
-/// neither stored nor emitted as events.
 public struct QualiaSceneReducerConfiguration: Sendable {
     public let signals: [QualiaSignal: QualiaSignalReduction]
     public let valence: QualiaContinuousSignalConfiguration?
@@ -111,10 +95,6 @@ public struct QualiaSceneReducerConfiguration: Sendable {
         self.phase = phase
     }
 
-    /// Built-in configuration for the flagship narrative path.
-    ///
-    /// Suspense and threat accumulate and decay over time. Impact remains a
-    /// transition-local event. Unconfigured custom signals are ignored.
     public static let narrative: Self = {
         let continuous = try! QualiaContinuousSignalConfiguration(
             smoothingHalfLife: .seconds(1),
@@ -137,8 +117,6 @@ public struct QualiaSceneReducerConfiguration: Sendable {
         )
     }()
 
-    /// Retains the standard valence dimension for the explicitly named
-    /// sentiment-preview policy. It does not infer narrative signals.
     public static let sentimentPreview: Self = {
         do {
             let valence = try QualiaContinuousSignalConfiguration(
@@ -160,8 +138,6 @@ public struct QualiaSceneReducerConfiguration: Sendable {
 }
 
 public extension QualiaSignal {
-    /// Standard narrative convenience. Custom signal identifiers remain fully
-    /// supported through `QualiaSignal`'s open string-backed representation.
     static let suspense: Self = "suspense"
     static let threat: Self = "threat"
     static let impact: Self = "impact"

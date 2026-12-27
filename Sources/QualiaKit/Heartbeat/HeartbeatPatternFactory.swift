@@ -1,5 +1,3 @@
-/// Validated physical parameters for one double-beat cycle. These evaluation
-/// bounds are not a claim about the reader's pulse or physiological accuracy.
 public struct HeartbeatParameters: Hashable, Sendable {
     public let beatsPerMinute: Double
     public let intensity: HapticValue
@@ -23,9 +21,6 @@ public struct HeartbeatParameters: Hashable, Sendable {
     }
 }
 
-/// Pure, deterministic lub/dub factory. Playback is always finite, including
-/// when no later scene transition arrives. Replacement must use the remaining
-/// duration of the original segment, rather than renew it implicitly.
 public struct HeartbeatPatternFactory: Sendable {
     public init() {}
 

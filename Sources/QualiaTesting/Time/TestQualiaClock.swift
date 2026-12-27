@@ -1,10 +1,7 @@
 import Foundation
 import QualiaKit
 
-/// Manually advanced monotonic clock. Sleeping suspends until its deadline;
-/// cancellation and advancement are serialized and resume each sleeper once.
 public final class TestQualiaClock: QualiaClock, @unchecked Sendable {
-    // All mutable state, including Ticket fields, is protected by `lock`.
     private final class Ticket: @unchecked Sendable {
         enum Condition { case deadline(Duration), sleepCount(Int) }
         let condition: Condition
@@ -45,8 +42,6 @@ public final class TestQualiaClock: QualiaClock, @unchecked Sendable {
         try await wait(Ticket(.deadline(now + duration)))
     }
 
-    /// Scheduling barrier for tests: advance time only after the requested
-    /// number of sleeps is registered. This wait itself is cancellable.
     public func waitUntilSleeping(count: Int = 1) async throws {
         guard count > 0 else { throw QualiaTestingError.invalidWaitCount }
         try await wait(Ticket(.sleepCount(count)))

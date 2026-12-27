@@ -36,7 +36,6 @@ enum RuntimeOutputAdapter {
         guard probabilities.allSatisfy({ $0.isFinite && (0...1).contains($0) }) else {
             throw CoreMLRuntimeError.invalidNumericOutput
         }
-        // This tolerance only validates a probability distribution; values are never renormalized.
         if classification == "exclusive",
            abs(probabilities.reduce(0, +) - 1) > 0.00001 {
             throw CoreMLRuntimeError.invalidNumericOutput

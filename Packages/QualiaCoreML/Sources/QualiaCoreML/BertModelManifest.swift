@@ -1,8 +1,6 @@
 import Foundation
 import QualiaKit
 
-/// The portable description of an app-supplied BERT sequence classifier.
-/// This is a separate contract from the original audited Core ML profile.
 struct BertModelManifest: Decodable, Sendable {
     let schemaVersion: Int
     let kind: String
@@ -17,7 +15,6 @@ struct BertModelManifest: Decodable, Sendable {
 
     struct Sequence: Decodable, Sendable {
         let maximumLength: Int
-        /// singleText or contextThenText, even when context is empty.
         let template: String
         let contextSeparator: String
         let padding: String
@@ -34,7 +31,6 @@ struct BertModelManifest: Decodable, Sendable {
         let dataType: String
         let classification: String
         let transform: String
-        /// Array order is the tensor's class axis; no inferred label semantics.
         let labels: [Label]
         struct Label: Decodable, Sendable {
             let name: String
