@@ -30,10 +30,22 @@ extension DiagnosticsAndPrivacyTests {
                 }
             }
         }
-        let privacyURL = root.appendingPathComponent("Examples/QualiaExample/QualiaExample/PrivacyInfo.xcprivacy")
-        let privacy = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: privacyURL), format: nil) as? [String: Any])
-        XCTAssertEqual(privacy["NSPrivacyTracking"] as? Bool, false)
-        XCTAssertEqual((privacy["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
-        XCTAssertEqual((privacy["NSPrivacyAccessedAPITypes"] as? [Any])?.count, 0)
+        for app in ["Signal", "Postmark"] {
+            let privacyURL = root.appendingPathComponent("Examples/\(app)/\(app)/PrivacyInfo.xcprivacy")
+            let privacy = try XCTUnwrap(PropertyListSerialization.propertyList(
+                from: Data(contentsOf: privacyURL), format: nil
+            ) as? [String: Any])
+            XCTAssertEqual(privacy["NSPrivacyTracking"] as? Bool, false, app)
+            XCTAssertEqual((privacy["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0, app)
+            let access = try XCTUnwrap(privacy["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+            if app == "Postmark" {
+                // Postmark persists the haptics toggle in @AppStorage.
+                XCTAssertEqual(access.count, 1)
+                XCTAssertEqual(access.first?["NSPrivacyAccessedAPIType"] as? String, "NSPrivacyAccessedAPICategoryUserDefaults")
+                XCTAssertEqual(access.first?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["CA92.1"])
+            } else {
+                XCTAssertTrue(access.isEmpty, app)
+            }
+        }
     }
 }

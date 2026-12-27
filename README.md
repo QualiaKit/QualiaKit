@@ -19,7 +19,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
   <a href="https://swiftpackageindex.com/QualiaKit/QualiaKit">Swift Package Index</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#run-the-example-app">Example App</a> ·
+  <a href="#sample-apps">Sample Apps</a> ·
   <a href="#modules-and-customization">Modules</a>
 </p>
 
@@ -131,15 +131,20 @@ the unrounded score. It plays a pulse when the distance from `0.5` is at least
 
 <a name="run-the-example"></a>
 
-## Run the example app
+<a name="run-the-example-app"></a>
 
-1. Clone the repository and open [QualiaExample.xcodeproj](Examples/QualiaExample/QualiaExample.xcodeproj) in **Xcode 16.4+**.
-2. Select your signing team and run on a compatible iPhone.
-3. Try positive, negative, and neutral text. Turn haptics off and analyze the same text again to compare the results.
+## Sample apps
 
-The [SwiftUI screen](Examples/QualiaExample/QualiaExample/ContentView.swift) shows
-the full integration. For a branching radio mystery and a photo journal, explore
-[Signal and Postmark in QualiaDocs](https://qualiakit.github.io/QualiaDocs/examples/).
+Open [Signal](Examples/Signal/Signal.xcodeproj) or [Postmark](Examples/Postmark/Postmark.xcodeproj)
+in **Xcode 16.4+** and run the matching scheme on iOS 17 or later. Both apps use the
+QualiaKit 5.0.0 package in this checkout.
+
+- In Signal, choose how to answer a midnight radio call. [Radio.swift](Examples/Signal/Signal/Radio.swift)
+  keeps one session across the story.
+- In Postmark, compare the tone of two postcards. [ToneReader.swift](Examples/Postmark/Postmark/ToneReader.swift)
+  shows the score even when playback fails.
+
+See the [screenshots and walkthroughs](https://qualiakit.github.io/QualiaDocs/examples/).
 
 <a name="other-integrations"></a>
 <a name="custom-models-and-reactions"></a>

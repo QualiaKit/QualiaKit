@@ -64,8 +64,10 @@ jobs:
           for scheme in QualiaKit QualiaCoreML Qualia QualiaBert; do
             xcodebuild build -scheme "$scheme" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
           done
-      - name: Build minimal example
-        run: >-
-          xcodebuild build -project Examples/QualiaExample/QualiaExample.xcodeproj
-          -scheme QualiaExample -configuration Release -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO
+      - name: Test and build sample apps
+        run: |
+          swift test --package-path Examples
+          for app in Signal Postmark; do
+            xcodebuild build -project "Examples/$app/$app.xcodeproj" -scheme "$app" -configuration Release \
+              -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+          done
