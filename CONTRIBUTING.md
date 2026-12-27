@@ -20,8 +20,12 @@ xcodebuild build -project Examples/QualiaExample/QualiaExample.xcodeproj \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-CI runs on Xcode 16.4 and 26.6. Keep strict concurrency checks passing. Tests for
-the ready-made feedback component run with a recording renderer, without a device.
+Pushes and pull requests run CI on Intel Macs with Xcode 16.4 and 26.6.
+To test both versions on Apple Silicon, open **Actions → CI → Run workflow**
+and select **Run both Xcode versions on Apple Silicon**.
+
+Keep strict concurrency checks passing. Tests for the ready-made feedback
+component run with a recording renderer, without a device.
 The `Tests/Consumer` package checks public imports without `@testable` access.
 See [Tools](Tools/README.md) for fixture generators and protected model checks.
 

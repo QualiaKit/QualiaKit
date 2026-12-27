@@ -5,6 +5,12 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Run both Xcode versions on Apple Silicon
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,12 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-15-intel
+            arm_runner: macos-15
             xcode: '16.4'
-          - runner: macos-26
+          - runner: macos-26-intel
+            arm_runner: macos-26
             xcode: '26.6'
-    # Use a separate runner pool for PRs while keeping Apple Silicon coverage on pushes.
-    runs-on: ${{ github.event_name == 'pull_request' && format('{0}-intel', matrix.runner) || matrix.runner }}
+    # GitHub has cancelled arm64 jobs before checkout during capacity shortages.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.apple_silicon && matrix.arm_runner || matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
