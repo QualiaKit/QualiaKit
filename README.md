@@ -27,7 +27,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 ![QualiaKit visual demo](qualia-demo.gif)
 
-<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the unreleased API on this branch.</sub>
+<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses QualiaKit 5.0.0.</sub>
 
 ## Why QualiaKit?
 
@@ -39,23 +39,27 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 ## Installation
 
-This branch requires **Swift 5.9+** and **iOS 17+ or macOS 14+** for all products.
+QualiaKit 5.0.0 requires **Swift 5.9+** and **iOS 17+ or macOS 14+** for all products.
 
-In Xcode, choose **File → Add Package Dependencies**, paste the URL below,
-and add the **QualiaKit** product to your app target.
+In Xcode, choose **File → Add Package Dependencies** and paste the URL below.
+Select **Up to Next Major Version** starting at `5.0.0` and add the **QualiaKit**
+product to your app target.
 
 ```text
 https://github.com/QualiaKit/QualiaKit.git
 ```
 
-Choose the dependency rule that matches the API you want.
+In `Package.swift`, add this entry to the package’s `dependencies` array.
 
-| API | Xcode dependency rule | SwiftPM dependency |
-| --- | --- | --- |
-| [Stable 4.x Quick Start](https://github.com/QualiaKit/QualiaKit/blob/4.0.0/README.md#quick-start) for iOS 16+ and macOS 13+ | Up to Next Major Version from `4.0.0` | `.package(url: "https://github.com/QualiaKit/QualiaKit.git", from: "4.0.0")` |
-| [Unreleased Quick Start](#quick-start) for iOS 17+ and macOS 14+ | Branch `main` | `.package(url: "https://github.com/QualiaKit/QualiaKit.git", branch: "main")` |
+```swift
+.package(url: "https://github.com/QualiaKit/QualiaKit.git", from: "5.0.0")
+```
 
 Add `.product(name: "QualiaKit", package: "QualiaKit")` to your target’s dependencies.
+
+**Upgrading from 4.x?** Read the [SentimentFeedback migration steps](#migrating-sentimentfeedback-from-4x)
+before changing your dependency. Apps that still need iOS 16 or macOS 13 can keep
+`from: "4.0.0"` and use the [4.0.0 Quick Start](https://github.com/QualiaKit/QualiaKit/blob/4.0.0/README.md#quick-start).
 
 **Upgrading from 1.x–3.x?** The `Qualia` and `QualiaBert` products remain available.
 See the [migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/)
@@ -135,11 +139,15 @@ the unrounded score. It plays a pulse when the distance from `0.5` is at least
 
 ### Migrating SentimentFeedback from 4.x
 
+SwiftPM keeps `from: "4.0.0"` on 4.x. To adopt 5.0.0, raise your app’s deployment
+target to at least iOS 17 or macOS 14 and change the dependency to `from: "5.0.0"`.
+In Xcode, set the minimum version of the **Up to Next Major Version** rule to `5.0.0`.
+
 Replace `@StateObject` with `@State` for the screen that owns `SentimentFeedback`.
 Pass the instance directly to child views. Use `@Bindable` in a child that needs
 a binding to `hapticsEnabled`. The Combine publishers are removed.
 
-| 4.x | New API |
+| 4.x | 5.0.0 |
 | --- | --- |
 | `feedback.isReady && !feedback.isProcessing` | `feedback.state.canAnalyze` |
 | `feedback.isProcessing` | Match `.analyzing` |

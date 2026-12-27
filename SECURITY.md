@@ -13,7 +13,8 @@ target: every ten business days while actively investigating. These are
 best-effort targets for a volunteer project, not contractual response guarantees.
 Disclosure follows a reviewed fix and reporter coordination, not an automatic timer.
 
-The latest stable minor line, currently **4.0.x**, receives security fixes.
+The latest stable minor line receives security fixes. Support moves from
+**4.0.x** to **5.0.x** when 5.0.0 is published.
 Maintainers also investigate reports against `main` and assess backports to
 legacy versions individually. Before each tag, update the supported version
 and record verification of the private reporting channel in the release evidence.
