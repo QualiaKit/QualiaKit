@@ -24,7 +24,6 @@ struct PostcardEditor: View {
                 VStack(spacing: 0) {
                     TravelPhoto(artwork: draft.artwork)
                         .aspectRatio(1.7, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 22))
                         .padding([.top, .horizontal], 20)
                     fields
                         .padding(22)
@@ -33,7 +32,7 @@ struct PostcardEditor: View {
                 .frame(maxWidth: 620)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.white.ignoresSafeArea())
+            .background(Color.paper.ignoresSafeArea())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

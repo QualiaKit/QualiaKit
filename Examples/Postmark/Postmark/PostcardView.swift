@@ -1,5 +1,11 @@
 import SwiftUI
 
+private extension Postcard {
+    func showsPlaceOnPhoto(at typeSize: DynamicTypeSize) -> Bool {
+        !typeSize.isAccessibilitySize && place.count <= 26
+    }
+}
+
 struct PhotoCarousel: View {
     let cards: [Postcard]
     @Binding var index: Int
@@ -10,102 +16,106 @@ struct PhotoCarousel: View {
         TabView(selection: $index) {
             ForEach(cards.indices, id: \.self) { position in
                 let card = cards[position]
-                TravelPhoto(artwork: card.artwork)
+                TravelPhoto(artwork: card.artwork, stickerSize: 110)
                     .overlay(alignment: .bottomLeading) {
-                        if !typeSize.isAccessibilitySize {
-                            location(card.place)
+                        if card.showsPlaceOnPhoto(at: typeSize) {
+                            Text(card.place.uppercased())
+                                .font(.system(size: 28, weight: .black).width(.condensed))
+                                .tracking(-0.7)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.55)
+                                .padding(.horizontal, 15)
+                                .padding(.vertical, 6)
+                                .background(card.artwork.tape, in: Tape())
+                                .rotationEffect(.degrees(-5))
+                                .padding(.horizontal, 10)
+                                .padding(.bottom, 18)
+                                .accessibilityLabel(card.place)
+                                .accessibilityAddTraits(.isHeader)
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                    .padding(.horizontal, 18)
+                    .padding(10)
                     .tag(position)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: index)
     }
+}
 
-    private func location(_ place: String) -> some View {
-        let parts = place.split(separator: ",", maxSplits: 1)
-        return VStack(alignment: .leading, spacing: 5) {
-            Text(parts.first.map(String.init) ?? place)
-                .font(.system(size: 54, weight: .semibold, design: .serif))
-                .tracking(-2.2)
-                .minimumScaleFactor(0.6)
-                .lineLimit(2)
-            if parts.count == 2 {
-                HStack(spacing: 5) {
-                    Image(systemName: "location.fill").imageScale(.small)
-                    Text(parts[1].trimmingCharacters(in: .whitespaces))
-                }
-                .font(.subheadline.weight(.medium))
-                .lineLimit(2)
-            }
+private struct Tape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let teeth = 8
+        let step = rect.height / CGFloat(teeth)
+        path.move(to: .zero)
+        path.addLine(to: CGPoint(x: rect.maxX, y: 0))
+        for i in 0..<teeth {
+            let y = CGFloat(i) * step
+            path.addLine(to: CGPoint(x: rect.maxX - 3, y: y + step / 2))
+            path.addLine(to: CGPoint(x: rect.maxX, y: y + step))
         }
-        .foregroundStyle(.white)
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
-                .padding(.top, -52)
+        path.addLine(to: CGPoint(x: 0, y: rect.maxY))
+        for i in 0..<teeth {
+            let y = rect.height - CGFloat(i) * step
+            path.addLine(to: CGPoint(x: 3, y: y - step / 2))
+            path.addLine(to: CGPoint(x: 0, y: y - step))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(place)
-        .accessibilityAddTraits(.isHeader)
+        path.closeSubpath()
+        return path
     }
 }
 
 struct PostcardView: View {
     let postcard: Postcard
-    let position: Int
-    let count: Int
-    let move: (Int) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if typeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 10) {
+            if !postcard.showsPlaceOnPhoto(at: typeSize) {
                 Text(postcard.place)
-                    .font(.system(.title, design: .serif, weight: .semibold))
+                    .font(.title.bold().width(.condensed))
                     .accessibilityAddTraits(.isHeader)
             }
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading))
-                : AnyLayout(HStackLayout())
-            layout {
-                Text(postcard.date, format: .dateTime.day().month(.wide).year())
-                    .foregroundStyle(Color.ink.opacity(0.65))
-                if count > 1 {
-                    Spacer(minLength: 0)
-                    pageControls
+            HStack(spacing: 8) {
+                Image(systemName: "envelope.fill")
+                    .accessibilityHidden(true)
+                Text(postcard.date, format: .dateTime.day().month(.abbreviated).year())
+                    .textCase(.uppercase)
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize {
+                    Cancellation()
+                        .stroke(lineWidth: 1.5)
+                        .frame(width: 68, height: 18)
+                        .accessibilityHidden(true)
                 }
             }
-            .font(.subheadline.weight(.medium))
+            .font(.system(.subheadline, design: .monospaced, weight: .medium))
             Text(postcard.message)
-                .font(.title3)
-                .lineSpacing(5)
+                .font(.system(.title2, design: .serif, weight: .medium))
+                .tracking(-0.55)
+                .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 5)
     }
+}
 
-    private var pageControls: some View {
-        HStack(spacing: 0) {
-            Button { move(-1) } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+private struct Cancellation: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for row in 0...2 {
+            let y = CGFloat(row) * 6 + 3
+            path.move(to: CGPoint(x: 0, y: y))
+            for i in 1...4 {
+                path.addQuadCurve(
+                    to: CGPoint(x: CGFloat(i) * rect.width / 4, y: y),
+                    control: CGPoint(x: (CGFloat(i) - 0.5) * rect.width / 4, y: y + (i.isMultiple(of: 2) ? 5 : -5))
+                )
             }
-            .accessibilityLabel("Previous postcard")
-            Text("\(position + 1) / \(count)")
-                .monospacedDigit()
-                .accessibilityLabel("Postcard \(position + 1) of \(count)")
-            Button { move(1) } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Next postcard")
         }
-        .buttonStyle(.plain)
-        .padding(.trailing, -14)
+        return path
     }
 }
 
@@ -126,10 +136,9 @@ struct AlbumGallery: View {
                             dismiss()
                         } label: {
                             VStack(alignment: .leading, spacing: 5) {
-                                TravelPhoto(artwork: card.artwork)
+                                TravelPhoto(artwork: card.artwork, stickerSize: 60)
                                     .aspectRatio(0.86, contentMode: .fit)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                    .overlay(alignment: .topTrailing) {
+                                    .overlay(alignment: .topLeading) {
                                         if selected == position {
                                             Image(systemName: "checkmark.circle.fill")
                                                 .symbolRenderingMode(.palette)
@@ -144,7 +153,9 @@ struct AlbumGallery: View {
                                     .font(.footnote)
                                     .foregroundStyle(Color.ink.opacity(0.65))
                             }
+                            .padding(8)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.paper, in: RoundedRectangle(cornerRadius: 22))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selected == position ? .isSelected : [])
@@ -152,6 +163,7 @@ struct AlbumGallery: View {
                 }
                 .padding(18)
             }
+            .background(Postcard.Photo.coast.background.ignoresSafeArea())
             .navigationTitle("Album")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

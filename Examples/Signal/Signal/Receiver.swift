@@ -1,16 +1,17 @@
 import SwiftUI
 
 extension Color {
-    static let frequency = Color(red: 0.73, green: 1, blue: 0.68)
-    static let night = Color(red: 0.043, green: 0.055, blue: 0.066)
+    static let frequency = Color(red: 1, green: 0.63, blue: 0.79)
+    static let shortwave = Color(red: 0.54, green: 0.71, blue: 1)
+    static let night = Color(red: 0.066, green: 0.064, blue: 0.076)
 }
 
 extension Transmission {
-    var photo: String {
+    var artwork: (cover: String, photo: String) {
         switch self {
-        case .nightWatch, .homecoming, .reliefKeeper: return "Lighthouse"
-        case .callSign, .lastEntry, .timeLoop, .lowTide: return "Undertow"
-        case .secondLight, .crossing, .reflection: return "Breakwater"
+        case .nightWatch, .homecoming, .reliefKeeper: return ("Beacon", "Lighthouse")
+        case .callSign, .lastEntry, .timeLoop, .lowTide: return ("Tern", "Undertow")
+        case .secondLight, .crossing, .reflection: return ("Trawler", "Breakwater")
         }
     }
 }
@@ -26,17 +27,14 @@ struct Receiver: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let width = min(geometry.size.width, 540)
             let height = geometry.size.height
-            let horizon = min(395, height * 0.36)
             ScrollView {
-                Watch(radio: radio, horizon: horizon) { showingLog = true }
-                    .frame(maxWidth: 560, minHeight: height)
-                    .frame(maxWidth: .infinity)
-                    .background(alignment: .top) {
-                        Seascape(photo: radio.current.photo)
-                            .frame(height: horizon + 128 + geometry.safeAreaInsets.top)
-                            .offset(y: -geometry.safeAreaInsets.top)
-                    }
+                Watch(radio: radio, coverWidth: min(width, max(240, height * 0.51))) {
+                    showingLog = true
+                }
+                .frame(width: width)
+                .frame(maxWidth: .infinity, minHeight: height)
             }
             .id(radio.current)
             .scrollIndicators(.hidden)
@@ -59,100 +57,96 @@ struct Receiver: View {
     }
 }
 
-private struct Seascape: View {
-    let photo: String
-
-    var body: some View {
-        Color.night
-            .overlay {
-                Image(photo)
-                    .resizable()
-                    .scaledToFill()
-            }
-            .clipped()
-            .overlay {
-                LinearGradient(stops: [
-                    .init(color: .black.opacity(0.58), location: 0),
-                    .init(color: .clear, location: 0.44),
-                    .init(color: .clear, location: 0.57),
-                    .init(color: .night.opacity(0.8), location: 0.81),
-                    .init(color: .night, location: 1)
-                ], startPoint: .top, endPoint: .bottom)
-            }
-            .accessibilityHidden(true)
-            .allowsHitTesting(false)
-    }
-}
-
 @MainActor
 private struct Watch: View {
     @ObservedObject var radio: Radio
-    let horizon: CGFloat
+    let coverWidth: CGFloat
     let openLog: () -> Void
     @AccessibilityFocusState private var readingTitle: Bool
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 46.0
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 40.0
 
     private var passage: Passage { radio.current.passage }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: 0) {
             header
-                .frame(minHeight: horizon, alignment: .top)
+            cover
             transmission
-            Spacer(minLength: 26)
+            Spacer(minLength: 22)
             replies
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 14)
+        .padding(.bottom, 12)
         .foregroundStyle(.white)
         .onAppear { readingTitle = radio.current != .nightWatch }
     }
 
     private var header: some View {
-        HStack(spacing: 9) {
-            Image(systemName: "waveform")
-                .font(.title2.weight(.semibold))
+        HStack(spacing: 8) {
+            Image(systemName: "antenna.radiowaves.left.and.right")
+                .font(.title3)
                 .foregroundStyle(Color.frequency)
                 .accessibilityHidden(true)
-            Text("Signal")
-                .font(.title2.bold())
-                .tracking(-0.9)
+            Text("GULL ROCK")
             Spacer()
             Button(action: openLog) {
-                Image(systemName: "list.bullet")
-                    .font(.system(size: 18, weight: .medium))
-                    .frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: Circle())
+                HStack(spacing: 8) {
+                    Text("LOG")
+                    Image(systemName: "book.closed.fill")
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Station log and haptics")
         }
-        .padding(.top, 8)
+        .font(.system(.subheadline, design: .monospaced, weight: .semibold))
+        .padding(.horizontal, 22)
+    }
+
+    private var cover: some View {
+        VStack(spacing: -coverWidth * 0.106) {
+            Text("SIGNAL")
+                .font(.system(size: coverWidth * 0.48, weight: .black).width(.condensed))
+                .tracking(-coverWidth * 0.003)
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: coverWidth * 0.925)
+                .scaleEffect(x: 1, y: 1.32)
+                .frame(height: coverWidth * 0.334)
+                .foregroundStyle(Color.frequency)
+                .accessibilityLabel("Signal")
+            Image(radio.current.artwork.cover)
+                .resizable()
+                .scaledToFit()
+                .frame(width: coverWidth)
+                .accessibilityHidden(true)
+        }
     }
 
     private var transmission: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 15) {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 14) {
                 Text("CH 16")
                     .accessibilityLabel("Channel 16")
-                RadioWave(suspense: CGFloat(radio.suspense ?? passage.suspense))
+                let suspense = radio.suspense ?? passage.suspense
+                RadioWave(suspense: CGFloat(suspense))
                     .stroke(style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-                    .frame(height: 40)
+                    .frame(height: 42)
                     .accessibilityLabel("Story tension")
-                    .accessibilityValue(Text(Double(radio.suspense ?? passage.suspense), format: .percent))
+                    .accessibilityValue(Text(Double(suspense), format: .percent))
                 Text(passage.time)
             }
-            .font(.system(.subheadline, design: .monospaced, weight: .medium))
-            .foregroundStyle(Color.frequency)
+            .font(.system(.subheadline, design: .monospaced, weight: .semibold))
+            .foregroundStyle(Color.shortwave)
             Text(passage.title)
-                .font(.system(size: titleSize, weight: .medium))
-                .tracking(-2.2)
+                .font(.system(size: titleSize, weight: .bold).width(.condensed))
+                .tracking(-titleSize * 0.02)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($readingTitle)
             Text(passage.text)
                 .font(.title3)
-                .foregroundStyle(.white.opacity(0.81))
-                .lineSpacing(5)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
             if let warning = radio.warning {
                 Button("\(warning) Retry", action: radio.retry)
@@ -160,50 +154,58 @@ private struct Watch: View {
                     .frame(minHeight: 44)
             }
         }
+        .padding(.horizontal, 22)
     }
 
-    @ViewBuilder private var replies: some View {
-        if passage.replies.isEmpty {
-            Text("\(radio.endings.count) of \(Transmission.endings.count) endings found")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 14)
-            Button(action: radio.replay) {
-                Label("Start another watch", systemImage: "arrow.counterclockwise")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(ReplyStyle())
-        } else {
-            VStack(spacing: 12) {
+    private var replies: some View {
+        VStack(spacing: 9) {
+            if passage.replies.isEmpty {
+                Text("\(radio.endings.count) of \(Transmission.endings.count) endings found")
+                    .font(.subheadline.monospaced())
+                    .padding(.bottom, 4)
+                Button(action: radio.replay) {
+                    Label("Start another watch", systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ReplyStyle(color: .frequency))
+            } else {
                 ForEach(passage.replies, id: \.destination) { reply in
+                    let color: Color = reply.destination == passage.replies.first?.destination ? .frequency : .shortwave
                     Button { radio.choose(reply) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: 8) {
                             Text(reply.title)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right")
-                                .font(.body)
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(color)
+                                .frame(width: 40, height: 40)
+                                .background(Color.night, in: Circle())
                                 .accessibilityHidden(true)
                         }
                     }
-                    .buttonStyle(ReplyStyle())
+                    .buttonStyle(ReplyStyle(color: color))
                 }
             }
         }
+        .padding(.horizontal, 16)
     }
 }
 
 private struct ReplyStyle: ButtonStyle {
+    let color: Color
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
-            .padding(.horizontal, 22)
-            .padding(.vertical, 16)
-            .frame(minHeight: 60)
-            .background(.white.opacity(configuration.isPressed ? 0.22 : 0.095), in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.12)))
-            .contentShape(Capsule())
+            .font(.body.weight(.semibold))
+            .tracking(-0.4)
+            .foregroundStyle(Color.night)
+            .padding(.leading, 20)
+            .padding([.vertical, .trailing], 7)
+            .frame(minHeight: 54)
+            .background(color, in: RoundedRectangle(cornerRadius: 27))
+            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 

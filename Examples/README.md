@@ -5,13 +5,14 @@ Each app uses the Swift package at the root of this checkout. Keep the directory
 structure intact. Run on a simulator to see results, or choose a signing team
 and a compatible iPhone to feel the haptics.
 
-| [Signal](Signal/Signal.xcodeproj) | [Postmark](Postmark/Postmark.xcodeproj) |
-| --- | --- |
-| <img src="Previews/signal.webp" width="300" alt="Gull Rock lighthouse and a choice of two radio replies"> | <img src="Previews/postmark.webp" width="300" alt="A photo postcard from Cefalù and its sentiment score"> |
-| Follow a midnight radio call through eight paths to four endings. | Write and save photo postcards. Compare the tone of a joyful swim and a sad departure. |
+| [Signal](Signal/Signal.xcodeproj) | [Postmark](Postmark/Postmark.xcodeproj) | [QualiaExample](QualiaExample/QualiaExample.xcodeproj) |
+| --- | --- | --- |
+| <img src="Previews/signal.webp" width="260" alt="A watchful lighthouse and a choice of two radio replies"> | <img src="Previews/postmark.webp" width="260" alt="A postcard from Cefalù and its sentiment score"> | <img src="Previews/qualia-example.webp" width="260" alt="An orange mascot above an editable speech bubble"> |
+| [Receiver.swift](Signal/Signal/Receiver.swift) layers the cover art over the title and draws the suspense waveform. | [PostcardView.swift](Postmark/Postmark/PostcardView.swift) lays out the photo, tape and note. | [ContentView.swift](QualiaExample/QualiaExample/ContentView.swift) puts the editor and result in one speech bubble. |
 
-The screenshots come from an iPhone 17 Pro simulator running iOS 26.5.
-Both apps support iOS 16 and later.
+The screenshots come from iPhone 17 Pro and iPhone 17 simulators running iOS 26.5.
+All three apps support iOS 16 and later. When copying a view into another project,
+include its image sets from the app’s `Assets.xcassets` catalog.
 
 ## Signal
 
@@ -25,7 +26,9 @@ keeps one session for the story and limits the heartbeat to four seconds.
 
 Swipe the photo or use the arrows to change cards. Tap the grid to
 open your album or the plus button to choose a photo and write an English paragraph.
-The menu beside the waveform contains edit, delete and supported haptic controls.
+The ellipsis menu contains edit, delete and supported haptic controls.
+[TravelPhoto](Postmark/Postmark/TravelPhoto.swift) pairs each photo with a sticker
+and colors. The plane on the dotted route marks the score from 0 to 100.
 [ToneReader](Postmark/Postmark/ToneReader.swift) runs on-device sentiment
 analysis with optional haptics. [PostcardArchive](Postmark/Postmark/Postcard.swift)
 stores the cards and restores them on launch.
@@ -55,7 +58,8 @@ under the [Unsplash License](https://unsplash.com/license).
 
 For a single-screen integration, open [QualiaExample](QualiaExample/QualiaExample.xcodeproj)
 and start with [ContentView](QualiaExample/QualiaExample/ContentView.swift).
-Try the same text with haptics on and off.
+Try the same text with haptics on and off. Some simulators return no score.
+In that case, the speech bubble displays an explanation. Try the text on an iPhone.
 
 ## Tests
 

@@ -15,6 +15,7 @@ struct StationLog: View {
                             .tint(.frequency)
                     } else {
                         Label("Visual feedback only", systemImage: "waveform")
+                            .foregroundStyle(Color.shortwave)
                     }
                 } footer: {
                     Text(feedbackDescription)
@@ -23,16 +24,22 @@ struct StationLog: View {
                 Section("Tonight’s transmissions") {
                     ForEach(radio.history, id: \.self) { transmission in
                         let passage = transmission.passage
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Image(transmission.artwork.photo)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(height: 110)
+                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                                .accessibilityHidden(true)
                             HStack {
-                                Text(passage.title).font(.headline)
+                                Text(passage.title)
+                                    .font(.title2.bold().width(.condensed))
                                 Spacer()
                                 Text(passage.time)
                                     .font(.subheadline.monospaced())
                                     .foregroundStyle(Color.frequency)
                             }
                             Text(passage.text)
-                                .foregroundStyle(.secondary)
                                 .lineSpacing(3)
                         }
                         .padding(.vertical, 8)
@@ -43,6 +50,7 @@ struct StationLog: View {
                     ForEach(Transmission.endings, id: \.self) { ending in
                         if radio.endings.contains(ending) {
                             Label(ending.passage.title, systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(Color.frequency)
                         } else {
                             Label("Undiscovered", systemImage: "lock")
                                 .foregroundStyle(.secondary)
@@ -50,6 +58,8 @@ struct StationLog: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.night)
             .navigationTitle("Station log")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

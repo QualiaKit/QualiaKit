@@ -50,16 +50,13 @@ struct PostcardAlbum: View {
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
-                page(photoHeight: min(460, max(240, geometry.size.height * 0.46)))
+                page(width: min(geometry.size.width, 620), height: geometry.size.height)
                     .frame(maxWidth: 620, minHeight: geometry.size.height)
                     .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
         }
-        .background {
-            LinearGradient(colors: [.mist, .white, .white], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-        }
+        .background((current?.artwork ?? .coast).background.ignoresSafeArea())
         .disabled(isDeleting)
         .sheet(item: $draft) { card in
             let isNew = !cards.contains { $0.id == card.id }
@@ -79,52 +76,78 @@ struct PostcardAlbum: View {
         }
     }
 
-    private func page(photoHeight: CGFloat) -> some View {
-        VStack(spacing: 16) {
+    private func page(width: CGFloat, height: CGFloat) -> some View {
+        let photoHeight = min(480, max(185, height * 0.425))
+        return VStack(spacing: 12) {
+            Text("POSTMARK")
+                .font(.system(size: width * 0.25, weight: .black).width(.condensed))
+                .tracking(-width * 0.0025)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .fixedSize(horizontal: false, vertical: true)
+                .scaleEffect(x: 1, y: 1.07)
+                .frame(height: width * 0.192)
+                .accessibilityLabel("Postmark")
             header
             if let card = current {
-                PhotoCarousel(cards: cards, index: $index)
-                    .frame(height: photoHeight)
-                PostcardView(postcard: card, position: index, count: cards.count, move: move)
-                    .padding(.horizontal, 26)
+                VStack(spacing: 0) {
+                    PhotoCarousel(cards: cards, index: $index)
+                        .frame(height: photoHeight)
+                    PostcardView(postcard: card)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 22)
+                }
+                .background(Color.paper, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                 Spacer(minLength: 0)
                 ToneReader(postcard: card, edit: { draft = card }, delete: { confirmingDelete = true })
-                    .padding(.horizontal, 22)
             } else {
                 TravelPhoto(artwork: .coast)
                     .frame(height: photoHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: 30))
-                    .padding(.horizontal, 18)
                 Text("Where would you go back to?")
                     .font(.system(.largeTitle, design: .serif, weight: .semibold))
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 14)
                 Spacer(minLength: 0)
                 Button("Write your first postcard") { draft = Postcard() }
                     .buttonStyle(PostmarkButton())
-                    .padding(.horizontal, 22)
             }
         }
-        .padding(.bottom, 14)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Text("Postmark")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-1.6)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 6) {
             if !cards.isEmpty {
-                Button { showingAlbum = true } label: { AlbumIcon(symbol: "square.grid.2x2") }
+                Button { showingAlbum = true } label: { AlbumIcon(symbol: "square.grid.2x2.fill") }
                     .accessibilityLabel("Open album")
+                Spacer(minLength: 0)
+            }
+            if cards.count > 1 {
+                HStack(spacing: 0) {
+                    Button { move(-1) } label: {
+                        Image(systemName: "arrow.left").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Previous postcard")
+                    Text("\(index + 1) / \(cards.count)")
+                        .font(.system(.body, design: .monospaced, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityLabel("Postcard \(index + 1) of \(cards.count)")
+                        .padding(.horizontal, 5)
+                    Button { move(1) } label: {
+                        Image(systemName: "arrow.right").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Next postcard")
+                }
+                .font(.system(size: 18, weight: .medium))
+                .background(Color.paper, in: Capsule())
+                Spacer(minLength: 0)
             }
             Button { draft = Postcard() } label: { AlbumIcon(symbol: "plus") }
                 .accessibilityLabel("Write a postcard")
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.horizontal, 3)
     }
 
     private func move(_ step: Int) {

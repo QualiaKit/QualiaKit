@@ -34,7 +34,7 @@ struct ToneReader: View {
     var body: some View {
         let estimate = simulatorEstimate
         let needsReset = feedback.error != nil && estimate == nil
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             if let score = feedback.score ?? estimate?.score {
                 ToneScale(score: score)
             }
@@ -80,7 +80,7 @@ struct ToneReader: View {
             Image(systemName: "ellipsis")
                 .font(.title2.bold())
                 .frame(width: 58, height: 58)
-                .background(Color.ink.opacity(0.055), in: Circle())
+                .background(Color.paper, in: Circle())
         }
         .accessibilityLabel("Postcard actions")
     }
@@ -89,10 +89,11 @@ struct ToneReader: View {
 struct PostmarkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.title3.bold())
+            .tracking(-0.5)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 58)
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.paper)
             .background(Color.ink.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
             .contentShape(Capsule())
     }
@@ -100,34 +101,44 @@ struct PostmarkButton: ButtonStyle {
 
 private struct ToneScale: View {
     let score: Float
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var points: Int { Int((score * 100).rounded()) }
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text("Negative").foregroundStyle(Color.ink.opacity(0.65))
-                Spacer()
-                Text("\(points)/100").font(.headline.monospacedDigit())
-                Spacer()
-                Text("Positive").foregroundStyle(Color.ink.opacity(0.65))
-            }
-            GeometryReader { proxy in
-                Capsule()
-                    .fill(Color.mist)
-                    .frame(height: 5)
-                    .overlay(alignment: .leading) {
-                        Circle()
-                            .fill(Color.ink)
-                            .frame(width: 16, height: 16)
-                            .offset(x: (proxy.size.width - 16) * CGFloat(score))
-                    }
-                    .frame(maxHeight: .infinity)
-            }
-            .frame(height: 16)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            route
+            Text("\(points)/100")
+                .font(.system(.title3, design: .monospaced, weight: .bold))
         }
+        .padding(.horizontal, 12)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Text sentiment")
         .accessibilityValue("\(points) out of 100, from negative to positive")
+    }
+
+    private var route: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "minus")
+            GeometryReader { proxy in
+                let position = max(0, proxy.size.width - 32) * CGFloat(score)
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: 16))
+                    path.addLine(to: CGPoint(x: proxy.size.width, y: 16))
+                }
+                .stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 5]))
+                Image(systemName: "airplane")
+                    .font(.system(size: 20))
+                    .frame(width: 32, height: 32)
+                    .background(Color.paper, in: Circle())
+                    .offset(x: position)
+            }
+            .frame(height: 32)
+            Image(systemName: "plus")
+        }
+        .font(.headline)
     }
 }
