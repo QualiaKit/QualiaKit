@@ -2,18 +2,13 @@
 
 ## 5.0.0
 
-This release changes how SwiftUI screens observe sentiment feedback.
-Apps using `from: "4.0.0"` stay on 4.x until they opt into version 5.
-
 ### Breaking changes
 
-- All products now require iOS 17 or macOS 14. Apps targeting iOS 16 or
-  macOS 13 can stay on [4.0.0](https://github.com/QualiaKit/QualiaKit/tree/4.0.0).
-- `SentimentFeedback` adopts Observation. Use `@State` in SwiftUI and switch on
-  `feedback.state` to handle setup, analysis, and cleanup. A completed analysis
+- All products now require iOS 17 or macOS 14.
+- `SentimentFeedback` uses Observation and exposes a single `state` enum.
+  It distinguishes setup, analysis, and cleanup failures. A completed analysis
   includes the score, full response, and playback outcome even if the pulse failed.
-  The previous properties and Combine publishers are removed.
-  See [Migrating SentimentFeedback from 4.x](README.md#migrating-sentimentfeedback-from-4x).
+  The separate feedback properties and Combine publishers were removed.
 
 ### Other changes
 
