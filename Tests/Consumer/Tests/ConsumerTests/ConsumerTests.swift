@@ -43,7 +43,7 @@ final class DeveloperExperienceTests: XCTestCase {
     func testReadyMadeFeedbackWorksThroughPublicAPIWithoutHardware() async throws {
         let feedback = SentimentFeedback(hapticsEnabled: false)
         await feedback.setActive(true).value
-        XCTAssertTrue(feedback.isReady)
+        guard case .ready = feedback.state else { return XCTFail("Expected ready feedback") }
         let text = "This is a wonderful, joyful day!"
         let tagger = NLTagger(tagSchemes: [.sentimentScore])
         tagger.string = text
@@ -52,17 +52,23 @@ final class DeveloperExperienceTests: XCTestCase {
 
         await feedback.analyze(text)
         if let raw = tag.flatMap({ Float($0.rawValue) }) {
-            XCTAssertNil(feedback.error)
-            let score = try XCTUnwrap(feedback.score)
-            XCTAssertTrue((0...1).contains(score))
-            XCTAssertEqual(score, (raw + 1) / 2, accuracy: 1e-6)
+            guard case .completed(let analysis) = feedback.state else {
+                return XCTFail("Expected a score when the tagger returned a number")
+            }
+            XCTAssertTrue((0...1).contains(analysis.score))
+            XCTAssertEqual(analysis.score, (raw + 1) / 2, accuracy: 1e-6)
+            XCTAssertEqual(analysis.playback, .notPlayed)
+            XCTAssertTrue(analysis.response.execution.commands.isEmpty)
         } else {
-            XCTAssertNil(feedback.score)
-            XCTAssertEqual(feedback.error as? QualiaError, .invalidModelOutput(reason: .modelOutput))
+            guard case .analysisFailed(let error) = feedback.state else {
+                return XCTFail("Expected an analysis failure when the tagger returned no number")
+            }
+            XCTAssertEqual(error as? QualiaError, .invalidModelOutput(reason: .modelOutput))
         }
-        XCTAssertFalse(feedback.playedHaptic)
+        XCTAssertTrue(feedback.state.canAnalyze)
         await feedback.setActive(false).value
-        XCTAssertFalse(feedback.isReady)
+        guard case .inactive = feedback.state else { return XCTFail("Expected inactive feedback") }
+        XCTAssertFalse(feedback.state.canAnalyze)
     }
 
     func testCustomAnalyzerAndPolicyUsePublicContracts() async throws {

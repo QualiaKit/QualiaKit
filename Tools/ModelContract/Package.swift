@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "ModelContract",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v14)],
     dependencies: [.package(name: "QualiaKit", path: "../..")],
     targets: [
         .executableTarget(

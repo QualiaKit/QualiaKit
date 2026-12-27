@@ -10,7 +10,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 <p>
   <a href="https://qualiakit.github.io/QualiaDocs/"><img src="https://img.shields.io/badge/Docs-QualiaDocs-0969DA" alt="QualiaDocs"></a>
   <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white" alt="Swift 5.9+">
-  <img src="https://img.shields.io/badge/Platforms-iOS%2016%2B%20%7C%20macOS%2013%2B-6e7781" alt="iOS 16+ | macOS 13+">
+  <img src="https://img.shields.io/badge/Platforms-iOS%2017%2B%20%7C%20macOS%2014%2B-6e7781" alt="iOS 17+ | macOS 14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2da44e" alt="MIT License"></a>
 </p>
 
@@ -27,7 +27,7 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 ![QualiaKit visual demo](qualia-demo.gif)
 
-<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the API in <code>4.0.0</code>.</sub>
+<sub>This demo shows an earlier version of QualiaKit. The Quick Start uses the unreleased API on this branch.</sub>
 
 ## Why QualiaKit?
 
@@ -39,27 +39,27 @@ Use the built-in on-device analyzer or supply your own analyzer and reaction rul
 
 ## Installation
 
-QualiaKit requires **Swift 5.9+** and **iOS 16+ or macOS 13+**.
+This branch requires **Swift 5.9+** and **iOS 17+ or macOS 14+** for all products.
 
-In Xcode, choose **File → Add Package Dependencies** and paste the URL below.
-Select **Up to Next Major Version** starting at `4.0.0` and add the **QualiaKit**
-product to your app target.
+In Xcode, choose **File → Add Package Dependencies**, paste the URL below,
+and add the **QualiaKit** product to your app target.
 
 ```text
 https://github.com/QualiaKit/QualiaKit.git
 ```
 
-In `Package.swift`, add this entry to the package’s `dependencies` array.
+Choose the dependency rule that matches the API you want.
 
-```swift
-.package(url: "https://github.com/QualiaKit/QualiaKit.git", from: "4.0.0")
-```
+| API | Xcode dependency rule | SwiftPM dependency |
+| --- | --- | --- |
+| [Stable 4.x Quick Start](https://github.com/QualiaKit/QualiaKit/blob/4.0.0/README.md#quick-start) for iOS 16+ and macOS 13+ | Up to Next Major Version from `4.0.0` | `.package(url: "https://github.com/QualiaKit/QualiaKit.git", from: "4.0.0")` |
+| [Unreleased Quick Start](#quick-start) for iOS 17+ and macOS 14+ | Branch `main` | `.package(url: "https://github.com/QualiaKit/QualiaKit.git", branch: "main")` |
 
 Add `.product(name: "QualiaKit", package: "QualiaKit")` to your target’s dependencies.
 
-**Upgrading from 1.x–3.x?** Version 4 keeps the `Qualia` and `QualiaBert` products.
-To use `SentimentFeedback`, add the `QualiaKit` product and follow the
-[migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/).
+**Upgrading from 1.x–3.x?** The `Qualia` and `QualiaBert` products remain available.
+See the [migration guide](https://qualiakit.github.io/QualiaDocs/guides/migration/)
+for the transition to `QualiaKit`.
 
 ## Quick Start
 
@@ -71,7 +71,7 @@ import QualiaKit
 
 @MainActor
 struct FeedbackView: View {
-    @StateObject private var feedback = SentimentFeedback()
+    @State private var feedback = SentimentFeedback()
     @State private var text = "This is a wonderful, joyful day!"
 
     var body: some View {
@@ -80,14 +80,28 @@ struct FeedbackView: View {
             Button("Analyze and feel") {
                 Task { await feedback.analyze(text) }
             }
-            .disabled(!feedback.isReady || feedback.isProcessing)
+            .disabled(!feedback.state.canAnalyze)
 
-            if let score = feedback.score {
-                Text("Sentiment: \(Int((score * 100).rounded()))/100")
-                Text(feedback.playedHaptic ? "Pulse played." : "No pulse.")
-            }
-            if let error = feedback.error {
-                Text("Could not finish: \(String(describing: error))")
+            switch feedback.state {
+            case .inactive, .ready:
+                EmptyView()
+            case .preparing:
+                ProgressView("Preparing…")
+            case .analyzing:
+                ProgressView("Analyzing…")
+            case .completed(let analysis):
+                Text("Sentiment: \(Int((analysis.score * 100).rounded()))/100")
+                switch analysis.playback {
+                case .played: Text("Pulse played.")
+                case .notPlayed: Text("No pulse.")
+                case .failed(let error):
+                    Text("Pulse failed: \(String(describing: error))")
+                    Button("Retry setup") { feedback.reset() }
+                }
+            case .analysisFailed(let error):
+                Text("Analysis failed: \(String(describing: error))")
+            case .setupFailed(let error), .cleanupFailed(let error):
+                Text("Feedback unavailable: \(String(describing: error))")
                 Button("Retry setup") { feedback.reset() }
             }
             if !feedback.supportsHaptics {
@@ -102,7 +116,7 @@ struct FeedbackView: View {
 ### How input maps to feedback
 
 Each call analyzes one nonblank English paragraph of up to **4,000 characters**.
-The score describes the text’s tone. The screen multiplies `feedback.score` by
+The score describes the text’s tone. The screen multiplies `analysis.score` by
 100 and rounds it for display.
 
 | Example score | Display | Pulse on a compatible iPhone |
@@ -118,6 +132,25 @@ the unrounded score. It plays a pulse when the distance from `0.5` is at least
 > [!NOTE]
 > Analysis still runs on macOS, in the iOS Simulator, and with haptics disabled.
 > Some simulators return no numeric sentiment. Use a compatible iPhone to feel the pulse.
+
+### Migrating SentimentFeedback from 4.x
+
+Replace `@StateObject` with `@State` for the screen that owns `SentimentFeedback`.
+Pass the instance directly to child views. Use `@Bindable` in a child that needs
+a binding to `hapticsEnabled`. The Combine publishers are removed.
+
+| 4.x | New API |
+| --- | --- |
+| `feedback.isReady && !feedback.isProcessing` | `feedback.state.canAnalyze` |
+| `feedback.isProcessing` | Match `.analyzing` |
+| `feedback.score`, `feedback.response` | Match `.completed(let analysis)` and read `analysis.score` or `analysis.response` |
+| `feedback.playedHaptic` | Switch on `analysis.playback` for `.played`, `.notPlayed`, or `.failed(error)` |
+| `feedback.error` | Match `.setupFailed`, `.analysisFailed`, `.cleanupFailed`, or `.failed` on playback |
+
+Starting a new analysis clears the previous score. After `.analysisFailed`,
+you can edit the text and analyze again immediately. If only playback fails,
+`.completed` still carries the score for that paragraph. Call `reset()` after
+setup, cleanup, or playback failure to retry without replaying text.
 
 <a name="run-the-example"></a>
 
@@ -149,7 +182,7 @@ the full integration. For a branching radio mystery and a photo journal, explore
 <summary><strong>SwiftUI, UIKit, and error handling</strong></summary>
 
 - Keep one `SentimentFeedback` instance per screen. Attach `.sentimentFeedback(feedback)` once to the outer view. A new analysis cancels the previous one. Leaving the screen stops playback, and returning does not replay earlier text.
-- Observe `feedback.error` for setup, analysis, playback, and cleanup failures. Call `feedback.reset()` to clear the result and retry setup.
+- Temporary inactivity retains a successful result in `.inactive(previous:)` and `.preparing(previous:)`. Leaving the screen clears it.
 - Add `Toggle("Haptics", isOn: $feedback.hapticsEnabled)` to let users disable vibration. Changing the setting cancels pending work and clears the previous result.
 - In UIKit, retain the feedback object. Call `setActive(true)` while the screen is visible and the app is active. Call `setActive(false)` otherwise.
 

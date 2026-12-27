@@ -5,7 +5,7 @@ import Foundation
 /// This value never inspects input, observations, policy facts, or adapter error
 /// descriptions. Identities and language remain fingerprints, and observations
 /// expose counts rather than scores. It performs no logging or transport.
-/// Available on iOS 16 and macOS 13; construction is synchronous and actor-neutral.
+/// Construction is synchronous and actor-neutral.
 public struct QualiaDecisionReport: Sendable {
     /// Ordered descriptions of the most recent events, including session/generation correlation.
     public let lines: [String]
